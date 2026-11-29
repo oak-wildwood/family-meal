@@ -35,7 +35,9 @@ export function supabaseConfigFromEnv(env: Record<string, string | undefined>): 
   const anonKey = env['SUPABASE_ANON_KEY']?.trim();
   const missing = [!url && 'SUPABASE_URL', !anonKey && 'SUPABASE_ANON_KEY'].filter(Boolean);
   if (missing.length) {
-    throw new Error(`Set ${missing.join(' and ')} to render recipe pages (for npm start, copy .env.example to .env).`);
+    throw new Error(
+      `Set ${missing.join(' and ')} to render recipe pages (for npm start, copy .env.example to .env).`,
+    );
   }
   return { url: url!.replace(/\/+$/, ''), anonKey: anonKey! };
 }
