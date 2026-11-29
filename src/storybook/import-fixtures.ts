@@ -29,3 +29,10 @@ export const publishedLentilSalad: PublishedRef = {
   slug: 'herby-lentil-salad',
   publishedAt: '2026-11-24',
 };
+
+export const pastedText = `Summer Lentil Salad
+Serves 4
+1 cup brown lentils, rinsed
+1 small red onion, finely chopped
+2 cups cherry tomatoes, halved
+Simmer the lentils until tender…`;
