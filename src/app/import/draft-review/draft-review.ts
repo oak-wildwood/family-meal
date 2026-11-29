@@ -10,6 +10,7 @@ import {
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { normalizeText } from '../../drafts/draft-progress';
 import { tagLabel } from '../../recipes/display';
 import { formatQuantity } from '../../recipes/recipe-json-ld';
 import type {
@@ -149,11 +150,9 @@ export class DraftReview {
     return this.progress().gaps.some((g) => g.field === field);
   }
 
-  /** Same text as the source, ignoring case and spacing. */
+  /** Same text as the source, compared the way draftProgress and publish_draft compare it. */
   protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
-    const norm = (t: string | null | undefined) =>
-      (t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-    return !!original && norm(text) === norm(original);
+    return !!original && normalizeText(text) === normalizeText(original);
   }
 
   /** A new standard name for a line with no match: the item without its prep notes. */

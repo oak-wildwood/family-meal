@@ -97,6 +97,12 @@ export class IngredientSheet {
     });
   }
 
+  /** Typing a different name drops the old choice, so Save waits for one that matches the box. */
+  protected onQuery(value: string): void {
+    this.query.set(value);
+    if (value.trim().toLowerCase() !== this.chosen()) this.chosen.set(null);
+  }
+
   protected pick(name: string): void {
     this.chosen.set(name);
     this.query.set(name);

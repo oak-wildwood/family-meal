@@ -43,7 +43,7 @@
         [attr.aria-activedescendant]="active() >= 0 ? 'ing-opt-' + active() : null"
         (keydown)="onKey($event)"
         [value]="query()"
-        (input)="query.set($any($event.target).value)"
+        (input)="onQuery($any($event.target).value)"
       />
       <ul class="sugg" id="ing-pantry-list" role="listbox" aria-label="Pantry names">
         @for (s of suggestions(); track s.name) {

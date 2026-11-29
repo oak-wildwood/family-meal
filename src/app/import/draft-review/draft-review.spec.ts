@@ -1,0 +1,90 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { progressOf } from '../../drafts/draft-progress';
+import type { Draft, DraftContent } from '../../drafts/draft.model';
+import { reviewDraft } from '../../../storybook/import-review-fixtures';
+import { DraftReview } from './draft-review';
+
+describe('DraftReview', () => {
+  function render(draft: Draft = reviewDraft, knownTags: string[] = []) {
+    TestBed.configureTestingModule({
+      imports: [DraftReview],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DraftReview);
+    fixture.componentRef.setInput('draft', draft);
+    fixture.componentRef.setInput('progress', progressOf(draft));
+    fixture.componentRef.setInput('knownTags', knownTags);
+    const emitted: DraftContent[] = [];
+    fixture.componentInstance.contentChange.subscribe((c) => emitted.push(c));
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const button = (text: string) =>
+      [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
+    return { fixture, el, emitted, button };
+  }
+
+  it('confirms an unmatched line under a new name made from its item', () => {
+    const { emitted, button } = render();
+    button('Add name').click();
+    const line = emitted[0].ingredients[4];
+    expect(line.ingredientName).toBe('dijon mustard');
+    expect(line.confirmed).toBe(true);
+  });
+
+  it('keeps the name of a guessed match when it is confirmed', () => {
+    const { emitted, button } = render();
+    button('Looks right').click();
+    expect(emitted[0].ingredients[2]).toMatchObject({ ingredientName: 'parsley', confirmed: true });
+  });
+
+  it('reads minutes as a whole number and anything else as a gap', () => {
+    const { el, emitted } = render();
+    const cook = el.querySelector<HTMLInputElement>('#draft-cookMinutes')!;
+    for (const value of ['20', '', 'soon', '-5']) {
+      cook.value = value;
+      cook.dispatchEvent(new Event('change'));
+    }
+    expect(emitted.map((c) => c.cookMinutes)).toEqual([20, null, null, null]);
+  });
+
+  it('steps servings up from a gap and never below one', () => {
+    const draft = { ...reviewDraft, content: { ...reviewDraft.content, servings: null } };
+    const { el, emitted } = render(draft);
+    const fewer = el.querySelector<HTMLButtonElement>('[aria-label="Fewer servings"]')!;
+    expect(fewer.disabled).toBe(true);
+    el.querySelector<HTMLButtonElement>('[aria-label="More servings"]')!.click();
+    expect(emitted[0].servings).toBe(1);
+  });
+
+  it('offers known tags first, then the draft’s own, and toggles them', () => {
+    const draft = {
+      ...reviewDraft,
+      content: { ...reviewDraft.content, tags: ['vegetarian', 'picnic'] },
+    };
+    const { el, emitted, button } = render(draft, ['vegetarian', 'weeknight']);
+    const chips = [...el.querySelectorAll('#draft-tags .chip')].map((c) => c.textContent?.trim());
+    expect(chips).toEqual(['Vegetarian', 'Weeknight', 'Picnic', 'New tag']);
+    button('Weeknight').click();
+    button('Vegetarian').click();
+    expect(emitted[0].tags).toEqual(['vegetarian', 'picnic', 'weeknight']);
+    expect(emitted[1].tags).toEqual(['picnic']);
+  });
+
+  it('shows each ingredient group heading once, in order', () => {
+    const { el } = render();
+    const groups = [...el.querySelectorAll('.ing-group .r-group')].map((g) =>
+      g.textContent?.trim(),
+    );
+    expect(groups).toEqual(['For the salad', 'For the dressing']);
+  });
+
+  it('flags a copied step even when only the final full stop changed', () => {
+    const steps = reviewDraft.content.steps.map((s, i) =>
+      i === 2 ? { ...s, text: s.original!.replace(/\.$/, '') } : s,
+    );
+    const { el } = render({ ...reviewDraft, content: { ...reviewDraft.content, steps } });
+    const notes = [...el.querySelectorAll('.same-note')].map((n) => n.textContent?.trim());
+    expect(notes.filter((n) => n === 'Same as the original.').length).toBe(3);
+  });
+});
