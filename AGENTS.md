@@ -54,7 +54,8 @@ wire, explain and review.
   The authorization covers that Foreman session only, not ordinary sessions or the Actions Claude.
   **A second one:** the nightly hill climb (`docs/hill-climb/nightly.md`), which Oak scheduled,
   may comment `@flytrap` on its own `hill/…` pull requests, at most twice per PR, and
-  squash-merge them when every gate passes.
+  squash-merge them when every gate passes. That authorization covers the scheduled hill-climb
+  session only.
 - **Never edit `.github/workflows/`.** Workflow changes happen in local sessions with Oak; the
   shared workflows live in `oak-wildwood/gh-repo-init`.
 

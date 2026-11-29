@@ -40,7 +40,7 @@ async function loadPlaywright() {
 }
 
 const require = createRequire(import.meta.url);
-const axePath = require.resolve('axe-core/axe.min.js');
+let axePath; // resolved in main(), so a missing install is reported, not thrown at load
 
 /** Counts the hard-requirement breaks inside `rootSelector` (AGENTS.md: phone first). */
 async function gates(page, rootSelector) {
@@ -149,8 +149,9 @@ function serve(dir) {
     '.jpg': 'image/jpeg',
   };
   const server = http.createServer((req, res) => {
-    const p = path.join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    if (!p.startsWith(path.resolve(dir)) && !p.startsWith(dir)) return res.writeHead(403).end();
+    const root = path.resolve(dir);
+    const p = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (p !== root && !p.startsWith(root + path.sep)) return res.writeHead(403).end();
     fs.readFile(p, (err, body) => {
       if (err) return res.writeHead(404).end();
       res
@@ -162,6 +163,7 @@ function serve(dir) {
 }
 
 async function main() {
+  axePath = require.resolve('axe-core/axe.min.js');
   if (!fs.existsSync(path.join(STATIC, 'index.json'))) {
     throw new Error(`No ${STATIC}/index.json. Run npm run build-storybook first.`);
   }

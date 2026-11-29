@@ -57,16 +57,26 @@ Stop the whole night at once, before doing anything else, if any of these holds:
 
 Then:
 
-1. Branch `hill/import-<YYYY-MM-DD>` from `origin/main`. `npm ci`.
-2. Baseline: `npm run build-storybook && node scripts/hill/score.mjs`, then
+1. Branch `hill/import-<YYYY-MM-DD>` from `origin/main`. `npm ci`. Then take a trusted copy of
+   the scorer and guard from `main`, and run only that copy all night, so nothing you change on
+   the branch can change how you are judged:
+
+   ```sh
+   T=node_modules/.cache/hill/trusted
+   mkdir -p $T && git archive origin/main scripts/hill | tar -x -C $T
+   ```
+
+   Below, `$T/scripts/hill/…` means that copy. Run it from the repository root.
+
+2. Baseline: `npm run build-storybook && node $T/scripts/hill/score.mjs`, then
    `cp node_modules/.cache/hill/score.json /tmp/hill-base.json`. Record the score.
 3. Try, keep or revert, again and again:
    1. Pick a target: a state with broken gates first, then a state with no story (board order),
       then the lowest similarity. Look at its board image and story image in
       `node_modules/.cache/hill/refs/` and `shots/`, and decide one focused change.
    2. Make the change. `npx ng test --watch=false` for any spec you touched.
-   3. `npm run build-storybook && node scripts/hill/score.mjs --compare /tmp/hill-base.json`.
-   4. `KEEP`: `node scripts/hill/guard.mjs`, commit, and copy the new `score.json` over
+   3. `npm run build-storybook && node $T/scripts/hill/score.mjs --compare /tmp/hill-base.json`.
+   4. `KEEP`: `node $T/scripts/hill/guard.mjs`, commit, and copy the new `score.json` over
       `/tmp/hill-base.json`. `REJECT`: discard the change (`git checkout -- . && git clean -fd
 src/app/import src/storybook`) and note what you tried so you don't repeat it.
 4. Stop trying when any of these happens:
@@ -76,7 +86,7 @@ src/app/import src/storybook`) and note what you tried so you don't repeat it.
    - a usage or rate limit error. Then don't open or merge anything new; push the branch as it
      stands (only kept commits) and stop.
 5. If nothing was kept, stop: no PR tonight.
-6. `npm run verify` and `node scripts/hill/guard.mjs` must pass. Push and open the PR.
+6. `npm run verify` and `node $T/scripts/hill/guard.mjs` must pass. Push and open the PR.
 
 ## The pull request
 
