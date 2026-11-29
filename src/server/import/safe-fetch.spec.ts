@@ -1,5 +1,9 @@
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import {
+  createServer as createTcpServer,
+  type AddressInfo,
+  type Server as TcpServer,
+} from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { SafeFetchError, isPublicAddress, safeFetch } from './safe-fetch';
 
@@ -126,6 +130,30 @@ describe('safeFetch', () => {
 
   it('gives up on a slow site', async () => {
     expect(await reason(safeFetch(`${base}/slow`, { ...opts, timeoutMs: 200 }))).toBe('timeout');
+  });
+
+  it('gives up on a site that drips its headers, even while bytes keep arriving', async () => {
+    const drip: TcpServer = createTcpServer((socket) => {
+      const head = 'HTTP/1.1 200 OK\r\nX-Slow: ' + 'a'.repeat(100);
+      let i = 0;
+      const timer = setInterval(() => {
+        if (socket.destroyed || i >= head.length) return clearInterval(timer);
+        socket.write(head[i++]);
+      }, 50);
+      socket.on('close', () => clearInterval(timer));
+      socket.on('error', () => clearInterval(timer));
+    });
+    await new Promise<void>((resolve) => drip.listen(0, '127.0.0.1', resolve));
+    const { port } = drip.address() as AddressInfo;
+    const started = Date.now();
+    try {
+      expect(
+        await reason(safeFetch(`http://127.0.0.1:${port}/`, { ...opts, timeoutMs: 400 })),
+      ).toBe('timeout');
+      expect(Date.now() - started).toBeLessThan(1500);
+    } finally {
+      await new Promise<void>((resolve) => drip.close(() => resolve()));
+    }
   });
 
   it('reports the status of a refusal', async () => {

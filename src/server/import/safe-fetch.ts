@@ -171,7 +171,19 @@ function get(
     isAllowed,
   }: { deadline: number; maxBytes: number; isAllowed: (a: string) => boolean },
 ): Promise<RawResponse> {
-  return new Promise((resolve, reject) => {
+  return new Promise((settle, fail) => {
+    // The socket timeout below only catches a silent connection; a server that drips its
+    // headers a byte at a time would keep it alive. This one ends the wait at the deadline
+    // whatever arrives. Once headers are in, readBody enforces the same deadline.
+    let hard: ReturnType<typeof setTimeout> | undefined;
+    const resolve = (value: RawResponse) => {
+      clearTimeout(hard);
+      settle(value);
+    };
+    const reject = (error: unknown) => {
+      clearTimeout(hard);
+      fail(error);
+    };
     const remaining = deadline - Date.now();
     if (remaining <= 0) return reject(new SafeFetchError('timeout', 'The site took too long'));
 
@@ -224,6 +236,7 @@ function get(
         timeout: remaining,
       },
       (res) => {
+        clearTimeout(hard);
         const status = res.statusCode ?? 0;
         const contentType = String(res.headers['content-type'] ?? '');
         if (status >= 300 && status < 400) {
@@ -235,6 +248,10 @@ function get(
           reject,
         );
       },
+    );
+    hard = setTimeout(
+      () => req.destroy(new SafeFetchError('timeout', 'The site took too long')),
+      remaining,
     );
     req.on('timeout', () => req.destroy(new SafeFetchError('timeout', 'The site took too long')));
     req.on('error', (err) => {
