@@ -22,7 +22,7 @@ import type {
   DraftStep,
   DraftTarget,
 } from '../../drafts/draft.model';
-import { IngredientSheet, type PantryName } from './ingredient-sheet';
+import { IngredientSheet, type PantryName, pantryNameFor } from './ingredient-sheet';
 import { count, summaryLines } from './summary-text';
 
 /** The parts of the draft a story or a deep link can open at. */
@@ -109,6 +109,8 @@ export class DraftReview {
   protected readonly descriptionCopied = computed(() =>
     this.progress().mustChange.some((t) => t.kind === 'description'),
   );
+  /** draftProgress counts an empty field as copied; the screen asks for words instead. */
+  protected readonly descriptionEmpty = computed(() => !this.content().description.trim());
   protected readonly mayVouch = computed(() => this.draft().sourceKind === 'claude-card');
 
   protected readonly count = count;
@@ -157,7 +159,7 @@ export class DraftReview {
 
   /** A new standard name for a line with no match: the item without its prep notes. */
   protected suggestedName(line: DraftIngredient): string {
-    return line.item.split(',')[0].trim().toLowerCase();
+    return pantryNameFor(line.item);
   }
 
   /** Scrolls to what a summary line is about and puts the cursor there. */

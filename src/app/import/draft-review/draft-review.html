@@ -77,7 +77,7 @@
     <div class="rewrite" [class.is-done]="!descriptionCopied()">
       <div class="rewrite-head">
         <span class="grow">Description</span>
-        <ng-container *ngTemplateOutlet="state; context: { $implicit: descriptionCopied(), short: false }" />
+        <ng-container *ngTemplateOutlet="state; context: { $implicit: descriptionCopied(), short: false, empty: descriptionEmpty() }" />
       </div>
       <label class="sr-only" for="draft-description-text">Description, in your words</label>
       <textarea
@@ -87,7 +87,9 @@
         [value]="c.description"
         (change)="update({ description: $any($event.target).value })"
       ></textarea>
-      @if (descriptionCopied()) {
+      @if (descriptionEmpty()) {
+        <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Add a description in your words.</p>
+      } @else if (descriptionCopied()) {
         <p class="same-note">
           <ng-container *ngTemplateOutlet="warn" />
           Still the source's words. Say it your way.
@@ -207,7 +209,7 @@
             }
           </span>
           <span class="grow">Step {{ i + 1 }}</span>
-          <ng-container *ngTemplateOutlet="state; context: { $implicit: copied, short: true }" />
+          <ng-container *ngTemplateOutlet="state; context: { $implicit: copied, short: true, empty: !step.text.trim() }" />
         </div>
         @if (copied || step.title) {
           <label class="sr-only" [for]="'draft-step-title-' + i">Step {{ i + 1 }} title, optional</label>
@@ -400,8 +402,10 @@
 <ng-template #warn>
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></svg>
 </ng-template>
-<ng-template #state let-copied let-short="short">
-  @if (copied) {
+<ng-template #state let-copied let-short="short" let-empty="empty">
+  @if (empty) {
+    <span class="pill pill-gap">{{ short ? 'Empty' : 'Needs your words' }}</span>
+  } @else if (copied) {
     <span class="pill pill-rewrite">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
       {{ short ? 'Copied' : 'Copied from source' }}

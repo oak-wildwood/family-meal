@@ -17,7 +17,7 @@
     <div class="split">
       <div class="field">
         <label class="label" for="ing-qty">Qty</label>
-        <input class="input" id="ing-qty" type="text" inputmode="decimal" autocomplete="off" [value]="qty()" (input)="qty.set($any($event.target).value)" />
+        <input class="input" id="ing-qty" type="text" inputmode="decimal" autocomplete="off" [value]="qty()" [attr.aria-invalid]="qtyInvalid() || null" [attr.aria-describedby]="qtyInvalid() ? 'ing-qty-hint' : null" (input)="qty.set($any($event.target).value)" />
       </div>
       <div class="field">
         <label class="label" for="ing-unit">Unit</label>
@@ -28,6 +28,9 @@
         <input class="input" id="ing-item" type="text" autocomplete="off" [value]="item()" (input)="item.set($any($event.target).value)" />
       </div>
     </div>
+    @if (qtyInvalid()) {
+      <p class="hint" id="ing-qty-hint">Use a number for Qty, like 2, 1/2 or 1 1/2. Put words like “a pinch” in Item.</p>
+    }
 
     <div class="field">
       <label class="label" for="ing-pantry">Pantry name</label>
@@ -76,6 +79,6 @@
       </ul>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block" [disabled]="!chosen() || !item().trim()">Save</button>
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="!chosen() || !item().trim() || qtyInvalid()">Save</button>
   </form>
 </dialog>

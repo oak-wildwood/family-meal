@@ -67,4 +67,22 @@ describe('IngredientSheet', () => {
     save().click();
     expect(saved[0]).toMatchObject({ ingredientName: 'flat-leaf parsley', confirmed: true });
   });
+
+  it('holds Save while Qty cannot be read, so the typed quantity is never dropped', () => {
+    const { fixture, el, saved, save } = render();
+    const qty = el.querySelector<HTMLInputElement>('#ing-qty')!;
+    qty.value = 'a pinch';
+    qty.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(save().disabled).toBe(true);
+    expect(qty.getAttribute('aria-invalid')).toBe('true');
+    save().click();
+    expect(saved.length).toBe(0);
+    qty.value = '1 1/2';
+    qty.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(save().disabled).toBe(false);
+    save().click();
+    expect(saved[0].qty).toBe(1.5);
+  });
 });

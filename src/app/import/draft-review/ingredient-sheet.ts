@@ -63,11 +63,16 @@ export class IngredientSheet {
    */
   protected readonly newName = computed(() => {
     const q = this.query().trim().toLowerCase();
-    const fromItem = this.item().split(',')[0].trim().toLowerCase();
+    const fromItem = pantryNameFor(this.item());
     const startsExisting = this.pantryNames().some((p) => p.name.startsWith(q));
     const name = q && !startsExisting ? q : fromItem;
     return !name || this.pantryNames().some((p) => p.name === name) ? null : name;
   });
+
+  /** Qty holds text that can't be read as a number, so Save would lose it. */
+  protected readonly qtyInvalid = computed(
+    () => !!this.qty().trim() && parseQuantity(this.qty()) === undefined,
+  );
 
   /** Every option in the list, in order, for the arrow keys. */
   protected readonly options = computed(() => [
@@ -110,7 +115,7 @@ export class IngredientSheet {
 
   protected submit(): void {
     const name = this.chosen();
-    if (!name || !this.item().trim()) return;
+    if (!name || !this.item().trim() || this.qtyInvalid()) return;
     const qty = parseQuantity(this.qty());
     this.save.emit({
       ...this.line(),
@@ -121,6 +126,11 @@ export class IngredientSheet {
       confirmed: true,
     });
   }
+}
+
+/** A new standard name from an item: the item without its prep notes, lowercased. */
+export function pantryNameFor(item: string): string {
+  return item.split(',')[0].trim().toLowerCase();
 }
 
 /** "1 1/2" -> 1.5, "1/2" -> 0.5, "2" -> 2; empty or unreadable -> undefined. */
