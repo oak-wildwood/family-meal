@@ -7,4 +7,8 @@
 //
 // The import path is the build output of `ng build`, which runs before Vercel bundles
 // this function; vercel.json's `includeFiles` keeps the whole server bundle in it.
+//
+// vercel.json's build command deletes browser/index.csr.html after the build. Vercel
+// serves that file as the directory index for `/`, ahead of the rewrite, so Home would
+// be the client-only shell. The server bundle embeds its own copy, so nothing needs it.
 export { reqHandler as default } from '../dist/family-meal/server/server.mjs';

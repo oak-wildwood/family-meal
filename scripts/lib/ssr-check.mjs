@@ -226,9 +226,14 @@ async function checkRecipe(server, slug, row, db) {
     /noindex/.test(page.headers.get('x-robots-tag') ?? ''),
     'X-Robots-Tag: noindex header missing',
   );
+  // Vercel's CDN consumes s-maxage and strips it from the response it sends on, so behind
+  // Vercel the evidence that the page is CDN-cacheable is its own cache header instead.
+  const vercelCache = page.headers.get('x-vercel-cache');
   check(
-    /s-maxage=\d+/.test(page.headers.get('cache-control') ?? ''),
-    `Cache-Control is "${page.headers.get('cache-control')}", no s-maxage for a CDN`,
+    /s-maxage=\d+/.test(page.headers.get('cache-control') ?? '') ||
+      /^(HIT|MISS|STALE|PRERENDER|REVALIDATED)$/.test(vercelCache ?? ''),
+    `Cache-Control is "${page.headers.get('cache-control')}" and X-Vercel-Cache is ` +
+      `"${vercelCache}": not cacheable by a CDN`,
   );
 
   const cook = await get(`${server}/recipes/${slug}/cook`);
