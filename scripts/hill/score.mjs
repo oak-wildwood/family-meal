@@ -308,7 +308,10 @@ function compare(base, next) {
       reasons.push(`${s.theme} "${s.label}": ${newlyBroken.join(', ')} got worse`);
     if (b?.story && !s.story) reasons.push(`${s.theme} "${s.label}": story disappeared`);
   }
-  if (next.total < base.total + 0.05)
+  // Fixing a broken gate is worth keeping even when it costs a little similarity (a target
+  // grown to 44px moves pixels); anything else has to raise the score.
+  const fixedGates = next.broken < base.broken && next.total >= base.total - 0.25;
+  if (!fixedGates && next.total < base.total + 0.05)
     reasons.push(`score ${base.total} -> ${next.total}: not better by 0.05`);
   if (reasons.length) {
     console.log('REJECT\n  ' + reasons.join('\n  '));

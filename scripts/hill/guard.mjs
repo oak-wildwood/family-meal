@@ -17,7 +17,7 @@ const MAX_CHANGED_LINES = 20_000; // Oak's ceiling is 100k; a night's PR should 
 
 execSync('git fetch --quiet origin main');
 const base = execSync('git merge-base origin/main HEAD', { encoding: 'utf8' }).trim();
-const numstat = execSync(`git diff --numstat ${base}`, { encoding: 'utf8' })
+const numstat = execSync(`git diff --numstat --no-renames ${base}`, { encoding: 'utf8' })
   .trim()
   .split('\n')
   .filter(Boolean)
