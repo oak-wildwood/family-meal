@@ -5,8 +5,9 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
  * AnyList fetches the HTML and runs no JavaScript, so the JSON-LD must be in what the
  * server sends; a recipe route on RenderMode.Client would import nothing.
  *
- * Owner pages (/admin, /plan, /pantry) will use RenderMode.Client: they sit behind
- * sign-in and have nothing to import. Add them here when their routes exist.
+ * Owner pages (/admin, /plan, /pantry) use RenderMode.Client: they sit behind sign-in,
+ * have nothing to import, and only the browser holds the session. They read the
+ * Supabase config from /api/config (loadSupabaseConfig) instead of the page.
  */
 
 /**
@@ -25,5 +26,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', ...publicPage },
   { path: 'recipes/:slug', ...publicPage },
   { path: 'recipes/:slug/cook', ...publicPage },
+  { path: 'admin/**', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server },
 ];

@@ -1,0 +1,117 @@
+/**
+ * A private recipe draft (#61): what an import creates and the review screen edits.
+ * These are the shapes the import screens in src/app/import/ bind to; the database
+ * keeps them in `recipe_drafts.content` and `recipe_drafts.original` (jsonb).
+ */
+
+/** Where a draft came from. Only a Claude card may mark a step "I wrote this myself". */
+export type SourceKind = 'site' | 'claude-card' | 'pasted';
+
+/** One ingredient line, split the way the recipe page and the JSON-LD need it. */
+export interface DraftIngredient {
+  qty?: number;
+  unit?: string;
+  /** Everything after the unit, prep notes included: "brown lentils, rinsed". */
+  item: string;
+  /** Optional heading the line sits under ("For the dressing"). */
+  group?: string;
+  /** The line exactly as imported, for reference when the split looks wrong. */
+  original: string;
+  /** The standard ingredient name for the pantry ("brown lentils"), or null when none was found. */
+  ingredientName: string | null;
+  /**
+   * False while the split or the match is the import's guess and it was unsure. "Looks
+   * right" and "Change" both set it. A confident guess arrives already confirmed.
+   */
+  confirmed: boolean;
+}
+
+/** One step. A copied step stays "to rewrite" until its text differs from every original. */
+export interface DraftStep {
+  title?: string;
+  text: string;
+  /** The imported text of this step, shown collapsed under the rewrite. Null for a step the owner added. */
+  original: string | null;
+  timerMinutes?: number;
+  /** "I wrote this myself": only counts on a Claude card (`source_kind` 'claude-card'). */
+  writtenByOwner: boolean;
+}
+
+/** The working copy the owner edits. Null means a gap the owner has to fill. */
+export interface DraftContent {
+  name: string;
+  description: string;
+  servings: number | null;
+  prepMinutes: number | null;
+  cookMinutes: number | null;
+  totalMinutes: number | null;
+  category: string | null;
+  tags: string[];
+  ingredients: DraftIngredient[];
+  steps: DraftStep[];
+  /** Object path in the `recipe-photos` bucket. The photo is optional. */
+  imagePath: string | null;
+  notes: string[];
+}
+
+/** The imported text, kept unchanged so a rewrite can be told from a copy. */
+export interface DraftOriginal {
+  description?: string | null;
+  steps?: string[];
+}
+
+/** A draft as the app holds it. */
+export interface Draft {
+  id: string;
+  sourceKind: SourceKind;
+  /** The link it came from. Private: it is not what the recipe credits. */
+  sourceUrl: string | null;
+  /** What the published recipe credits ("Based on example.com"): a URL, "Claude", or nothing. */
+  basedOn: string | null;
+  original: DraftOriginal;
+  content: DraftContent;
+  /** Set once the draft is published. */
+  publishedSlug: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One row of the drafts list (`/admin`). */
+export interface DraftSummary {
+  id: string;
+  name: string;
+  sourceKind: SourceKind;
+  sourceUrl: string | null;
+  createdAt: string;
+  progress: DraftProgress;
+}
+
+/** Which field an item on the summary jumps to. */
+export type DraftTarget =
+  | { kind: 'description' }
+  | { kind: 'step'; index: number }
+  | { kind: 'ingredient'; index: number }
+  | { kind: 'detail'; field: DetailField };
+
+export type DetailField =
+  'servings' | 'prepMinutes' | 'cookMinutes' | 'totalMinutes' | 'category' | 'tags';
+
+/**
+ * What is left on a draft, by the field kinds of the design: copied text that must be
+ * rewritten, guesses to confirm, and gaps to fill. Only `mustChange` and `required` gaps
+ * block Publish; optional gaps (category, tags) and unconfirmed guesses are reminders.
+ */
+export interface DraftProgress {
+  /** The description and the steps still in the source's words. */
+  mustChange: DraftTarget[];
+  /** Ingredient lines whose split or standard name is an unconfirmed guess. */
+  toConfirm: DraftTarget[];
+  /** Missing details. `required` ones (servings and the three times) block Publish. */
+  gaps: { field: DetailField; required: boolean }[];
+  /** Everything above, counted: "2 to fix" on the drafts list, "6 left" on the summary. */
+  left: number;
+  /** True when Publish can be tapped. */
+  canPublish: boolean;
+  /** Why Publish is disabled, for the bar under the button. Null when it is enabled. */
+  blockedReason: string | null;
+}

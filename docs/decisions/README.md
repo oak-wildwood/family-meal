@@ -10,3 +10,4 @@ status changed.
 | [0002](0002-angular-ssr-from-the-database.md) | Recipe pages are server-rendered from the database | Accepted |
 | [0003](0003-host-on-doks-with-opentofu-and-helm.md) | Host on DigitalOcean Kubernetes, set up with OpenTofu and Helm | Accepted |
 | [0004](0004-recipe-submission-api-queue-later.md) | Recipes arrive through an API, shaped so a queue can go behind it later | Accepted |
+| [0005](0005-import-runs-in-the-ssr-server.md) | Importing a recipe runs in the SSR server; drafts live in Postgres | Accepted |

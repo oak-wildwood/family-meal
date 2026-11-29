@@ -1,0 +1,181 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../auth/auth.service';
+import { SUPABASE_CONFIG } from '../supabase-config';
+import { DraftContent } from './draft.model';
+import { Autosave, DraftRow, DraftStore } from './draft-store';
+
+const SUPABASE = 'https://project.example.test';
+const OWNER = { apikey: 'anon-key', Authorization: 'Bearer owner-token' };
+const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+const CONTENT: DraftContent = {
+  name: 'Test Soup',
+  description: 'Copied.',
+  servings: 4,
+  prepMinutes: 5,
+  cookMinutes: 20,
+  totalMinutes: 25,
+  category: null,
+  tags: [],
+  ingredients: [
+    {
+      qty: 1,
+      unit: 'cup',
+      item: 'test lentils',
+      original: '1 cup test lentils',
+      ingredientName: 'test lentils',
+      confirmed: true,
+    },
+  ],
+  steps: [{ text: 'Simmer.', original: 'Simmer.', writtenByOwner: false }],
+  imagePath: null,
+  notes: [],
+};
+
+const ROW: DraftRow = {
+  id: 'draft-1',
+  source_kind: 'site',
+  source_url: 'https://recipes.example.test/soup',
+  based_on: 'https://recipes.example.test/soup',
+  original: { description: 'Copied.', steps: ['Simmer.'] },
+  content: CONTENT,
+  published_at: null,
+  created_at: '2026-11-28T12:00:00Z',
+  updated_at: '2026-11-28T12:05:00Z',
+  published: null,
+};
+
+function setup() {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: SUPABASE_CONFIG, useValue: { url: SUPABASE, anonKey: 'anon-key' } },
+      { provide: AuthService, useValue: { headers: async () => OWNER } },
+    ],
+  });
+  return { store: TestBed.inject(DraftStore), http: TestBed.inject(HttpTestingController) };
+}
+
+describe('DraftStore', () => {
+  it('lists unpublished drafts, newest first, with what is left on each', async () => {
+    const { store, http } = setup();
+    const list = store.list();
+    await tick();
+    const req = http.expectOne((r) => r.url.startsWith(`${SUPABASE}/rest/v1/recipe_drafts?`));
+    expect(req.request.url).toContain('published_at=is.null');
+    expect(req.request.url).toContain('order=created_at.desc');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer owner-token');
+    req.flush([ROW]);
+    const [summary] = await list;
+    expect(summary).toMatchObject({ id: 'draft-1', name: 'Test Soup', sourceKind: 'site' });
+    expect(summary.progress.mustChange).toEqual([
+      { kind: 'description' },
+      { kind: 'step', index: 0 },
+    ]);
+    expect(summary.progress.canPublish).toBe(false);
+  });
+
+  it('gets one draft, with the slug once it is published', async () => {
+    const { store, http } = setup();
+    const got = store.get('draft-1');
+    await tick();
+    http
+      .expectOne((r) => r.url.includes('id=eq.draft-1'))
+      .flush([{ ...ROW, published_at: '2026-11-29T00:00:00Z', published: { slug: 'test-soup' } }]);
+    expect(await got).toMatchObject({
+      id: 'draft-1',
+      publishedSlug: 'test-soup',
+      basedOn: ROW.based_on,
+    });
+  });
+
+  it('answers null for a draft it cannot see', async () => {
+    const { store, http } = setup();
+    const got = store.get('nope');
+    await tick();
+    http.expectOne(() => true).flush([]);
+    expect(await got).toBeNull();
+  });
+
+  it('saves only the working copy', async () => {
+    const { store, http } = setup();
+    const saved = store.save('draft-1', CONTENT);
+    await tick();
+    const req = http.expectOne(`${SUPABASE}/rest/v1/recipe_drafts?id=eq.draft-1`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ content: CONTENT });
+    req.flush(null);
+    await saved;
+  });
+
+  it('puts a deleted draft back as it was', async () => {
+    const { store, http } = setup();
+    const deleted = store.delete('draft-1');
+    await tick();
+    const del = http.expectOne(`${SUPABASE}/rest/v1/recipe_drafts?id=eq.draft-1`);
+    expect(del.request.method).toBe('DELETE');
+    expect(del.request.headers.get('Prefer')).toBe('return=representation');
+    del.flush([ROW]);
+    const row = (await deleted)!;
+
+    const restored = store.restore(row);
+    await tick();
+    const ins = http.expectOne(`${SUPABASE}/rest/v1/recipe_drafts`);
+    expect(ins.request.method).toBe('POST');
+    expect(ins.request.body.id).toBe('draft-1');
+    expect(ins.request.body.created_at).toBe(ROW.created_at);
+    expect(ins.request.body).not.toHaveProperty('published');
+    ins.flush(null);
+    await restored;
+  });
+});
+
+describe('Autosave', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('saves the newest content once the owner pauses', async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const autosave = new Autosave({ save }, 'draft-1', 800);
+    autosave.queue({ ...CONTENT, name: 'A' });
+    autosave.queue({ ...CONTENT, name: 'AB' });
+    expect(autosave.state()).toBe('unsaved');
+    await vi.advanceTimersByTimeAsync(800);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0][1].name).toBe('AB');
+    expect(autosave.state()).toBe('saved');
+  });
+
+  it('never runs two saves at once, and sends the edit made during a save after it', async () => {
+    let finish!: () => void;
+    const save = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<void>((r) => (finish = r)))
+      .mockResolvedValue(undefined);
+    const autosave = new Autosave({ save }, 'draft-1', 10);
+    autosave.queue({ ...CONTENT, name: 'first' });
+    await vi.advanceTimersByTimeAsync(10);
+    autosave.queue({ ...CONTENT, name: 'second' });
+    const flushed = autosave.flush();
+    expect(save).toHaveBeenCalledTimes(1);
+    finish();
+    await flushed;
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1][1].name).toBe('second');
+    expect(autosave.state()).toBe('saved');
+  });
+
+  it('keeps a failed edit and sends it on the next flush', async () => {
+    const save = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+    const autosave = new Autosave({ save }, 'draft-1', 10);
+    autosave.queue(CONTENT);
+    await autosave.flush();
+    expect(autosave.state()).toBe('error');
+    await autosave.flush();
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(autosave.state()).toBe('saved');
+  });
+});
