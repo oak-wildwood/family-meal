@@ -1,0 +1,38 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { storyRouter } from '../../storybook/router';
+import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { summaryRows } from '../../storybook/fixtures';
+import { failWith, neverRespond, respondWith, storySupabaseConfig } from '../../storybook/http';
+import { RecipeList } from './recipe-list';
+
+const meta: Meta<RecipeList> = {
+  title: 'Pages/Home',
+  component: RecipeList,
+};
+export default meta;
+
+type Story = StoryObj<RecipeList>;
+
+const withHttp = (interceptor: Parameters<typeof withInterceptors>[0][number]) =>
+  applicationConfig({
+    providers: [
+      storyRouter(),
+      provideHttpClient(withInterceptors([interceptor])),
+      storySupabaseConfig,
+    ],
+  });
+
+export const Default: Story = { decorators: [withHttp(respondWith(summaryRows))] };
+
+/** `?tag=vegetarian`: the chip is selected and the list is filtered. */
+export const FilteredByTag: Story = {
+  args: { tag: 'vegetarian' },
+  decorators: [withHttp(respondWith(summaryRows))],
+};
+
+export const NoRecipes: Story = { decorators: [withHttp(respondWith([]))] };
+
+export const Loading: Story = { decorators: [withHttp(neverRespond)] };
+
+/** The database is unreachable. */
+export const LoadFailed: Story = { decorators: [withHttp(failWith(503))] };

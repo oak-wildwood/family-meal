@@ -50,3 +50,6 @@ CLAUDE.local.md
 
 # Factory run logs and scratch files (hold real usage numbers; never commit)
 /.factory/
+
+*storybook.log
+storybook-static

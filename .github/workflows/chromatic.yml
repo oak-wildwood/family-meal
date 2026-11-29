@@ -1,0 +1,48 @@
+name: Storybook
+
+# Builds Storybook on every pull request, so a story that no longer compiles fails here.
+# With the CHROMATIC_PROJECT_TOKEN secret set (forks never get it), the build is also
+# published to Chromatic, which snapshots every story in the modes set in
+# .storybook/preview.ts and asks for review of anything that changed. TurboSnap
+# (`onlyChanged`) snapshots only the stories a change can affect, to save the monthly
+# snapshot quota, and needs the full git history to work that out.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybook-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build-storybook
+      - name: Publish to Chromatic
+        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        uses: chromaui/action@df09ff8de0f60dcdc46d077557721963da1e3fa4 # v18.15.3
+        with:
+          projectToken: ${{ env.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: storybook-static
+          onlyChanged: true
+          # Changed snapshots wait for review in Chromatic instead of failing the check.
+          exitZeroOnChanges: true
+          # What lands on main becomes the new baseline.
+          autoAcceptChanges: main
