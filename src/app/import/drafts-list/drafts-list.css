@@ -139,3 +139,8 @@
 .top {
   padding-top: max(28px, env(safe-area-inset-top));
 }
+
+/* Beside its note, the list's title steps down to a section heading's size. */
+.section-head.title .h {
+  font-size: 22px;
+}
