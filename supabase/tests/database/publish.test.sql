@@ -125,7 +125,7 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000014', 'fourteen')$$,
   'Add servings%', 'a fractional servings is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000017', 'seventeen')$$,
-  'Something on the draft isn''t valid%', 'a value a table refuses says so, not "try again"');
+  'A number on the draft isn''t valid%', 'a value a table refuses says so, not "try again"');
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000009', 'nine'), 'nine',
   'category and tags are optional');
 

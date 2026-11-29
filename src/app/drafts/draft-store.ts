@@ -157,19 +157,22 @@ export class DraftStore {
 }
 
 /** Why `publish_draft` refused, from its HINT (supabase/migrations/…_publish_draft.sql). */
-export type PublishRefusal =
-  | 'draft_not_found'
-  | 'already_published'
-  | 'bad_slug'
-  | 'slug_taken'
-  | 'missing_name'
-  | 'copied_text'
-  | 'missing_details'
-  | 'unnamed_ingredient'
-  | 'no_ingredients'
-  | 'no_steps'
-  | 'invalid_value'
-  | 'unavailable';
+const REFUSALS = [
+  'draft_not_found',
+  'already_published',
+  'bad_slug',
+  'slug_taken',
+  'missing_name',
+  'copied_text',
+  'missing_details',
+  'unnamed_ingredient',
+  'no_ingredients',
+  'no_steps',
+  'invalid_value',
+] as const;
+
+/** A database refusal, or `unavailable` when publishing failed for another reason. */
+export type PublishRefusal = (typeof REFUSALS)[number] | 'unavailable';
 
 /** A refused publish, with a message the publish sheet can show as it is. */
 export class PublishError extends Error {
@@ -198,24 +201,11 @@ export function slugify(name: string): string {
     .replace(/-+$/, '');
 }
 
-const REFUSALS: readonly PublishRefusal[] = [
-  'draft_not_found',
-  'already_published',
-  'bad_slug',
-  'slug_taken',
-  'missing_name',
-  'copied_text',
-  'missing_details',
-  'unnamed_ingredient',
-  'no_ingredients',
-  'no_steps',
-  'invalid_value',
-];
-
 function toPublishError(error: unknown): PublishError {
   if (error instanceof HttpErrorResponse) {
     const hint = error.error?.hint as PublishRefusal | undefined;
-    if (hint && REFUSALS.includes(hint)) return new PublishError(hint, error.error.message);
+    if (hint && (REFUSALS as readonly string[]).includes(hint))
+      return new PublishError(hint, error.error.message);
     if (error.status === 0)
       return new PublishError('unavailable', 'You’re offline. Publish when you’re connected.');
   }

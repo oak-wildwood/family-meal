@@ -132,6 +132,17 @@ describe('draftProgress', () => {
     expect(p.blockedReason).toBe('1 ingredient needs a name · Add servings');
   });
 
+  it('counts a fractional servings or time as missing, as the database does', () => {
+    const { content, original } = imported();
+    content.cookMinutes = 30;
+    content.servings = 2.5;
+    content.prepMinutes = 12.5;
+    expect(draftProgress(content, original, 'site').gaps).toEqual([
+      { field: 'servings', required: true },
+      { field: 'prepMinutes', required: true },
+    ]);
+  });
+
   it('accepts zero minutes as a filled time', () => {
     const { content, original } = imported();
     content.cookMinutes = 0;

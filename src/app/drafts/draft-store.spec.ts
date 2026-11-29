@@ -172,6 +172,17 @@ describe('DraftStore.publish', () => {
     await expect(published).rejects.toMatchObject({ reason: 'unavailable' });
   });
 
+  it('says so when offline', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'x');
+    await tick();
+    http.expectOne(() => true).error(new ProgressEvent('error'));
+    await expect(published).rejects.toMatchObject({
+      reason: 'unavailable',
+      message: 'You’re offline. Publish when you’re connected.',
+    });
+  });
+
   it('asks whether a slug is free', async () => {
     const { store, http } = setup();
     const free = store.slugAvailable('test-soup');

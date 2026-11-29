@@ -62,7 +62,9 @@ export function draftProgress(
   const gaps: DraftProgress['gaps'] = [];
   for (const field of REQUIRED) {
     const value = content[field as 'servings'];
-    const missing = field === 'servings' ? !value || value < 1 : value == null || value < 0;
+    // Whole numbers only, as publish_draft checks them: 2.5 servings can't be published.
+    const min = field === 'servings' ? 1 : 0;
+    const missing = value == null || !Number.isInteger(value) || value < min;
     if (missing) gaps.push({ field, required: true });
   }
   if (!content.category?.trim()) gaps.push({ field: 'category', required: false });

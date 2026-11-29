@@ -178,7 +178,8 @@ exception
   -- Retrying won't help, so say what the database said instead of "try again".
   when check_violation or invalid_text_representation or numeric_value_out_of_range
     or not_null_violation then
-    raise exception 'Something on the draft isn''t valid: %', sqlerrm using hint = 'invalid_value';
+    raise exception 'A number on the draft isn''t valid. Check quantities and timers for zeros.'
+      using hint = 'invalid_value', detail = sqlerrm;
 end;
 $$;
 
