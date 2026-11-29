@@ -91,6 +91,15 @@ export const reviewDraft: Draft = {
         ingredientName: 'olive oil',
         confirmed: true,
       },
+      {
+        qty: 1,
+        unit: 'tbsp',
+        item: 'red wine vinegar',
+        group: 'For the dressing',
+        original: '1 tbsp red wine vinegar',
+        ingredientName: 'red wine vinegar',
+        confirmed: true,
+      },
     ],
     steps: [
       {
