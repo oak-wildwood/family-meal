@@ -6,45 +6,64 @@
 // The allowlist is the point: the climb may change the screens it is scored on, never the
 // scorer, the design boards it is scored against, the Storybook setup that renders them, the
 // rules in AGENTS.md, CI, or any other part of the app.
+//
+// The size limit is the one Flytrap enforces: it refuses a pull request whose diff is over 100,000
+// characters (after it drops lockfiles and generated paths, none of which are inside the fence).
+// Changed lines are a poor stand-in: one night's PR had 4,055 lines and 134,555 characters. So
+// this measures the unified diff itself, counting new untracked files the way they will look once
+// committed, and holds it well under Flytrap's cap so a round of review fixes still fits. On
+// that night's branch this count came out 47 characters above Flytrap's, so it errs high.
 
-import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 const ALLOWED = [
   /^src\/app\/import\//, // the import and refine screens and their stories
   /^src\/storybook\/import-[\w-]+\.ts$/, // invented fixtures for those stories
 ];
-const MAX_CHANGED_LINES = 20_000; // Oak's ceiling is 100k; a night's PR should be far below it.
+const FLYTRAP_CAP = 100_000; // characters of diff Flytrap will review
+const MAX_DIFF_CHARS = 85_000; // the guard's limit: 15k of room under the cap for review fixes
 
-execSync('git fetch --quiet origin main');
-const base = execSync('git merge-base origin/main HEAD', { encoding: 'utf8' }).trim();
-const numstat = execSync(`git diff --numstat --no-renames ${base}`, { encoding: 'utf8' })
-  .trim()
-  .split('\n')
-  .filter(Boolean)
-  .map((line) => {
-    const [add, del, file] = line.split('\t');
-    return { file, lines: (Number(add) || 0) + (Number(del) || 0) };
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
+const lines = (out) => out.trim().split('\n').filter(Boolean);
+
+git('fetch', '--quiet', 'origin', 'main');
+const base = git('merge-base', 'origin/main', 'HEAD').trim();
+
+const tracked = lines(git('diff', '--name-only', '--no-renames', base));
+const untracked = lines(git('ls-files', '--others', '--exclude-standard'));
+
+// The committed and uncommitted changes since the base, as Flytrap will see them once pushed.
+let chars = git('diff', '--no-renames', base).length;
+for (const file of untracked) {
+  // `git diff --no-index` exits 1 when the files differ, which for a new file is always.
+  const res = spawnSync('git', ['diff', '--no-index', '--', '/dev/null', file], {
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
   });
-const untracked = execSync('git ls-files --others --exclude-standard', { encoding: 'utf8' })
-  .trim()
-  .split('\n')
-  .filter(Boolean)
-  .map((file) => ({ file, lines: readFileSync(file, 'utf8').split('\n').length }));
+  if (res.status !== 0 && res.status !== 1) {
+    console.error(`guard: FAIL\n  could not diff ${file}: ${res.stderr.trim()}`);
+    process.exit(1);
+  }
+  chars += res.stdout.length;
+}
 
-const outside = [...numstat, ...untracked].filter(
-  ({ file }) => !ALLOWED.some((re) => re.test(file)),
-);
-const total = [...numstat, ...untracked].reduce((n, f) => n + f.lines, 0);
+const files = [...tracked, ...untracked];
+const outside = files.filter((file) => !ALLOWED.some((re) => re.test(file)));
+const k = (n) => `${(n / 1000).toFixed(1)}k`;
 
 const problems = [];
-if (outside.length)
-  problems.push(`outside the fence:\n    ${outside.map((f) => f.file).join('\n    ')}`);
-if (total > MAX_CHANGED_LINES)
-  problems.push(`${total} changed lines, over the ${MAX_CHANGED_LINES} limit`);
+if (outside.length) problems.push(`outside the fence:\n    ${outside.join('\n    ')}`);
+if (chars > MAX_DIFF_CHARS)
+  problems.push(
+    `diff is ${k(chars)} characters, over the ${k(MAX_DIFF_CHARS)} limit ` +
+      `(Flytrap refuses over ${k(FLYTRAP_CAP)}): the night's PR is full`,
+  );
 
 if (problems.length) {
   console.error(`guard: FAIL\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`guard: ok (${numstat.length} files, ${total} changed lines)`);
+console.log(
+  `guard: ok (${files.length} files, ${k(chars)} of ${k(MAX_DIFF_CHARS)} diff characters, ` +
+    `${k(MAX_DIFF_CHARS - chars)} left)`,
+);
