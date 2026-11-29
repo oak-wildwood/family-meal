@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drafts list</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f8d907eded099ae25ed9122839bebc38">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" style="width: 1312px; height: 2000px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<section class="theme-row {{t.cls}}">
+<h2 class="theme-label">{{t.label}}</h2>
+<div class="cells">
+
+<!-- List -->
+<div class="cell">
+<p class="cell-label">5 · Drafts</p>
+<p class="cell-note">/admin. Ready drafts read differently from ones with work left.</p>
+<div class="phone">
+<div class="top">
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--mark)"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6"></circle><circle cx="16" cy="16" r="4.5" fill="currentColor"></circle><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="h" style="font-size: 19px; color: var(--text)">Family Meal</span></span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body" style="gap: 8px">
+<div class="section-head" style="align-items: baseline; padding-top: 8px">
+<h1 class="h">Drafts</h1>
+<span class="small">Only you see these</span>
+</div>
+<ul class="list" style="border-top: 1px solid var(--line); margin-top: 8px">
+<li class="draft-row" style="border: 0">
+<a class="draft-link" href="#"><span class="draft-name">Herby Brown Lentil Salad</span><span class="draft-meta">example.com · imported today</span><span class="pill pill-rewrite" style="align-self: flex-start">6 to fix</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Herby Brown Lentil Salad"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+<li class="draft-row" style="border: 0; border-top: 1px solid var(--line)">
+<a class="draft-link" href="#"><span class="draft-name">Miso Butter Noodles</span><span class="draft-meta">Recipe card from Claude · 2 days ago</span><span class="pill pill-ready" style="align-self: flex-start"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Ready to publish</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Miso Butter Noodles"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+<li class="draft-row" style="border: 0; border-top: 1px solid var(--line)">
+<a class="draft-link" href="#"><span class="draft-name">Sheet-Pan Gnocchi</span><span class="draft-meta">example.org · Nov 20</span><span class="pill pill-rewrite" style="align-self: flex-start">2 to fix</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Sheet-Pan Gnocchi"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+<li class="draft-row" style="border-top: 1px solid var(--line)">
+<a class="draft-link" href="#"><span class="draft-name">Overnight Oats</span><span class="draft-meta">Pasted text · Nov 14</span><span class="pill pill-rewrite" style="align-self: flex-start">1 to fix</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Overnight Oats"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+</ul>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Import a recipe</a>
+</div>
+</div>
+</div>
+
+<!-- Empty -->
+<div class="cell">
+<p class="cell-label">5b · No drafts yet</p>
+<p class="cell-note">Teaches the share-sheet route first, paste second.</p>
+<div class="phone">
+<div class="top">
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--mark)"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6"></circle><circle cx="16" cy="16" r="4.5" fill="currentColor"></circle><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="h" style="font-size: 19px; color: var(--text)">Family Meal</span></span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body" style="gap: 24px">
+<h1 class="h" style="padding-top: 8px">Drafts</h1>
+<div class="card" style="gap: 18px; padding: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 class="h">No drafts right now</h2>
+<p class="hint">Found something to cook? Bring it in from your browser.</p>
+</div>
+<ol class="list" style="display: flex; flex-direction: column; gap: 14px">
+<li style="border: 0; display: flex; gap: 12px; align-items: flex-start"><span class="num" aria-hidden="true">1</span><span>On a recipe page, tap <strong>Share</strong>.</span></li>
+<li style="border: 0; display: flex; gap: 12px; align-items: flex-start"><span class="num" aria-hidden="true">2</span><span>Pick <strong>Family Meal</strong>. A private draft opens here.</span></li>
+<li style="border: 0; display: flex; gap: 12px; align-items: flex-start"><span class="num" aria-hidden="true">3</span><span>Make it yours, then publish.</span></li>
+</ol>
+</div>
+<p class="hint">Works for recipe websites and recipe cards you made in Claude. Don't see Family Meal in Share? Install the site from your browser menu first.</p>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#">Paste a link</a>
+</div>
+</div>
+</div>
+
+<!-- Deleted with undo -->
+<div class="cell">
+<p class="cell-label">5c · Draft deleted, with undo</p>
+<p class="cell-note">From the row's ⋯ menu. No confirm dialog; undo holds for 8 seconds.</p>
+<div class="phone">
+<div class="top">
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--mark)"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6"></circle><circle cx="16" cy="16" r="4.5" fill="currentColor"></circle><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="h" style="font-size: 19px; color: var(--text)">Family Meal</span></span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body" style="gap: 8px">
+<div class="section-head" style="align-items: baseline; padding-top: 8px">
+<h1 class="h">Drafts</h1>
+<span class="small">Only you see these</span>
+</div>
+<ul class="list" style="border-top: 1px solid var(--line); margin-top: 8px">
+<li class="draft-row" style="border: 0">
+<a class="draft-link" href="#"><span class="draft-name">Herby Brown Lentil Salad</span><span class="draft-meta">example.com · imported today</span><span class="pill pill-rewrite" style="align-self: flex-start">6 to fix</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Herby Brown Lentil Salad"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+<li class="draft-row" style="border: 0; border-top: 1px solid var(--line)">
+<a class="draft-link" href="#"><span class="draft-name">Miso Butter Noodles</span><span class="draft-meta">Recipe card from Claude · 2 days ago</span><span class="pill pill-ready" style="align-self: flex-start"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Ready to publish</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Miso Butter Noodles"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+<li class="draft-row" style="border-top: 1px solid var(--line)">
+<a class="draft-link" href="#"><span class="draft-name">Overnight Oats</span><span class="draft-meta">Pasted text · Nov 14</span><span class="pill pill-rewrite" style="align-self: flex-start">1 to fix</span></a>
+<button type="button" class="iconbtn plain" aria-label="More for Overnight Oats"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+</li>
+</ul>
+</div>
+<div class="toast" role="status">
+<span>Deleted Sheet-Pan Gnocchi</span>
+<button type="button">Undo</button>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Import a recipe</a>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1312,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { cls: 'fm-light', label: 'Light' },
+        { cls: 'fm-dark', label: 'Dark' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

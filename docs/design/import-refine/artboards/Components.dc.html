@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Draft-review components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f8d907eded099ae25ed9122839bebc38">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" style="width: 872px; height: 3700px; flex-direction: row; gap: 40px; align-items: flex-start">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<section class="theme-row {{t.cls}}" style="width: 360px; gap: 24px">
+<h2 class="theme-label">{{t.label}}</h2>
+
+<!-- Field kinds -->
+<div class="spec">
+<p class="spec-label">Field kinds</p>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="pill pill-rewrite" style="align-self: flex-start"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>Copied from source</span><span class="hint">Must change. Saffron edge on the field. Blocks Publish.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="pill pill-guess" style="align-self: flex-start"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"></path><path d="M12 18h.01"></path></svg>Check this</span><span class="hint">Guess to confirm. Dotted edge, neutral fill.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="pill pill-gap" style="align-self: flex-start"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Missing</span><span class="hint">Gap to fill. Dashed and empty.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="pill pill-fixed" style="align-self: flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Fixed</span><span class="hint">Fixed fact. Lock, gray, no input.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="pill pill-done" style="align-self: flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Your words</span><span class="hint">Done. Every kind settles to this quiet check.</span></div>
+</div>
+</div>
+
+<!-- Step: copied -->
+<div class="spec">
+<p class="spec-label">Step · copied, untouched</p>
+<div class="rewrite">
+<div class="rewrite-head">
+<span class="num" aria-hidden="true">3</span>
+<span class="grow">Step 3</span>
+<span class="pill pill-rewrite"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>Copied</span>
+</div>
+<label class="sr-only" for="c3t-{{t.cls}}">Step 3 title, optional</label>
+<input class="input step-title-input" id="c3t-{{t.cls}}" type="text" placeholder="Add a short title (optional)">
+<label class="sr-only" for="c3-{{t.cls}}">Step 3, in your words</label>
+<textarea class="textarea" id="c3-{{t.cls}}" rows="3">Whisk the olive oil, vinegar and mustard together in a large bowl and season generously with salt and pepper.</textarea>
+<p class="same-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5h.01"></path></svg>Same as the original.</p>
+<details class="original" open=""><summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Original from example.com</summary><p>Whisk the olive oil, vinegar and mustard together in a large bowl and season generously with salt and pepper.</p></details>
+</div>
+</div>
+
+<!-- Step: rewritten -->
+<div class="spec">
+<p class="spec-label">Step · rewritten, with a title</p>
+<div class="rewrite is-done">
+<div class="rewrite-head">
+<span class="num done" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"></path></svg></span>
+<span class="grow">Step 1</span>
+<span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Your words</span>
+</div>
+<label class="sr-only" for="c1t-{{t.cls}}">Step 1 title</label>
+<input class="input step-title-input" id="c1t-{{t.cls}}" type="text" value="Cook the lentils">
+<label class="sr-only" for="c1-{{t.cls}}">Step 1</label>
+<textarea class="textarea" id="c1-{{t.cls}}" rows="3">Simmer the lentils in plenty of water until tender but still holding their shape, about 20 minutes. Drain well.</textarea>
+<details class="original"><summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Original</summary><p>Place the rinsed lentils in a saucepan and cover with water by about two inches…</p></details>
+</div>
+</div>
+
+<!-- Step: card recipe, written myself -->
+<div class="spec">
+<p class="spec-label">Step · card recipe, written myself</p>
+<p class="hint" style="margin-top: -6px">Only for Claude recipe cards: the owner wrote them, so one tap clears the step without retyping.</p>
+<div class="rewrite is-done">
+<div class="rewrite-head">
+<span class="num done" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"></path></svg></span>
+<span class="grow">Step 2</span>
+<span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Written by you</span>
+</div>
+<label class="sr-only" for="c2-{{t.cls}}">Step 2</label>
+<textarea class="textarea" id="c2-{{t.cls}}" rows="2">Toast the cumin in the dry pot until it smells nutty, about a minute.</textarea>
+<div class="rewrite-foot">
+<button type="button" class="mine" aria-pressed="true"><span class="sq"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>I wrote this myself</button>
+</div>
+</div>
+</div>
+
+<!-- Ingredient lines -->
+<div class="spec">
+<p class="spec-label">Ingredient line · four states</p>
+<div class="ing-list">
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">1 cup</span> brown lentils, rinsed</span><span class="match">Pantry <b>brown lentils</b></span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit brown lentils"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+<p class="hint" style="padding: 6px 0 10px">Matched with confidence: quiet, chevron to edit.</p>
+
+<div class="ing-row is-guess">
+<div class="ing-main">
+<span class="pill pill-guess" style="align-self: flex-start; background: var(--surface)">Unsure of the split</span>
+<span class="ing-line"><span class="qty tok">1</span> <span class="qty tok">large handful</span> <span class="tok">flat-leaf parsley</span></span>
+<span class="match uncertain">Pantry <b>parsley</b></span>
+<div class="ing-actions">
+<button type="button" class="chip chip-confirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Looks right</button>
+<button type="button" class="chip">Change</button>
+</div>
+</div>
+</div>
+<p class="hint" style="padding: 6px 0 10px">Dotted underline marks each guessed piece.</p>
+
+<div class="ing-row is-guess">
+<div class="ing-main">
+<span class="pill pill-guess" style="align-self: flex-start; background: var(--surface)">Unsure of the match</span>
+<span class="ing-line">Salt and black pepper, to taste</span>
+<span class="match uncertain">Pantry <b>salt</b> + <b>black pepper</b></span>
+<div class="ing-actions">
+<button type="button" class="chip chip-confirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Looks right</button>
+<button type="button" class="chip">Change</button>
+</div>
+</div>
+</div>
+<p class="hint" style="padding: 6px 0 10px">One line can map to two pantry names.</p>
+
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">1 tsp</span> Dijon mustard</span><span class="match"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--accent)"><path d="M5 12.5 10 17 19 7"></path></svg>Pantry <b>dijon mustard</b> · new name</span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit Dijon mustard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+<p class="hint" style="padding: 6px 0 0">Just confirmed: the box settles back into the list.</p>
+</div>
+</div>
+
+<!-- Progress summary -->
+<div class="spec">
+<p class="spec-label">Progress summary · with work left</p>
+<nav class="summary" aria-label="What's left">
+<div class="summary-head"><strong>Before it goes public</strong><span class="small">6 left</span></div>
+<a class="summary-row" href="#"><span class="ico ico-rewrite"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg></span><span class="txt">Description and 3 steps to rewrite<span class="sub">Required to publish</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+<a class="summary-row" href="#"><span class="ico ico-guess"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"></path><path d="M12 18h.01"></path></svg></span><span class="txt">2 ingredients to confirm</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+<a class="summary-row" href="#"><span class="ico ico-gap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></span><span class="txt">Cook time and category missing</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+</nav>
+</div>
+
+<div class="spec">
+<p class="spec-label">Progress summary · only gaps left</p>
+<nav class="summary" aria-label="What's left">
+<div class="summary-head"><strong>Ready to publish</strong><span class="small">1 suggestion</span></div>
+<div class="summary-row"><span class="ico ico-done"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span><span class="txt">Everything is in your words</span></div>
+<a class="summary-row" href="#"><span class="ico ico-gap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></span><span class="txt">Cook time missing<span class="sub">Optional, but AnyList shows it</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+</nav>
+</div>
+
+<!-- Publish button -->
+<div class="spec" style="padding-bottom: 0; overflow: hidden">
+<p class="spec-label">Publish · disabled, with the reason</p>
+<div class="bar" style="margin: 0 -16px; padding-bottom: 20px">
+<p class="hint" id="cw-{{t.cls}}" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Rewrite the description and 3 steps to publish.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn grow" disabled="" aria-describedby="cw-{{t.cls}}">Publish</button>
+</div>
+</div>
+<p class="hint" style="padding-bottom: 16px">The reason names only blocking work and is tied to the button with aria-describedby.</p>
+</div>
+
+<div class="spec" style="padding-bottom: 0; overflow: hidden">
+<p class="spec-label">Publish · enabled</p>
+<div class="bar" style="margin: 0 -16px; padding-bottom: 20px">
+<p class="hint" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--accent)"><path d="M5 12.5 10 17 19 7"></path></svg>Nothing left to fix.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn btn-primary grow">Publish</button>
+</div>
+</div>
+</div>
+
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":872,"height":3700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { cls: 'fm-light', label: 'Light' },
+        { cls: 'fm-dark', label: 'Dark' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
