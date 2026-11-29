@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview and publish</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f8d907eded099ae25ed9122839bebc38">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" style="width: 1672px; height: 3460px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<section class="theme-row {{t.cls}}">
+<h2 class="theme-label">{{t.label}}</h2>
+<div class="cells">
+
+<!-- Preview -->
+<div class="cell">
+<p class="cell-label">3 · Preview</p>
+<p class="cell-note">The real recipe page under a sticky marker. Lists trimmed here for space.</p>
+<div class="phone" style="height: 1500px">
+<div class="marker" role="status">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<strong>Preview, not published</strong>
+<a class="chip" href="#">Edit</a>
+</div>
+<div class="body" style="gap: 36px; padding-top: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span class="backlink" aria-disabled="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>All recipes</span>
+</div>
+<header style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h" style="font-size: 36px; line-height: 1.1">Herby Brown Lentil Salad</h1>
+<p class="lede" style="font-size: 18px">Our weeknight lentil salad. It keeps for days, so make a double batch on Sunday.</p>
+</div>
+<div class="chips"><span class="chip">Vegetarian</span><span class="chip">Make ahead</span></div>
+<dl class="r-times">
+<div><dt>Prep</dt><dd>15 min</dd></div>
+<div><dt>Cook</dt><dd>20 min</dd></div>
+<div><dt>Total</dt><dd>35 min</dd></div>
+</dl>
+<div style="display: flex; align-items: center; gap: 14px; font-weight: 600"><span>Servings</span><span style="font-size: 19px; font-weight: 700">4</span></div>
+<div class="bar-row">
+<span class="btn btn-primary grow"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"></path></svg>Start cooking</span>
+<span class="btn btn-ghost" style="padding: 0 20px">Share</span>
+</div>
+</header>
+<section>
+<div class="section-head" style="align-items: baseline"><h2 class="h" style="font-size: 26px">Ingredients</h2><span class="small">9 items</span></div>
+<h3 class="r-group">For the salad</h3>
+<ul class="list">
+<li><div class="check"><span class="box"></span><span><span class="qty">1 cup</span> brown lentils, rinsed</span></div></li>
+<li><div class="check"><span class="box"></span><span><span class="qty">1 small</span> red onion, finely chopped</span></div></li>
+<li><div class="check"><span class="box"></span><span><span class="qty">1 large handful</span> flat-leaf parsley</span></div></li>
+<li><div class="check"><span class="box"></span><span><span class="qty">2 cups</span> cherry tomatoes, halved</span></div></li>
+</ul>
+<h3 class="r-group">For the dressing</h3>
+<ul class="list">
+<li><div class="check"><span class="box"></span><span><span class="qty">3 tbsp</span> extra-virgin olive oil</span></div></li>
+<li><div class="check"><span class="box"></span><span><span class="qty">1 tsp</span> Dijon mustard</span></div></li>
+</ul>
+</section>
+<section>
+<div class="section-head" style="align-items: baseline"><h2 class="h" style="font-size: 26px">Steps</h2><span class="small">5 steps</span></div>
+<ol class="list">
+<li><div class="check step"><span class="num" aria-hidden="true">1</span><span><strong style="display: block; font-weight: 650">Cook the lentils</strong>Simmer the lentils in plenty of water until tender but still holding their shape, about 20 minutes. Drain well.</span></div></li>
+<li><div class="check step"><span class="num" aria-hidden="true">2</span><span>Soak the onion in cold water while the lentils cook, so it's less sharp. Drain.</span></div></li>
+<li><div class="check step"><span class="num" aria-hidden="true">3</span><span>Shake the oil, vinegar and mustard in a jar with a big pinch of salt.</span></div></li>
+</ol>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="h" style="font-size: 26px">Cooking notes</h2>
+<p class="r-source">Based on <a href="#">example.com</a></p>
+</section>
+</div>
+<div class="bar">
+<div class="bar-row">
+<a class="btn btn-ghost grow" href="#">Back to editing</a>
+<button type="button" class="btn btn-primary grow">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Publish confirm -->
+<div class="cell">
+<p class="cell-label">4 · Publish: confirm the link</p>
+<p class="cell-note">Last chance to edit the slug. Says plainly it's permanent and public.</p>
+<div class="phone">
+<div class="top">
+<span class="backlink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</span>
+</div>
+<div class="body" aria-hidden="true">
+<h1 class="h">Herby Brown Lentil Salad</h1>
+<p class="lede">Our weeknight lentil salad.</p>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pub-h-{{t.cls}}">
+<span class="grabber"></span>
+<h2 class="h" id="pub-h-{{t.cls}}" style="font-size: 26px">Publish this recipe?</h2>
+<div class="field">
+<label class="label" for="slug-{{t.cls}}">Link</label>
+<div class="prefix-input"><span>/recipes/</span><input id="slug-{{t.cls}}" type="text" value="herby-lentil-salad" autocapitalize="off" spellcheck="false"></div>
+<p class="hint" style="word-break: break-all">family-meal-ten.vercel.app/recipes/herby-lentil-salad</p>
+</div>
+<div class="fixed-row" style="align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<p class="grow" style="margin: 0; font-size: 16px; line-height: 1.4"><strong>The link can't change after this.</strong> People save it in AnyList, so it has to keep working.</p>
+</div>
+<div class="fixed-row" style="align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z"></path></svg>
+<p class="grow" style="margin: 0; font-size: 16px; line-height: 1.4"><strong>Public under your name, Oak.</strong> Anyone with the link can see it.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<button type="button" class="btn btn-primary btn-block">Publish recipe</button>
+<button type="button" class="btn btn-ghost btn-block">Not yet</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Slug taken -->
+<div class="cell">
+<p class="cell-label">4b · Publish: link already taken</p>
+<p class="cell-note">Checked as you type. Offers a free variant in one tap.</p>
+<div class="phone">
+<div class="top">
+<span class="backlink"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</span>
+</div>
+<div class="body" aria-hidden="true">
+<h1 class="h">Herby Brown Lentil Salad</h1>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pub2-h-{{t.cls}}">
+<span class="grabber"></span>
+<h2 class="h" id="pub2-h-{{t.cls}}" style="font-size: 26px">Publish this recipe?</h2>
+<div class="field">
+<label class="label" for="slug2-{{t.cls}}">Link</label>
+<div class="prefix-input" style="border-color: var(--accent); border-width: 2px"><span>/recipes/</span><input id="slug2-{{t.cls}}" type="text" value="lentil-salad" aria-invalid="true" aria-describedby="taken-{{t.cls}}"></div>
+<p class="same-note" id="taken-{{t.cls}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5h.01"></path></svg>Your Lemony Lentil Salad already uses this link.</p>
+<button type="button" class="chip" style="align-self: flex-start">Use lentil-salad-herby</button>
+</div>
+<div class="fixed-row" style="align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<p class="grow" style="margin: 0; font-size: 16px; line-height: 1.4"><strong>The link can't change after this.</strong> People save it in AnyList.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="hint" id="why-p-{{t.cls}}" style="text-align: center">Pick a link that isn't taken.</p>
+<button type="button" class="btn btn-block" disabled="" aria-describedby="why-p-{{t.cls}}">Publish recipe</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Published -->
+<div class="cell">
+<p class="cell-label">4c · Published</p>
+<p class="cell-note">The draft leaves the drafts list. Copy link flips to "Link copied".</p>
+<div class="phone">
+<div class="top">
+<span></span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 24px">
+<span class="badge accent"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h" style="font-size: 34px">It's live</h1>
+<p class="lede">Herby Brown Lentil Salad is now public under your name, and ready to import into AnyList.</p>
+</div>
+<div class="fixed-row">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--muted)"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
+<span class="grow" style="font-size: 15px; word-break: break-all">family-meal-ten.vercel.app/recipes/herby-lentil-salad</span>
+</div>
+</div>
+<div class="bar clear">
+<a class="btn btn-primary btn-block" href="#">Open recipe</a>
+<button type="button" class="btn btn-ghost btn-block"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg>Copy link</button>
+<a class="textlink" href="#" style="align-self: center; text-decoration: none">Back to drafts</a>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1672,"height":3460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { cls: 'fm-light', label: 'Light' },
+        { cls: 'fm-dark', label: 'Dark' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

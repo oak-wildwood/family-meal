@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Draft review and refinement</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f8d907eded099ae25ed9122839bebc38">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" style="width: 2472px; height: 2000px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<section class="theme-row {{t.cls}}">
+<h2 class="theme-label">{{t.label}}</h2>
+<div class="cells">
+
+<!-- A Top of the draft -->
+<div class="cell">
+<p class="cell-label">A · Draft opens: summary first</p>
+<p class="cell-note">Straight from a successful import. Each row jumps to its section.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="saved" aria-live="polite"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Saved</span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="body" style="gap: 20px">
+<div class="field">
+<p class="eyebrow">Private draft</p>
+<label class="sr-only" for="name-a-{{t.cls}}">Recipe name</label>
+<input class="input h" id="name-a-{{t.cls}}" type="text" value="Herby Brown Lentil Salad" style="font-size: 26px; font-weight: 600; padding: 6px 12px; border-color: var(--line)">
+</div>
+<nav class="summary" aria-label="What's left">
+<div class="summary-head"><strong>Before it goes public</strong><span class="small">6 left</span></div>
+<a class="summary-row" href="#">
+<span class="ico ico-rewrite"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg></span>
+<span class="txt">Description and 3 steps to rewrite<span class="sub">Required to publish</span></span>
+<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+<a class="summary-row" href="#">
+<span class="ico ico-guess"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"></path><path d="M12 18h.01"></path></svg></span>
+<span class="txt">2 ingredients to confirm<span class="sub">Check the pantry names</span></span>
+<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+<a class="summary-row" href="#">
+<span class="ico ico-gap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></span>
+<span class="txt">Cook time and category missing<span class="sub">AnyList shows the times</span></span>
+<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+</nav>
+<div class="rewrite">
+<div class="rewrite-head"><span class="grow">Description</span><span class="pill pill-rewrite"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>Copied from source</span></div>
+<label class="sr-only" for="desc-a-{{t.cls}}">Description, in your words</label>
+<textarea class="textarea" id="desc-a-{{t.cls}}" rows="4">This hearty lentil salad is bright, herby and perfect for meal prep. It only gets better after a night in the fridge.</textarea>
+<p class="same-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5h.01"></path></svg>Still the source's words. Say it your way.</p>
+</div>
+</div>
+<div class="bar">
+<p class="hint" id="why-a-{{t.cls}}" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Rewrite the description and 3 steps to publish.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn grow" disabled="" aria-describedby="why-a-{{t.cls}}">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- B Ingredients -->
+<div class="cell">
+<p class="cell-label">B · Ingredients: guesses to confirm</p>
+<p class="cell-note">Confident matches stay quiet. Unsure ones get a dotted box and a one-tap confirm.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Saved</span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="body" style="gap: 6px">
+<div class="section-head">
+<h2 class="h">Ingredients</h2>
+<span class="pill pill-guess"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"></path><path d="M12 18h.01"></path></svg>2 to confirm</span>
+</div>
+<p class="hint">Lines stay as imported. Pantry names feed the shopping list.</p>
+<div class="ing-list">
+<div class="ing-group"><span class="r-group" style="margin: 0">For the salad</span><button type="button" class="iconbtn plain" aria-label="Rename group"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg></button></div>
+
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">1 cup</span> brown lentils, rinsed</span><span class="match">Pantry <b>brown lentils</b></span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit brown lentils"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">1 small</span> red onion, finely chopped</span><span class="match">Pantry <b>red onion</b></span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit red onion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+
+<div class="ing-row is-guess">
+<div class="ing-main">
+<span class="pill pill-guess" style="align-self: flex-start; background: var(--surface)">Unsure of the split</span>
+<span class="ing-line"><span class="qty tok">1</span> <span class="qty tok">large handful</span> <span class="tok">flat-leaf parsley</span></span>
+<span class="match uncertain">Pantry <b>parsley</b></span>
+<div class="ing-actions">
+<button type="button" class="chip chip-confirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Looks right</button>
+<button type="button" class="chip">Change</button>
+</div>
+</div>
+</div>
+
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">2 cups</span> cherry tomatoes, halved</span><span class="match">Pantry <b>cherry tomatoes</b></span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit cherry tomatoes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+
+<div class="ing-group"><span class="r-group" style="margin: 0">For the dressing</span><button type="button" class="iconbtn plain" aria-label="Rename group"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg></button></div>
+
+<div class="ing-row is-guess">
+<div class="ing-main">
+<span class="pill pill-guess" style="align-self: flex-start; background: var(--surface)">No pantry match</span>
+<span class="ing-line"><span class="qty">1 tsp</span> Dijon mustard</span>
+<span class="match uncertain">New name <b>dijon mustard</b></span>
+<div class="ing-actions">
+<button type="button" class="chip chip-confirm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Add name</button>
+<button type="button" class="chip">Pick existing</button>
+</div>
+</div>
+</div>
+
+<div class="ing-row">
+<div class="ing-main"><span class="ing-line"><span class="qty">3 tbsp</span> extra-virgin olive oil</span><span class="match">Pantry <b>olive oil</b></span></div>
+<button type="button" class="iconbtn plain ing-edit" aria-label="Edit olive oil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+</div>
+</div>
+</div>
+<div class="bar">
+<p class="hint" id="why-b-{{t.cls}}" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Rewrite the description and 3 steps to publish.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn grow" disabled="" aria-describedby="why-b-{{t.cls}}">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- C Change a match (sheet) -->
+<div class="cell">
+<p class="cell-label">C · Change a line and its pantry name</p>
+<p class="cell-note">From "Change" or a row's chevron. Existing names first; create one if none fits.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body" aria-hidden="true">
+<h2 class="h">Ingredients</h2>
+<div class="ing-row"><div class="ing-main"><span class="ing-line"><span class="qty">1 cup</span> brown lentils, rinsed</span></div></div>
+<div class="ing-row"><div class="ing-main"><span class="ing-line"><span class="qty">1 small</span> red onion, finely chopped</span></div></div>
+</div>
+<div class="scrim"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h-{{t.cls}}">
+<span class="grabber"></span>
+<div class="sheet-head">
+<h2 class="h" id="sheet-h-{{t.cls}}">Edit ingredient</h2>
+<button type="button" class="iconbtn" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<p class="hint" style="margin-top: -8px">Imported as “1 large handful flat-leaf parsley”</p>
+<div class="split">
+<div class="field"><label class="label" for="q-{{t.cls}}">Qty</label><input class="input" id="q-{{t.cls}}" type="text" inputmode="decimal" value="1"></div>
+<div class="field"><label class="label" for="u-{{t.cls}}">Unit</label><input class="input" id="u-{{t.cls}}" type="text" value="large handful"></div>
+</div>
+<div class="field"><label class="label" for="i-{{t.cls}}">Item</label><input class="input" id="i-{{t.cls}}" type="text" value="flat-leaf parsley"></div>
+<div class="field">
+<label class="label" for="p-{{t.cls}}">Pantry name</label>
+<input class="input" id="p-{{t.cls}}" type="search" value="parsl" role="combobox" aria-expanded="true" aria-controls="sugg-{{t.cls}}">
+<ul class="sugg" id="sugg-{{t.cls}}" role="listbox" aria-label="Pantry names">
+<li><button type="button" role="option" aria-selected="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>parsley<span class="meta">in 6 recipes</span></button></li>
+<li><button type="button" role="option" aria-selected="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Create “flat-leaf parsley”</button></li>
+</ul>
+</div>
+<button type="button" class="btn btn-primary btn-block">Save</button>
+</div>
+</div>
+</div>
+
+<!-- D Steps -->
+<div class="cell">
+<p class="cell-label">D · Steps: copied vs. your words</p>
+<p class="cell-note">Done when the rewrite differs from the original. Original is collapsible and quiet.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Saved</span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="body" style="gap: 14px">
+<div class="section-head">
+<h2 class="h">Steps</h2>
+<span class="pill pill-rewrite"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>3 of 5 to rewrite</span>
+</div>
+
+<div class="rewrite is-done">
+<div class="rewrite-head">
+<span class="num done" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"></path></svg></span>
+<span class="grow">Step 2</span>
+<span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Your words</span>
+</div>
+<label class="sr-only" for="s2-{{t.cls}}">Step 2</label>
+<textarea class="textarea" id="s2-{{t.cls}}" rows="2">Soak the onion in cold water while the lentils cook, so it's less sharp. Drain.</textarea>
+<details class="original"><summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Original</summary><p>While the lentils cook, soak the chopped onion in cold water for ten minutes to soften its bite, then drain.</p></details>
+</div>
+
+<div class="rewrite">
+<div class="rewrite-head">
+<span class="num" aria-hidden="true">3</span>
+<span class="grow">Step 3</span>
+<span class="pill pill-rewrite"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path></svg>Copied</span>
+</div>
+<label class="sr-only" for="s3t-{{t.cls}}">Step 3 title, optional</label>
+<input class="input step-title-input" id="s3t-{{t.cls}}" type="text" placeholder="Add a short title (optional)">
+<label class="sr-only" for="s3-{{t.cls}}">Step 3, in your words</label>
+<textarea class="textarea" id="s3-{{t.cls}}" rows="3">Whisk the olive oil, vinegar and mustard together in a large bowl and season generously with salt and pepper.</textarea>
+<p class="same-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5h.01"></path></svg>Same as the original.</p>
+<details class="original" open=""><summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Original from example.com</summary><p>Whisk the olive oil, vinegar and mustard together in a large bowl and season generously with salt and pepper.</p></details>
+</div>
+
+<div class="rewrite">
+<div class="rewrite-head">
+<span class="num" aria-hidden="true">4</span>
+<span class="grow">Step 4</span>
+<span class="pill pill-rewrite">Copied</span>
+</div>
+</div>
+</div>
+<div class="bar">
+<p class="hint" id="why-d-{{t.cls}}" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Rewrite the description and 3 steps to publish.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn grow" disabled="" aria-describedby="why-d-{{t.cls}}">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- E Details: gaps and fixed facts -->
+<div class="cell">
+<p class="cell-label">E · Details: gaps to fill, fixed facts</p>
+<p class="cell-note">Gaps are dashed and empty. They don't block publishing, but the summary keeps counting them.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Saved</span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="body" style="gap: 22px">
+<div class="section">
+<div class="section-head"><h2 class="h">Times</h2><span class="pill pill-gap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>Cook time missing</span></div>
+<div class="times">
+<div class="time-field"><label class="label" for="pt-{{t.cls}}">Prep</label><div class="time-input"><input id="pt-{{t.cls}}" type="text" inputmode="numeric" value="15"><span>min</span></div></div>
+<div class="time-field"><label class="label" for="ct-{{t.cls}}">Cook</label><div class="time-input is-gap"><input id="ct-{{t.cls}}" type="text" inputmode="numeric" placeholder="–"><span>min</span></div></div>
+<div class="time-field"><label class="label" for="tt-{{t.cls}}">Total</label><div class="time-input"><input id="tt-{{t.cls}}" type="text" inputmode="numeric" value="35"><span>min</span></div></div>
+</div>
+</div>
+<div class="section-head">
+<span class="label" id="sv-{{t.cls}}">Servings</span>
+<div class="stepper" role="group" aria-labelledby="sv-{{t.cls}}">
+<button type="button" aria-label="Fewer servings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+<output>4</output>
+<button type="button" aria-label="More servings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></button>
+</div>
+</div>
+<div class="section" style="gap: 10px">
+<div class="section-head"><span class="label">Category</span><span class="pill pill-gap">Pick one</span></div>
+<div class="chips" role="radiogroup" aria-label="Category">
+<button type="button" class="chip" aria-pressed="false">Mains</button>
+<button type="button" class="chip" aria-pressed="false">Salads</button>
+<button type="button" class="chip" aria-pressed="false">Sides</button>
+<button type="button" class="chip" aria-pressed="false">Soups</button>
+</div>
+</div>
+<div class="section" style="gap: 10px">
+<span class="label">Tags <span class="small" style="font-weight: 400">· your existing tags first</span></span>
+<div class="chips">
+<button type="button" class="chip" aria-pressed="true">Vegetarian</button>
+<button type="button" class="chip" aria-pressed="true">Make ahead</button>
+<button type="button" class="chip" aria-pressed="false">Weeknight</button>
+<button type="button" class="chip add"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg>New tag</button>
+</div>
+</div>
+<div class="photo-drop">
+<span class="favicon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="m21 16-5-5-9 8"></path></svg></span>
+<div style="flex: 1"><p style="margin: 0; font-weight: 600">Photo</p><p class="hint">Optional. Fine to leave empty.</p></div>
+<button type="button" class="chip">Add</button>
+</div>
+<div class="fixed-row">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--muted)"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<div class="grow"><p style="margin: 0; font-weight: 600">Based on <a href="#">example.com</a></p><p class="hint">Credited on the public page</p></div>
+</div>
+</div>
+<div class="bar">
+<p class="hint" id="why-e-{{t.cls}}" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Rewrite 1 step to publish.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn grow" disabled="" aria-describedby="why-e-{{t.cls}}">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- F Ready -->
+<div class="cell">
+<p class="cell-label">F · Everything done: ready to publish</p>
+<p class="cell-note">The summary turns into a checklist and Publish lights up.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="saved"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Saved</span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+</div>
+<div class="body" style="gap: 20px">
+<div class="field">
+<p class="eyebrow">Private draft</p>
+<label class="sr-only" for="name-f-{{t.cls}}">Recipe name</label>
+<input class="input h" id="name-f-{{t.cls}}" type="text" value="Herby Brown Lentil Salad" style="font-size: 26px; font-weight: 600; padding: 6px 12px; border-color: var(--line)">
+</div>
+<div class="summary">
+<div class="summary-head"><strong>Ready to publish</strong><span class="small">All set</span></div>
+<div class="summary-row"><span class="ico ico-done"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span><span class="txt">Description and 5 steps in your words</span></div>
+<div class="summary-row"><span class="ico ico-done"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span><span class="txt">9 ingredients matched</span></div>
+<div class="summary-row"><span class="ico ico-done"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span><span class="txt">Times, servings and category set</span></div>
+</div>
+<div class="rewrite is-done">
+<div class="rewrite-head"><span class="grow">Description</span><span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Your words</span></div>
+<label class="sr-only" for="desc-f-{{t.cls}}">Description</label>
+<textarea class="textarea" id="desc-f-{{t.cls}}" rows="3">Our weeknight lentil salad. It keeps for days, so make a double batch on Sunday.</textarea>
+<details class="original"><summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Original</summary><p>This hearty lentil salad is bright, herby and perfect for meal prep.</p></details>
+</div>
+</div>
+<div class="bar">
+<p class="hint" style="display: flex; gap: 8px; align-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--accent)"><path d="M5 12.5 10 17 19 7"></path></svg>Nothing left to fix.</p>
+<div class="bar-row">
+<a class="btn btn-ghost" href="#" style="padding: 0 18px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>Preview</a>
+<button type="button" class="btn btn-primary grow">Publish</button>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2472,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { cls: 'fm-light', label: 'Light' },
+        { cls: 'fm-dark', label: 'Dark' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

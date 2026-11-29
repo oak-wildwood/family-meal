@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Import a recipe — all states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f8d907eded099ae25ed9122839bebc38">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="board" style="width: 3672px; height: 2000px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<section class="theme-row {{t.cls}}">
+<h2 class="theme-label">{{t.label}}</h2>
+<div class="cells">
+
+<!-- 1 Arriving with a shared link -->
+<div class="cell">
+<p class="cell-label">1 · Arriving from the share sheet</p>
+<p class="cell-note">The link came from Android Share or the installed web app.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="eyebrow">New draft</p>
+<h1 class="h">Import this recipe?</h1>
+<p class="lede">Family Meal reads the recipe and saves it as a private draft. Only you can see it until you publish.</p>
+</div>
+<div class="card">
+<div class="linkcard">
+<span class="favicon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z"></path></svg></span>
+<div>
+<p class="linkcard-title">Herby Brown Lentil Salad</p>
+<p class="linkcard-url">example.com/recipes/herby-lentil-salad</p>
+</div>
+</div>
+</div>
+<p class="small" style="margin: 0">Not the right link? <a href="#">Paste a different one</a></p>
+</div>
+<div class="bar">
+<button type="button" class="btn btn-primary btn-block">Import recipe</button>
+</div>
+</div>
+</div>
+
+<!-- 2 Arriving with nothing shared -->
+<div class="cell">
+<p class="cell-label">2 · Arriving with nothing shared</p>
+<p class="cell-note">Opened from /admin. Import stays disabled until there's a link.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="eyebrow">New draft</p>
+<h1 class="h">Import a recipe</h1>
+<p class="lede">Paste a link to a recipe website, or to a recipe card you made in Claude.</p>
+</div>
+<div class="field">
+<label class="label" for="link-{{t.cls}}">Recipe link</label>
+<div class="input-row">
+<input class="input" id="link-{{t.cls}}" type="url" inputmode="url" placeholder="https://">
+<button type="button" class="iconbtn" aria-label="Paste from clipboard"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"></rect><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"></path></svg></button>
+</div>
+<p class="hint">Quicker next time: in your browser tap Share, then Family Meal.</p>
+</div>
+<hr class="divider">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; font-weight: 600">No link?</p>
+<button type="button" class="textlink" style="align-self: flex-start">Paste the recipe text instead</button>
+</div>
+</div>
+<div class="bar">
+<p class="hint" style="text-align: center">Add a link to import.</p>
+<button type="button" class="btn btn-block" disabled="">Import recipe</button>
+</div>
+</div>
+</div>
+
+<!-- 3 Importing -->
+<div class="cell">
+<p class="cell-label">3 · Importing</p>
+<p class="cell-note">A few seconds. Each stage ticks off as the server reports it.</p>
+<div class="phone">
+<div class="top">
+<span></span>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 28px">
+<span class="badge accent"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6"></circle><circle cx="16" cy="16" r="4.5" fill="currentColor"></circle><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h" aria-live="polite">Reading the recipe from example.com…</h1>
+<p class="lede">Herby Brown Lentil Salad</p>
+</div>
+<div class="track" role="progressbar" aria-label="Import progress" aria-valuenow="58" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<ol class="stages">
+<li class="is-done"><span class="dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>Opened the page</li>
+<li class="is-now"><span class="dot"></span>Finding ingredients and steps</li>
+<li class="is-later"><span class="dot"></span>Making your private draft</li>
+</ol>
+</div>
+<div class="bar clear">
+<button type="button" class="btn btn-ghost btn-block">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- 4 No recipe data -->
+<div class="cell">
+<p class="cell-label">4 · Failed: no recipe on the page</p>
+<p class="cell-note">The page loaded but has no recipe data.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 22px">
+<span class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h">No recipe on this page</h1>
+<p class="lede">The page doesn't include recipe details Family Meal can read. Paste the recipe text and it'll be sorted into a draft for you.</p>
+</div>
+<div class="fixed-row">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--muted)"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z"></path></svg>
+<span class="grow small" style="word-break: break-all">example.com/blog/summer-salads</span>
+</div>
+</div>
+<div class="bar">
+<button type="button" class="btn btn-primary btn-block">Paste the recipe text instead</button>
+<button type="button" class="btn btn-ghost btn-block">Try a different link</button>
+</div>
+</div>
+</div>
+
+<!-- 5 Blocked / didn't load -->
+<div class="cell">
+<p class="cell-label">5 · Failed: blocked or didn't load</p>
+<p class="cell-note">Site refused the request, timed out, or returned an error.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 22px">
+<span class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m5.6 5.6 12.8 12.8"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h">example.com didn't let us in</h1>
+<p class="lede">The site blocked the request or the page didn't load. That's often temporary, so try again in a moment. You can also paste the recipe text.</p>
+</div>
+<details class="original">
+<summary><svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>Details</summary>
+<p style="font-family: var(--sans); font-size: 15px">The site answered 403 Forbidden after 4 seconds.</p>
+</details>
+</div>
+<div class="bar">
+<button type="button" class="btn btn-primary btn-block">Try again</button>
+<button type="button" class="btn btn-ghost btn-block">Paste the recipe text instead</button>
+</div>
+</div>
+</div>
+
+<!-- 6 Already a Family Meal recipe -->
+<div class="cell">
+<p class="cell-label">6 · Link is already a Family Meal recipe</p>
+<p class="cell-note">Someone shared one of your own pages back to you.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 22px">
+<span class="badge accent"><svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6"></circle><circle cx="16" cy="16" r="4.5" fill="currentColor"></circle><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h">This is already one of your recipes</h1>
+<p class="lede">There's nothing to import. It's on Family Meal already.</p>
+</div>
+<div class="card">
+<p class="draft-name" style="margin: 0">Weeknight Red Lentil Dal</p>
+<p class="small" style="margin: 0; word-break: break-all">/recipes/weeknight-red-lentil-dal</p>
+<span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Published Oct 12</span>
+</div>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#">Open recipe</a>
+<button type="button" class="btn btn-ghost btn-block">Import a different link</button>
+</div>
+</div>
+</div>
+
+<!-- 7 Already imported: draft -->
+<div class="cell">
+<p class="cell-label">7 · Source already imported (draft)</p>
+<p class="cell-note">Same source URL as an existing draft.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 22px">
+<span class="badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h">You've started this one already</h1>
+<p class="lede">There's a draft from this page. Pick up where you left off.</p>
+</div>
+<div class="card">
+<p class="draft-name" style="margin: 0">Herby Brown Lentil Salad</p>
+<p class="small" style="margin: 0">example.com · imported Nov 22</p>
+<span class="pill pill-rewrite" style="align-self: flex-start">3 to fix</span>
+</div>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#">Open draft</a>
+</div>
+</div>
+</div>
+
+<!-- 8 Already imported: published -->
+<div class="cell">
+<p class="cell-label">8 · Source already imported (published)</p>
+<p class="cell-note">Editing published recipes is out of scope, so this only opens it.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Drafts</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body center" style="gap: 22px">
+<span class="badge accent"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 class="h">You've already published this</h1>
+<p class="lede">A recipe based on this page is live on Family Meal.</p>
+</div>
+<div class="card">
+<p class="draft-name" style="margin: 0">Herby Brown Lentil Salad</p>
+<p class="small" style="margin: 0; word-break: break-all">/recipes/herby-lentil-salad</p>
+<span class="pill pill-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg>Published Nov 24</span>
+</div>
+</div>
+<div class="bar">
+<a class="btn btn-primary btn-block" href="#">Open recipe</a>
+</div>
+</div>
+</div>
+
+<!-- 9 Paste recipe text -->
+<div class="cell">
+<p class="cell-label">9 · Paste the recipe text</p>
+<p class="cell-note">The fallback from 2, 4 and 5. The server splits it into a draft.</p>
+<div class="phone">
+<div class="top">
+<a class="backlink" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Back</a>
+<button type="button" class="toggle" aria-label="Color theme: System. Tap to change."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></button>
+</div>
+<div class="body" style="gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 class="h">Paste the recipe</h1>
+<p class="lede">Title, ingredients and steps in any order. You'll put the method in your own words next.</p>
+</div>
+<div class="field">
+<label class="label" for="txt-{{t.cls}}">Recipe text</label>
+<textarea class="textarea" id="txt-{{t.cls}}" rows="8" style="height: 236px">Summer Lentil Salad
+Serves 4
+1 cup brown lentils, rinsed
+1 small red onion, finely chopped
+2 cups cherry tomatoes, halved
+Simmer the lentils until tender…</textarea>
+</div>
+<div class="field">
+<label class="label" for="src-{{t.cls}}">Where it's from <span class="small" style="font-weight: 400">(for the credit)</span></label>
+<input class="input" id="src-{{t.cls}}" type="text" value="example.com/blog/summer-salads">
+</div>
+</div>
+<div class="bar">
+<button type="button" class="btn btn-primary btn-block">Make draft</button>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3672,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { cls: 'fm-light', label: 'Light' },
+        { cls: 'fm-dark', label: 'Dark' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
