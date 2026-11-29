@@ -1,7 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "angular",
+  "framework": null,
   "buildCommand": "ng build",
+  "outputDirectory": "dist/family-meal/browser",
+  "functions": {
+    "api/ssr.mjs": {
+      "includeFiles": "dist/family-meal/server/**"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/ssr" }],
   "git": {
     "deploymentEnabled": {
       "main": true,
