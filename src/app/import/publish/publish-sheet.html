@@ -1,0 +1,71 @@
+<dialog
+  #dialog
+  class="sheet"
+  aria-labelledby="publish-title"
+  (cancel)="$event.preventDefault(); dismiss.emit()"
+>
+  <span class="grabber" aria-hidden="true"></span>
+  <!-- Focus lands on the title, not the field, so the keyboard stays down until asked for. -->
+  <h2 class="h" id="publish-title" tabindex="-1" autofocus>Publish this recipe?</h2>
+
+  <form class="field" (submit)="$event.preventDefault(); submit()">
+    <label class="label" for="publish-slug">Link</label>
+    <div class="prefix-input" [class.is-taken]="taken()">
+      <span>/recipes/</span>
+      <input
+        id="publish-slug"
+        type="text"
+        autocapitalize="off"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="done"
+        [value]="typed()"
+        [attr.aria-invalid]="taken() || !valid() ? 'true' : null"
+        [attr.aria-describedby]="taken() ? 'publish-taken' : 'publish-url'"
+        (input)="onInput($any($event.target).value)"
+      />
+    </div>
+    @if (taken(); as t) {
+      <p class="warn" id="publish-taken">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></svg>
+        Your {{ t.by }} already uses this link.
+      </p>
+      <button type="button" class="chip" (click)="useSuggestion(t.suggestion)">
+        Use {{ t.suggestion }}
+      </button>
+    } @else {
+      <p class="hint url" id="publish-url">{{ host }}/recipes/{{ typed() }}</p>
+    }
+  </form>
+
+  <div class="fixed-row">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+    <p class="grow">
+      <strong>The link can't change after this.</strong> People save it in AnyList, so it has to
+      keep working.
+    </p>
+  </div>
+  @if (!taken()) {
+    <div class="fixed-row">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z" /></svg>
+      <p class="grow"><strong>Public under your name.</strong> Anyone with the link can see it.</p>
+    </div>
+  }
+
+  <div class="actions">
+    @if (blockedReason(); as why) {
+      <p class="hint why" id="publish-why">{{ why }}</p>
+    }
+    <button
+      type="button"
+      class="btn btn-block"
+      [class.btn-primary]="!blockedReason()"
+      [disabled]="!!blockedReason()"
+      [attr.aria-describedby]="blockedReason() ? 'publish-why' : null"
+      (click)="submit()"
+    >
+      Publish recipe
+    </button>
+    <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
+  </div>
+</dialog>

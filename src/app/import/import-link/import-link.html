@@ -1,0 +1,268 @@
+@let s = state();
+
+<header class="top">
+  @if (s.kind !== 'importing') {
+    <a class="backlink" [routerLink]="draftsPath()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      Drafts
+    </a>
+  }
+</header>
+
+@switch (s.kind) {
+  @case ('shared') {
+    <main class="body">
+      <div class="stack">
+        <p class="eyebrow">New draft</p>
+        <h1 class="h">Import this recipe?</h1>
+        <p class="lede">
+          Family Meal reads the recipe and saves it as a private draft. Only you can see it until
+          you publish.
+        </p>
+      </div>
+      <div class="card">
+        <div class="linkcard">
+          <span class="favicon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z" /></svg>
+          </span>
+          <div class="grow">
+            <p class="linkcard-title">{{ s.title || domainOf(s.url) }}</p>
+            <p class="linkcard-url">{{ displayUrl(s.url) }}</p>
+          </div>
+        </div>
+      </div>
+      <p class="small other-link">
+        Not the right link?
+        <button type="button" class="textlink" (click)="changeLink.emit()">Paste a different one</button>
+      </p>
+    </main>
+    <footer class="bar">
+      <button type="button" class="btn btn-primary btn-block" (click)="importLink.emit(s.url)">
+        Import recipe
+      </button>
+    </footer>
+  }
+
+  @case ('empty') {
+    <main class="body">
+      <div class="stack">
+        <p class="eyebrow">New draft</p>
+        <h1 class="h">Import a recipe</h1>
+        <p class="lede">Paste a link to a recipe website, or to a recipe card you made in Claude.</p>
+      </div>
+      <form class="field" (submit)="$event.preventDefault(); submitTyped()">
+        <label class="label" for="import-link">Recipe link</label>
+        <div class="input-row">
+          <input
+            class="input"
+            id="import-link"
+            type="url"
+            inputmode="url"
+            autocomplete="off"
+            placeholder="https://"
+            [value]="typed()"
+            (input)="typed.set($any($event.target).value)"
+          />
+          <button type="button" class="iconbtn" aria-label="Paste from clipboard" (click)="pasteFromClipboard()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1" /><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2" /></svg>
+          </button>
+        </div>
+        <p class="hint">Quicker next time: in your browser tap Share, then Family Meal.</p>
+      </form>
+      <hr class="divider" />
+      <div class="no-link">
+        <p class="no-link-title">No link?</p>
+        <button type="button" class="textlink" (click)="pasteText.emit()">Paste the recipe text instead</button>
+      </div>
+    </main>
+    <footer class="bar">
+      @if (!typedIsLink()) {
+        <p class="hint bar-why" id="import-why">Add a link to import.</p>
+      }
+      <button
+        type="button"
+        class="btn btn-block"
+        [class.btn-primary]="typedIsLink()"
+        [disabled]="!typedIsLink()"
+        [attr.aria-describedby]="typedIsLink() ? null : 'import-why'"
+        (click)="submitTyped()"
+      >
+        Import recipe
+      </button>
+    </footer>
+  }
+
+  @case ('importing') {
+    <main class="body center importing">
+      <span class="badge accent">
+        <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6" /><circle cx="16" cy="16" r="4.5" fill="currentColor" /><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h" aria-live="polite">Reading the recipe from {{ domainOf(s.url) }}…</h1>
+        @if (s.title) {
+          <p class="lede">{{ s.title }}</p>
+        }
+      </div>
+      <div
+        class="track"
+        role="progressbar"
+        aria-label="Import progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="progress()"
+      >
+        <i [style.width.%]="progress()"></i>
+      </div>
+      <ol class="stages">
+        @for (stage of stages; track stage; let i = $index) {
+          <li [class.is-done]="i < s.stage" [class.is-now]="i === s.stage" [class.is-later]="i > s.stage">
+            <span class="dot">
+              @if (i < s.stage) {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+              }
+            </span>
+            {{ stage }}
+            @if (i < s.stage) {
+              <span class="sr-only">(done)</span>
+            }
+          </li>
+        }
+      </ol>
+    </main>
+    <footer class="bar clear">
+      <button type="button" class="btn btn-ghost btn-block" (click)="cancel.emit()">Cancel</button>
+    </footer>
+  }
+
+  @case ('no-recipe') {
+    <main class="body center outcome">
+      <span class="badge">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h">No recipe on this page</h1>
+        <p class="lede">
+          The page doesn't include recipe details Family Meal can read. Paste the recipe text and
+          it'll be sorted into a draft for you.
+        </p>
+      </div>
+      <div class="fixed-row">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z" /></svg>
+        <span class="grow small url">{{ displayUrl(s.url) }}</span>
+      </div>
+    </main>
+    <footer class="bar">
+      <button type="button" class="btn btn-primary btn-block" (click)="pasteText.emit()">
+        Paste the recipe text instead
+      </button>
+      <button type="button" class="btn btn-ghost btn-block" (click)="changeLink.emit()">
+        Try a different link
+      </button>
+    </footer>
+  }
+
+  @case ('blocked') {
+    <main class="body center outcome">
+      <span class="badge">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h">{{ domainOf(s.url) }} didn't let us in</h1>
+        <p class="lede">
+          The site blocked the request or the page didn't load. That's often temporary, so try
+          again in a moment. You can also paste the recipe text.
+        </p>
+      </div>
+      @if (s.detail) {
+        <details class="original">
+          <summary>
+            <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            Details
+          </summary>
+          <p>{{ s.detail }}</p>
+        </details>
+      }
+    </main>
+    <footer class="bar">
+      <button type="button" class="btn btn-primary btn-block" (click)="retry.emit()">Try again</button>
+      <button type="button" class="btn btn-ghost btn-block" (click)="pasteText.emit()">
+        Paste the recipe text instead
+      </button>
+    </footer>
+  }
+
+  @case ('own-recipe') {
+    <main class="body center outcome">
+      <span class="badge accent">
+        <svg width="36" height="36" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2.6" /><circle cx="16" cy="16" r="4.5" fill="currentColor" /><path d="M2 5v5M4.5 5v5M2 10h2.5M3.25 10v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="M29.5 5C27.4 7 27.4 12.5 29.5 14.5V27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h">This is already one of your recipes</h1>
+        <p class="lede">There's nothing to import. It's on Family Meal already.</p>
+      </div>
+      <ng-container *ngTemplateOutlet="published; context: { $implicit: s.recipe }" />
+    </main>
+    <footer class="bar">
+      <a class="btn btn-primary btn-block" [routerLink]="['/recipes', s.recipe.slug]">Open recipe</a>
+      <button type="button" class="btn btn-ghost btn-block" (click)="changeLink.emit()">
+        Import a different link
+      </button>
+    </footer>
+  }
+
+  @case ('draft-exists') {
+    <main class="body center outcome">
+      <span class="badge">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h">You've started this one already</h1>
+        <p class="lede">There's a draft from this page. Pick up where you left off.</p>
+      </div>
+      <div class="card">
+        <p class="draft-name">{{ s.draft.name }}</p>
+        <p class="small">
+          {{ sourceLabel(s.draft.sourceKind, s.draft.sourceUrl) }} · imported
+          {{ s.draft.createdAt | date: 'MMM d' }}
+        </p>
+        @if (s.draft.progress.canPublish) {
+          <span class="pill pill-ready">Ready to publish</span>
+        } @else {
+          <span class="pill pill-rewrite">{{ s.draft.progress.left }} to fix</span>
+        }
+      </div>
+    </main>
+    <footer class="bar">
+      <button type="button" class="btn btn-primary btn-block" (click)="openDraft.emit(s.draft.id)">
+        Open draft
+      </button>
+    </footer>
+  }
+
+  @case ('published-exists') {
+    <main class="body center outcome">
+      <span class="badge accent">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+      </span>
+      <div class="stack">
+        <h1 class="h">You've already published this</h1>
+        <p class="lede">A recipe based on this page is live on Family Meal.</p>
+      </div>
+      <ng-container *ngTemplateOutlet="published; context: { $implicit: s.recipe }" />
+    </main>
+    <footer class="bar">
+      <a class="btn btn-primary btn-block" [routerLink]="['/recipes', s.recipe.slug]">Open recipe</a>
+    </footer>
+  }
+}
+
+<ng-template #published let-recipe>
+  <div class="card">
+    <p class="draft-name">{{ recipe.name }}</p>
+    <p class="small url">/recipes/{{ recipe.slug }}</p>
+    <span class="pill pill-done">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+      Published {{ recipe.publishedAt | date: 'MMM d' : 'UTC' }}
+    </span>
+  </div>
+</ng-template>

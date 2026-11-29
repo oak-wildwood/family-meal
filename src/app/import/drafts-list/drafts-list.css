@@ -1,0 +1,146 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.wordmark .h {
+  font-size: 19px;
+}
+
+.list-body {
+  gap: 8px;
+}
+
+.title {
+  padding-top: 8px;
+}
+
+.section-head.title {
+  align-items: baseline;
+}
+
+.drafts {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.draft-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.draft-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.draft-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.draft-meta {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.iconbtn.plain {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.empty {
+  gap: 24px;
+}
+
+.how {
+  gap: 18px;
+  padding: 20px;
+}
+
+.how-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.how-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* The undo after a delete, floating above the bar. */
+.toast {
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+.toast span {
+  flex: 1;
+}
+
+.toast button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* The drafts list is the owner's home: same header clearance as the recipe list. */
+.top {
+  padding-top: max(28px, env(safe-area-inset-top));
+}
+
+/* Beside its note, the list's title steps down to a section heading's size. */
+.section-head.title .h {
+  font-size: 22px;
+}

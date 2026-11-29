@@ -1,0 +1,56 @@
+<header class="top">
+  <button type="button" class="backlink" (click)="back.emit()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    Back
+  </button>
+</header>
+
+<main class="body paste">
+  <div class="stack intro">
+    <h1 class="h">Paste the recipe</h1>
+    <p class="lede">
+      Title, ingredients and steps in any order. You'll put the method in your own words next.
+    </p>
+  </div>
+  <form id="paste-form" class="paste" (submit)="$event.preventDefault(); submit()">
+    <div class="field">
+      <label class="label" for="paste-text">Recipe text</label>
+      <textarea
+        class="textarea"
+        id="paste-text"
+        rows="8"
+        [value]="typedText()"
+        (input)="typedText.set($any($event.target).value)"
+      ></textarea>
+    </div>
+    <div class="field">
+      <label class="label" for="paste-source">
+        Where it's from <span class="small optional">(for the credit)</span>
+      </label>
+      <input
+        class="input"
+        id="paste-source"
+        type="text"
+        autocomplete="off"
+        [value]="typedSource()"
+        (input)="typedSource.set($any($event.target).value)"
+      />
+    </div>
+  </form>
+</main>
+
+<footer class="bar">
+  @if (!canSubmit()) {
+    <p class="hint bar-why" id="paste-why">Paste the recipe text to make a draft.</p>
+  }
+  <button
+    type="submit"
+    form="paste-form"
+    class="btn btn-block"
+    [class.btn-primary]="canSubmit()"
+    [disabled]="!canSubmit()"
+    [attr.aria-describedby]="canSubmit() ? null : 'paste-why'"
+  >
+    Make draft
+  </button>
+</footer>

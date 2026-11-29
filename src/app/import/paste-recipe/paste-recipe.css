@@ -1,0 +1,28 @@
+.paste {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.intro {
+  gap: 8px;
+}
+
+.textarea {
+  height: 236px;
+}
+
+.optional {
+  font-weight: 400;
+}
+
+.backlink {
+  border: 0;
+  background: none;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.bar-why {
+  text-align: center;
+}
