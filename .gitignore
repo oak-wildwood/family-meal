@@ -43,6 +43,12 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
+# Local settings (Supabase URL and anon key). The repo is public: never commit
+# these. .env.example is the checked-in template.
+.env
+.env.*
+!.env.example
+
 # Agent tooling. AGENTS.md, CLAUDE.md and .claude/skills/ are shared and
 # checked in. Per-machine settings are not.
 .claude/settings.local.json
