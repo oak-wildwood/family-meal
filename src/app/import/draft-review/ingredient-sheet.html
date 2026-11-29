@@ -1,0 +1,81 @@
+<dialog
+  #dialog
+  class="sheet"
+  aria-labelledby="ing-sheet-title"
+  (cancel)="$event.preventDefault(); dismiss.emit()"
+>
+  <span class="grabber" aria-hidden="true"></span>
+  <div class="sheet-head">
+    <h2 class="h" id="ing-sheet-title" tabindex="-1" autofocus>Edit ingredient</h2>
+    <button type="button" class="iconbtn" aria-label="Close" (click)="dismiss.emit()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <p class="hint imported">Imported as “{{ line().original }}”</p>
+
+  <form class="form" (submit)="$event.preventDefault(); submit()">
+    <div class="split">
+      <div class="field">
+        <label class="label" for="ing-qty">Qty</label>
+        <input class="input" id="ing-qty" type="text" inputmode="decimal" autocomplete="off" [value]="qty()" (input)="qty.set($any($event.target).value)" />
+      </div>
+      <div class="field">
+        <label class="label" for="ing-unit">Unit</label>
+        <input class="input" id="ing-unit" type="text" autocomplete="off" [value]="unit()" (input)="unit.set($any($event.target).value)" />
+      </div>
+      <div class="field">
+        <label class="label" for="ing-item">Item</label>
+        <input class="input" id="ing-item" type="text" autocomplete="off" [value]="item()" (input)="item.set($any($event.target).value)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="ing-pantry">Pantry name</label>
+      <input
+        class="input"
+        id="ing-pantry"
+        type="search"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls="ing-pantry-list"
+        [attr.aria-activedescendant]="active() >= 0 ? 'ing-opt-' + active() : null"
+        (keydown)="onKey($event)"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      <ul class="sugg" id="ing-pantry-list" role="listbox" aria-label="Pantry names">
+        @for (s of suggestions(); track s.name) {
+          <li
+            role="option"
+            [id]="'ing-opt-' + $index"
+            [class.is-active]="active() === $index"
+            [attr.aria-selected]="chosen() === s.name"
+            (click)="pick(s.name)"
+          >
+            @if (chosen() === s.name) {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+            }
+            {{ s.name }}
+            <span class="meta">in {{ s.recipes }} {{ s.recipes === 1 ? 'recipe' : 'recipes' }}</span>
+          </li>
+        }
+        @if (newName(); as name) {
+          <li
+            role="option"
+            [id]="'ing-opt-' + suggestions().length"
+            [class.is-active]="active() === suggestions().length"
+            [attr.aria-selected]="chosen() === name"
+            (click)="pick(name)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+            Create “{{ name }}”
+          </li>
+        }
+      </ul>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="!chosen() || !item().trim()">Save</button>
+  </form>
+</dialog>
