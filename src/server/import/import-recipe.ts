@@ -1,0 +1,279 @@
+import type { ImportResult } from '../../app/drafts/draft-import';
+import type { DraftContent, DraftOriginal, SourceKind } from '../../app/drafts/draft.model';
+import { ownRecipePath } from '../../app/share/shared-link';
+import { guessIngredientName } from './ingredient-name';
+import { splitIngredientLine } from './ingredient-line';
+import { parsePastedRecipe } from './pasted-text';
+import { ImportedRecipe, extractRecipe } from './recipe-ld';
+import { FetchedPage, SafeFetchError } from './safe-fetch';
+
+/**
+ * `POST /api/import` (#66): turns a shared or pasted link, or pasted recipe text, into a
+ * private draft. Each answer maps to one of the design's import states.
+ *
+ * It acts as the signed-in owner: the caller's token is checked with Supabase Auth, and
+ * every database call is made with that same token, so row-level security decides what
+ * it can read and write. It never holds the service-role key.
+ */
+
+export type { ImportResult };
+
+export type ImportRequest = { url: string; text?: undefined } | { text: string; url?: string };
+
+export interface ImportDeps {
+  supabaseUrl: string;
+  anonKey: string;
+  /** Origins whose /recipes/<slug> links are this site's own recipes. */
+  siteOrigins: readonly string[];
+  fetchPage: (url: string) => Promise<FetchedPage>;
+  /** For Supabase. `fetch` in production, a fake in tests. */
+  fetch: typeof fetch;
+}
+
+export interface HttpAnswer {
+  status: number;
+  body: ImportResult | { error: string; message: string };
+}
+
+const MAX_URL = 2048;
+const MAX_TEXT = 50_000;
+const TRACKING = /^(utm_\w+|fbclid|gclid|mc_cid|mc_eid|igshid|ref|ref_src)$/i;
+
+export async function handleImport(
+  body: unknown,
+  authorization: string | undefined,
+  deps: ImportDeps,
+): Promise<HttpAnswer> {
+  const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+  const user = token ? await currentUser(token, deps) : null;
+  if (!token || !user) return error(401, 'signed_out', 'Sign in to import recipes.');
+
+  const input = readBody(body);
+  if (!input) return error(400, 'bad_request', 'Send a link (url) or recipe text (text).');
+
+  const db = new OwnerDb(token, deps);
+  try {
+    let url: { fetch: string; key: string } | null = null;
+    if (input.url !== undefined) {
+      url = cleanUrl(input.url);
+      if (!url) return error(400, 'bad_url', 'That isn’t a web link.');
+      const own = ownRecipePath(url.fetch, deps.siteOrigins);
+      if (own) return ok({ result: 'own_recipe', path: own });
+      const earlier = await db.findImport(url.key, isClaudeCard(url.fetch));
+      if (earlier) return ok(earlier);
+    }
+    const kind: SourceKind = url ? (isClaudeCard(url.fetch) ? 'claude-card' : 'site') : 'pasted';
+
+    let recipe: ImportedRecipe | null;
+    if (input.text !== undefined) {
+      recipe = parsePastedRecipe(input.text);
+      if (!recipe) return ok({ result: 'unreadable_text' });
+    } else {
+      let page: FetchedPage;
+      try {
+        page = await deps.fetchPage(url!.fetch);
+      } catch (e) {
+        if (
+          e instanceof SafeFetchError &&
+          (e.reason === 'bad_url' || e.reason === 'forbidden_address')
+        ) {
+          return error(400, 'bad_url', e.message);
+        }
+        return ok({
+          result: 'blocked',
+          message: e instanceof Error ? e.message : 'The page didn’t load',
+        });
+      }
+      recipe = extractRecipe(page.body);
+      if (!recipe) return ok({ result: 'no_recipe' });
+    }
+
+    const names = await db.ingredientNames(user.id);
+    const draft = toDraft(recipe, names);
+    const basedOn = kind === 'claude-card' ? 'Claude' : kind === 'site' ? url!.key : null;
+    const created = await db.insertDraft({
+      source_kind: kind,
+      source_url: url?.key ?? null,
+      based_on: basedOn,
+      original: draft.original,
+      content: draft.content,
+    });
+    if (created === 'conflict') {
+      // Imported by another tab a moment ago.
+      return ok(
+        (await db.findImport(url!.key, kind === 'claude-card')) ?? {
+          result: 'already_imported',
+          draftId: null,
+          slug: null,
+        },
+      );
+    }
+    return ok({ result: 'created', draftId: created });
+  } catch (e) {
+    console.error('import failed', e);
+    return error(502, 'unavailable', 'Drafts are unavailable right now. Try again in a minute.');
+  }
+}
+
+/** The draft's working copy and its untouched original. The rewrite starts as the copy. */
+export function toDraft(
+  recipe: ImportedRecipe,
+  names: readonly string[],
+): { content: DraftContent; original: DraftOriginal } {
+  const steps = recipe.steps.map((s) => ({
+    ...(s.title && { title: s.title }),
+    text: s.text,
+    original: s.text,
+    writtenByOwner: false,
+  }));
+  return {
+    original: { description: recipe.description, steps: steps.map((s) => s.text) },
+    content: {
+      name: recipe.name,
+      description: recipe.description ?? '',
+      servings: recipe.servings,
+      prepMinutes: recipe.prepMinutes,
+      cookMinutes: recipe.cookMinutes,
+      totalMinutes: recipe.totalMinutes,
+      category: recipe.category,
+      tags: [],
+      ingredients: recipe.ingredients.map((line) => {
+        const split = splitIngredientLine(line);
+        const guess = guessIngredientName(split.item, names);
+        return {
+          ...(split.qty !== undefined && { qty: split.qty }),
+          ...(split.unit && { unit: split.unit }),
+          item: split.item,
+          original: line,
+          ingredientName: guess.name,
+          confirmed: split.sure && guess.sure,
+        };
+      }),
+      steps,
+      imagePath: null,
+      notes: [],
+    },
+  };
+}
+
+/**
+ * The link to fetch (no fragment, no tracking parameters) and the key it is stored
+ * under (the same, with a lowercase host and no trailing slash), so the same recipe
+ * shared twice is found the second time.
+ */
+export function cleanUrl(raw: string): { fetch: string; key: string } | null {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  url.hash = '';
+  for (const key of [...url.searchParams.keys()])
+    if (TRACKING.test(key)) url.searchParams.delete(key);
+  const fetch = url.href;
+  if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
+  return { fetch, key: url.href };
+}
+
+/** A Claude recipe card share link. Credited as "Claude", never by its link. */
+export function isClaudeCard(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === 'claude.ai' || host.endsWith('.claude.ai');
+  } catch {
+    return false;
+  }
+}
+
+function readBody(body: unknown): ImportRequest | null {
+  if (!body || typeof body !== 'object') return null;
+  const { url, text } = body as Record<string, unknown>;
+  if (typeof text === 'string') {
+    if (!text.trim() || text.length > MAX_TEXT) return null;
+    if (url !== undefined && (typeof url !== 'string' || url.length > MAX_URL)) return null;
+    return { text, ...(typeof url === 'string' && url.trim() && { url }) };
+  }
+  if (typeof url === 'string' && url.trim() && url.length <= MAX_URL) return { url };
+  return null;
+}
+
+async function currentUser(token: string, deps: ImportDeps): Promise<{ id: string } | null> {
+  try {
+    const res = await deps.fetch(`${deps.supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: deps.anonKey, Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const user = (await res.json()) as { id?: string };
+    return user.id ? { id: user.id } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Supabase REST as the signed-in owner. */
+class OwnerDb {
+  constructor(
+    private readonly token: string,
+    private readonly deps: ImportDeps,
+  ) {}
+
+  private headers(extra: Record<string, string> = {}): Record<string, string> {
+    return { apikey: this.deps.anonKey, Authorization: `Bearer ${this.token}`, ...extra };
+  }
+
+  private async get<T>(path: string): Promise<T> {
+    const res = await this.deps.fetch(`${this.deps.supabaseUrl}/rest/v1/${path}`, {
+      headers: this.headers(),
+    });
+    if (!res.ok) throw new Error(`Supabase answered ${res.status} for ${path.split('?')[0]}`);
+    return (await res.json()) as T;
+  }
+
+  /** An earlier import of this link: a draft (maybe published), or a recipe based on it. */
+  async findImport(key: string, card: boolean): Promise<ImportResult | null> {
+    const q = encodeURIComponent(key);
+    const [draft] = await this.get<{ id: string; published: { slug: string } | null }[]>(
+      `recipe_drafts?select=id,published:recipes!published_recipe_id(slug)&source_url=eq.${q}&limit=1`,
+    );
+    if (draft)
+      return { result: 'already_imported', draftId: draft.id, slug: draft.published?.slug ?? null };
+    if (card) return null;
+    const [recipe] = await this.get<{ slug: string }[]>(
+      `recipes?select=slug&based_on=eq.${q}&limit=1`,
+    );
+    return recipe ? { result: 'already_imported', draftId: null, slug: recipe.slug } : null;
+  }
+
+  async ingredientNames(ownerId: string): Promise<string[]> {
+    const rows = await this.get<{ name: string }[]>(
+      `ingredients?select=name&owner_id=eq.${encodeURIComponent(ownerId)}&order=name.asc`,
+    );
+    return rows.map((r) => r.name);
+  }
+
+  /** The new draft's id, or 'conflict' when this link was imported in the meantime. */
+  async insertDraft(row: Record<string, unknown>): Promise<string | 'conflict'> {
+    const res = await this.deps.fetch(`${this.deps.supabaseUrl}/rest/v1/recipe_drafts?select=id`, {
+      method: 'POST',
+      headers: this.headers({
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      }),
+      body: JSON.stringify(row),
+    });
+    if (res.status === 409) return 'conflict';
+    if (!res.ok) throw new Error(`Supabase answered ${res.status} creating a draft`);
+    const [created] = (await res.json()) as { id: string }[];
+    return created.id;
+  }
+}
+
+function ok(body: ImportResult): HttpAnswer {
+  return { status: 200, body };
+}
+
+function error(status: number, code: string, message: string): HttpAnswer {
+  return { status, body: { error: code, message } };
+}
