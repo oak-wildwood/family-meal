@@ -84,12 +84,17 @@ Then:
    2. Make the change. `npx ng test --watch=false` for any spec you touched.
    3. `npm run build-storybook && node $T/scripts/hill/score.mjs --compare /tmp/hill-base.json`.
    4. `KEEP`: `node $T/scripts/hill/guard.mjs`, commit, and copy the new `score.json` over
-      `/tmp/hill-base.json`. `REJECT`: discard the change (`git checkout -- . && git clean -fd
-src/app/import src/storybook`) and note what you tried so you don't repeat it.
+      `/tmp/hill-base.json`. If the guard fails only because the diff is over its size limit,
+      the night's PR is full: discard this change as for `REJECT` and stop trying (step 4). Don't
+      shrink code to make room, and don't keep the change for a second PR tonight.
+      `REJECT`: discard the change (`git checkout -- . && git clean -fd src/app/import
+src/storybook`) and note what you tried so you don't repeat it.
 4. Stop trying when any of these happens:
    - 60 tries tonight, or 6 hours since you started;
    - 8 rejects in a row;
    - every state at similarity 0.9 or above with no gate broken;
+   - the guard said the PR is full (step 3.4), or its `left` figure is under 5k, since few
+     changes are that small;
    - a usage or rate limit error. Then don't open or merge anything new; push the branch as it
      stands (only kept commits) and stop.
 5. If nothing was kept, stop: no PR tonight.
@@ -99,14 +104,19 @@ src/app/import src/storybook`) and note what you tried so you don't repeat it.
 
 - Title: `feat: bring the import screens closer to the design` (or `fix:` if the night only
   fixed broken gates). Body: the score before and after, the states that moved, what you tried
-  and dropped, and anything stuck outside the fence. Keep it under 100k changed lines; the guard
-  holds it to 20k.
+  and dropped, and anything stuck outside the fence, and whether the night stopped because
+  the PR was full. Flytrap refuses a diff over 100,000 characters, so the guard holds the diff
+  to 85,000 and the climb stops adding changes there. The 15,000 left is for review fixes.
+  Never open a PR the guard fails.
 - Start the body with the attribution lines the session gives you, assign `oak-wildwood`, and
   request their review.
 - Comment `@flytrap` for a review. Oak authorized this for hill-climb PRs, at most twice per PR.
 - When the review lands, fix every actionable finding in one pass, with the same fence and
-  checks. Request a second review only if the fixes changed behavior or structure, not for
-  wording or small cleanups. Reply on each finding you decline, saying why.
+  checks. Run the trusted guard as `node $T/scripts/hill/guard.mjs --review`, which allows up
+  to 95,000 characters so the fixes can use the room held back for them. If they would still
+  go over, push the fixes that fit, leave the PR open, comment why, and stop. Request a second
+  review only if the fixes changed behavior or structure, not for wording or small cleanups.
+  Reply on each finding you decline, saying why.
 - Squash-merge when `check`, `secrets`, `conventional` and `storybook` are green and Flytrap has
   nothing actionable left. Oak authorized merging hill-climb PRs on these terms.
 - A red `secrets` check: stop at once, don't push a fix over it, and leave the PR for Oak.
