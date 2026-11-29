@@ -21,6 +21,14 @@ export interface SlugTaken {
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Why a slug can't be published yet, or null when it can. */
+export function slugProblem(slug: string, taken: SlugTaken | null): string | null {
+  if (!slug) return 'Give the recipe a link.';
+  if (!SLUG.test(slug)) return 'Use lowercase letters, numbers and single dashes.';
+  if (taken) return "Pick a link that isn't taken.";
+  return null;
+}
+
 /**
  * The last step before a draft goes public: the recipe's link, editable here for the last
  * time, and plainly what publishing means (#61, board "Preview and publish", states 4 and
@@ -50,12 +58,7 @@ export class PublishSheet {
   protected readonly typed = linkedSignal(() => this.slug());
   protected readonly host = this.origin.replace(/^https?:\/\//, '');
   protected readonly valid = computed(() => SLUG.test(this.typed()));
-  protected readonly blockedReason = computed(() => {
-    if (!this.typed()) return 'Give the recipe a link.';
-    if (!this.valid()) return 'Use lowercase letters, numbers and single dashes.';
-    if (this.taken()) return "Pick a link that isn't taken.";
-    return null;
-  });
+  protected readonly blockedReason = computed(() => slugProblem(this.typed(), this.taken()));
 
   constructor() {
     afterNextRender(() => {

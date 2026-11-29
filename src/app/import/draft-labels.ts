@@ -1,4 +1,5 @@
 import type { SourceKind } from '../drafts/draft.model';
+import { domainOf } from './import-link/import-link.model';
 
 /* Labels the import screens show for a draft. */
 
@@ -6,11 +7,7 @@ import type { SourceKind } from '../drafts/draft.model';
 export function sourceLabel(kind: SourceKind, url: string | null): string {
   if (kind === 'claude-card') return 'Recipe card from Claude';
   if (kind === 'pasted' || !url) return 'Pasted text';
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
+  return domainOf(url);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

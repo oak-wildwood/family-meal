@@ -101,6 +101,7 @@ export const lentilSaladRecipe: Recipe = {
     { qty: 1, unit: 'large handful', item: 'flat-leaf parsley', group: 'For the salad' },
     { qty: 2, unit: 'cups', item: 'cherry tomatoes, halved', group: 'For the salad' },
     { qty: 3, unit: 'tbsp', item: 'extra-virgin olive oil', group: 'For the dressing' },
+    { qty: 1, unit: 'tbsp', item: 'red wine vinegar', group: 'For the dressing' },
     { qty: 1, unit: 'tsp', item: 'Dijon mustard', group: 'For the dressing' },
   ],
   steps: [

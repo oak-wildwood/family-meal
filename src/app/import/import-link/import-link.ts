@@ -9,7 +9,14 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { sourceLabel } from '../draft-labels';
-import { IMPORT_STAGES, type ImportLinkState, displayUrl, domainOf } from './import-link.model';
+import {
+  IMPORT_STAGES,
+  type ImportLinkState,
+  displayUrl,
+  domainOf,
+  importProgress,
+  isHttpUrl,
+} from './import-link.model';
 
 /**
  * The import screen: a shared or pasted link on its way to becoming a private draft, and
@@ -51,9 +58,7 @@ export class ImportLink {
   protected readonly progress = computed(() => {
     const s = this.state();
     if (s.kind !== 'importing') return 0;
-    // Halfway through the current stage, so the bar never sits still at a boundary.
-    const done = Math.min(Math.max(s.stage, 0), this.stages.length);
-    return Math.round(Math.min(100, ((done + 0.75) / this.stages.length) * 100));
+    return importProgress(s.stage, this.stages.length);
   });
 
   protected submitTyped(): void {
@@ -68,13 +73,5 @@ export class ImportLink {
     } catch {
       // Clipboard access refused or unavailable: the owner can still paste into the field.
     }
-  }
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol);
-  } catch {
-    return false;
   }
 }

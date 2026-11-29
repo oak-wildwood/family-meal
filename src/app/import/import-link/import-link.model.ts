@@ -55,3 +55,21 @@ export function displayUrl(url: string): string {
     return url;
   }
 }
+
+/** True for an absolute http(s) link, the only kind the server will import. */
+export function isHttpUrl(value: string): boolean {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * How full the import bar is, in percent, with `stage` stages of `total` done. It sits
+ * three-quarters through the current stage, so it never rests still at a boundary.
+ */
+export function importProgress(stage: number, total: number): number {
+  const done = Math.min(Math.max(stage, 0), total);
+  return Math.round(Math.min(100, ((done + 0.75) / total) * 100));
+}
