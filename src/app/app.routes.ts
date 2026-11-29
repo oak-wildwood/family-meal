@@ -1,7 +1,4 @@
 import { Routes } from '@angular/router';
-import { DraftsPage } from './admin/drafts-page';
-import { ImportPage } from './admin/import-page';
-import { PreviewPage } from './admin/preview-page';
 import { ownerGuard } from './auth/owner.guard';
 import { SignInPage } from './auth/sign-in-page';
 import { CookMode } from './cook-mode/cook-mode';
@@ -16,17 +13,29 @@ export const routes: Routes = [
   { path: 'recipes/:slug/cook', component: CookMode, resolve: { recipe: recipeResolver } },
   // The Android share sheet opens this (manifest `share_target`).
   { path: 'share', component: SharePage, title: 'Import a recipe · Family Meal' },
-  // The owner's pages (#61, #68), behind sign-in. They render in the browser only.
-  { path: 'admin', component: DraftsPage, canActivate: [ownerGuard], title: 'Drafts · Family Meal' },
+  // The owner's pages (#61, #68), behind sign-in. They render in the browser only, and load
+  // on first visit, so the public pages don't carry them.
+  {
+    path: 'admin',
+    loadComponent: () => import('./admin/drafts-page').then((m) => m.DraftsPage),
+    canActivate: [ownerGuard],
+    title: 'Drafts · Family Meal',
+  },
   {
     path: 'admin/import',
-    component: ImportPage,
+    loadComponent: () => import('./admin/import-page').then((m) => m.ImportPage),
     canActivate: [ownerGuard],
     title: 'Import a recipe · Family Meal',
   },
   {
+    path: 'admin/drafts/:id',
+    loadComponent: () => import('./admin/draft-page').then((m) => m.DraftPage),
+    canActivate: [ownerGuard],
+    title: 'Draft · Family Meal',
+  },
+  {
     path: 'admin/drafts/:id/preview',
-    component: PreviewPage,
+    loadComponent: () => import('./admin/preview-page').then((m) => m.PreviewPage),
     canActivate: [ownerGuard],
     title: 'Preview · Family Meal',
   },

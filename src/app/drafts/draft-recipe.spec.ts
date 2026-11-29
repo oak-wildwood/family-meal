@@ -29,7 +29,13 @@ const DRAFT: Draft = {
       { item: 'salt', original: 'salt', ingredientName: 'salt', confirmed: true },
     ],
     steps: [
-      { title: ' ', text: 'Toast the rice. ', original: null, writtenByOwner: false, timerMinutes: 3 },
+      {
+        title: ' ',
+        text: 'Toast the rice. ',
+        original: null,
+        writtenByOwner: false,
+        timerMinutes: 3,
+      },
     ],
     imagePath: 'test-pilaf.jpg',
     notes: [],
@@ -53,8 +59,7 @@ describe('draftToRecipe', () => {
       tags: ['side'],
       ingredients: [{ qty: 1, unit: 'cup', item: 'test rice' }, { item: 'salt' }],
       steps: [{ text: 'Toast the rice.', timerMinutes: 3 }],
-      image:
-        'https://project.example.test/storage/v1/object/public/recipe-photos/test-pilaf.jpg',
+      image: 'https://project.example.test/storage/v1/object/public/recipe-photos/test-pilaf.jpg',
       basedOn: 'https://recipes.example.test/pilaf',
     });
   });

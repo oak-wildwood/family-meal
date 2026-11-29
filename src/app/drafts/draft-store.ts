@@ -173,7 +173,32 @@ export class DraftStore {
         { headers: await this.auth.headers() },
       ),
     );
-    return row ? { slug: row.slug, name: row.name, publishedAt: row.created_at.slice(0, 10) } : null;
+    return row
+      ? { slug: row.slug, name: row.name, publishedAt: row.created_at.slice(0, 10) }
+      : null;
+  }
+
+  /** The standard ingredient names, with how many recipe lines use each, most used first. */
+  async pantryNames(): Promise<{ name: string; recipes: number }[]> {
+    const rows = await firstValueFrom(
+      this.http.get<{ name: string; recipe_ingredients: { count: number }[] }[]>(
+        `${this.config.url}/rest/v1/ingredients?select=name,recipe_ingredients(count)&order=name`,
+        { headers: await this.auth.headers() },
+      ),
+    );
+    return rows
+      .map((r) => ({ name: r.name, recipes: r.recipe_ingredients[0]?.count ?? 0 }))
+      .sort((a, b) => b.recipes - a.recipes || a.name.localeCompare(b.name));
+  }
+
+  /** Every tag the published recipes use, so a draft reuses them instead of near-misses. */
+  async knownTags(): Promise<string[]> {
+    const rows = await firstValueFrom(
+      this.http.get<{ tags: string[] }[]>(`${this.config.url}/rest/v1/recipes?select=tags`, {
+        headers: await this.auth.headers(),
+      }),
+    );
+    return [...new Set(rows.flatMap((r) => r.tags))].sort();
   }
 
   private rpc(name: string): string {

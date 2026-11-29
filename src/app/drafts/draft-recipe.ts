@@ -11,21 +11,17 @@ import { Draft } from './draft.model';
 export function draftToRecipe(draft: Draft, slug: string, supabaseUrl: string): Recipe {
   const c = draft.content;
   const text = (v: string | null | undefined) => (v ?? '').trim();
-  const ingredients = c.ingredients.map(
-    (line): Ingredient => ({
-      ...(line.qty != null && { qty: line.qty }),
-      ...(text(line.unit) && { unit: text(line.unit) }),
-      item: text(line.item),
-      ...(text(line.group) && { group: text(line.group) }),
-    }),
-  );
-  const steps = c.steps.map(
-    (step): Step => ({
-      text: text(step.text),
-      ...(text(step.title) && { title: text(step.title) }),
-      ...(step.timerMinutes != null && { timerMinutes: step.timerMinutes }),
-    }),
-  );
+  const ingredients = c.ingredients.map((line): Ingredient => ({
+    ...(line.qty != null && { qty: line.qty }),
+    ...(text(line.unit) && { unit: text(line.unit) }),
+    item: text(line.item),
+    ...(text(line.group) && { group: text(line.group) }),
+  }));
+  const steps = c.steps.map((step): Step => ({
+    text: text(step.text),
+    ...(text(step.title) && { title: text(step.title) }),
+    ...(step.timerMinutes != null && { timerMinutes: step.timerMinutes }),
+  }));
   return {
     slug,
     name: text(c.name),

@@ -22,7 +22,14 @@ const READY: Draft = {
     category: null,
     tags: [],
     ingredients: [
-      { qty: 1, unit: 'cup', item: 'test rice', original: '', ingredientName: 'rice', confirmed: true },
+      {
+        qty: 1,
+        unit: 'cup',
+        item: 'test rice',
+        original: '',
+        ingredientName: 'rice',
+        confirmed: true,
+      },
     ],
     steps: [{ text: 'Toast the rice in butter.', original: null, writtenByOwner: false }],
     imagePath: null,
@@ -40,19 +47,26 @@ describe('PreviewPage', () => {
     };
   });
 
-  async function render(store: Partial<Record<keyof DraftStore, unknown>>) {
+  async function render(
+    store: Partial<Record<keyof DraftStore, unknown>>,
+    inputs: Record<string, string> = {},
+  ) {
     TestBed.configureTestingModule({
       imports: [PreviewPage],
       providers: [
         provideRouter([]),
         { provide: SITE_ORIGIN, useValue: 'https://family.example.test' },
-        { provide: SUPABASE_CONFIG, useValue: { url: 'https://project.example.test', anonKey: 'k' } },
+        {
+          provide: SUPABASE_CONFIG,
+          useValue: { url: 'https://project.example.test', anonKey: 'k' },
+        },
         { provide: DraftStore, useValue: { get: async () => READY, ...store } },
       ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(PreviewPage);
     fixture.componentRef.setInput('id', 'draft-1');
+    for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
     const settle = async () => {
       await fixture.whenStable();
       fixture.detectChanges();
@@ -85,7 +99,11 @@ describe('PreviewPage', () => {
   it('offers a free slug when the one from the name is taken', async () => {
     const { el, tap } = await render({
       slugAvailable: async (slug: string) => slug !== 'test-pilaf',
-      recipeBySlug: async () => ({ slug: 'test-pilaf', name: 'Old Pilaf', publishedAt: '2026-11-01' }),
+      recipeBySlug: async () => ({
+        slug: 'test-pilaf',
+        name: 'Old Pilaf',
+        publishedAt: '2026-11-01',
+      }),
       freeSlug: async () => 'test-pilaf-2',
     });
     await tap('app-draft-preview button', 'Publish');
@@ -103,6 +121,11 @@ describe('PreviewPage', () => {
     await tap('app-publish-sheet button', 'Publish');
     expect(el.querySelector('app-publish-sheet')).toBeNull();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('own words');
+  });
+
+  it('opens with the publish sheet up when Publish was tapped on the review', async () => {
+    const { el } = await render({ slugAvailable: async () => true }, { publish: '1' });
+    expect(el.querySelector('app-publish-sheet')).not.toBeNull();
   });
 
   it('goes back to editing', async () => {

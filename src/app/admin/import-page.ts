@@ -65,7 +65,9 @@ export class ImportPage {
 
   protected readonly state = linkedSignal<ImportLinkState>(() => {
     const shared = readShare({ url: this.url(), title: this.title(), text: this.text() });
-    return shared.url ? { kind: 'shared', url: shared.url, title: shared.title } : { kind: 'empty' };
+    return shared.url
+      ? { kind: 'shared', url: shared.url, title: shared.title }
+      : { kind: 'empty' };
   });
 
   /** Set while the paste screen shows. A share with text and no link opens straight on it. */
@@ -101,7 +103,8 @@ export class ImportPage {
       if (attempt !== this.attempt) return;
       this.stopTicker();
       const failed = await this.stateForError(error);
-      if (failed && attempt === this.attempt) this.state.set({ kind: 'blocked', url, detail: failed });
+      if (failed && attempt === this.attempt)
+        this.state.set({ kind: 'blocked', url, detail: failed });
       return;
     }
     // Cancel was tapped while the server worked: drop the answer, and don't navigate.
@@ -131,7 +134,9 @@ export class ImportPage {
       }
     } catch (error) {
       if (error instanceof ImportError && error.code === 'signed_out') return this.signIn();
-      this.problem.set(error instanceof ImportError ? error.message : 'The import failed. Try again.');
+      this.problem.set(
+        error instanceof ImportError ? error.message : 'The import failed. Try again.',
+      );
     }
   }
 
@@ -187,7 +192,11 @@ export class ImportPage {
           const recipe = await this.store.recipeBySlug(result.slug).catch(() => null);
           if (recipe) return { kind: 'published-exists', recipe };
         }
-        return { kind: 'blocked', url, detail: 'This link was imported before, but its draft is gone.' };
+        return {
+          kind: 'blocked',
+          url,
+          detail: 'This link was imported before, but its draft is gone.',
+        };
       }
     }
   }

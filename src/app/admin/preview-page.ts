@@ -64,6 +64,8 @@ export class PreviewPage implements OnInit {
 
   /** The draft id, from the route. */
   readonly id = input.required<string>();
+  /** `?publish=1`: Publish was tapped on the review, so open with the publish sheet up. */
+  readonly publish_ = input<string | undefined>(undefined, { alias: 'publish' });
 
   protected readonly draft = signal<Draft | null>(null);
   protected readonly problem = signal<string | null>(null);
@@ -158,6 +160,7 @@ export class PreviewPage implements OnInit {
       }
       this.draft.set(d);
       if (d.publishedSlug) this.published.set(d.publishedSlug);
+      else if (this.publish_()) this.openSheet();
     } catch {
       this.problem.set("The draft couldn't load. Check your connection and reload.");
     }

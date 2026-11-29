@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SITE_ORIGIN } from '../site-origin';
