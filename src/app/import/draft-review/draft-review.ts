@@ -1,0 +1,244 @@
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { normalizeText } from '../../drafts/draft-progress';
+import { tagLabel } from '../../recipes/display';
+import { formatQuantity } from '../../recipes/recipe-json-ld';
+import type {
+  DetailField,
+  Draft,
+  DraftContent,
+  DraftIngredient,
+  DraftProgress,
+  DraftStep,
+  DraftTarget,
+} from '../../drafts/draft.model';
+import { IngredientSheet, type PantryName, pantryNameFor } from './ingredient-sheet';
+import { count, summaryLines } from './summary-text';
+
+/** The parts of the draft a story or a deep link can open at. */
+export type DraftSection = 'top' | 'ingredients' | 'steps' | 'details';
+
+/** Ingredient lines with the group heading they sit under, in order. */
+interface IngredientGroupView {
+  name: string | null;
+  lines: { line: DraftIngredient; index: number }[];
+}
+
+/**
+ * Draft review, the heart of the import (#61, board "Draft review"): the owner rewrites the
+ * copied description and steps, confirms the ingredient guesses and fills the gaps, with a
+ * summary of what's left on top and Publish held back until nothing must change.
+ *
+ * Controlled: every edit goes out through `contentChange`, and the feature work saves it and
+ * passes the draft and its progress (draftProgress) back in.
+ */
+@Component({
+  selector: 'app-draft-review',
+  imports: [NgTemplateOutlet, RouterLink, IngredientSheet],
+  templateUrl: './draft-review.html',
+  styleUrls: ['../import-screen.css', './draft-review.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DraftReview {
+  readonly draft = input.required<Draft>();
+  readonly progress = input.required<DraftProgress>();
+  /** Whether the last edit is saved yet. */
+  readonly saving = input(false);
+  /** Where to open: the top, or a section the summary or a link points at. */
+  readonly section = input<DraftSection>('top');
+  /** The ingredient line open in the edit sheet, if any. */
+  readonly editing = input<number | null>(null);
+  /** Standard names to suggest when changing a match. */
+  readonly pantryNames = input<readonly PantryName[]>([]);
+  /** Categories to pick from. */
+  readonly categories = input<readonly string[]>(['Mains', 'Salads', 'Sides', 'Soups']);
+  /** The site's existing tags, offered first. */
+  readonly knownTags = input<readonly string[]>([]);
+  readonly draftsPath = input('/admin');
+
+  readonly contentChange = output<DraftContent>();
+  readonly preview = output<void>();
+  readonly publish = output<void>();
+  readonly addTag = output<void>();
+  readonly addPhoto = output<void>();
+  readonly renameGroup = output<string>();
+
+  private readonly doc = inject(DOCUMENT);
+
+  protected readonly content = computed(() => this.draft().content);
+  protected readonly lines = computed(() => summaryLines(this.progress()));
+  protected readonly ready = computed(
+    () => this.progress().canPublish && this.progress().left === 0,
+  );
+  protected readonly editingLine = linkedSignal(() => this.editing());
+  protected readonly creditHost = computed(() => {
+    const credit = this.draft().basedOn;
+    if (!credit) return null;
+    try {
+      return new URL(credit).hostname.replace(/^www\./, '');
+    } catch {
+      return credit;
+    }
+  });
+
+  protected readonly groups = computed<IngredientGroupView[]>(() => {
+    const groups: IngredientGroupView[] = [];
+    this.content().ingredients.forEach((line, index) => {
+      const name = line.group?.trim() || null;
+      const last = groups.at(-1);
+      if (last && last.name === name) last.lines.push({ line, index });
+      else groups.push({ name, lines: [{ line, index }] });
+    });
+    return groups;
+  });
+
+  protected readonly stepsToRewrite = computed(
+    () => this.progress().mustChange.filter((t) => t.kind === 'step').length,
+  );
+  protected readonly guessCount = computed(() => this.progress().toConfirm.length);
+  protected readonly descriptionCopied = computed(() =>
+    this.progress().mustChange.some((t) => t.kind === 'description'),
+  );
+  /** draftProgress counts an empty field as copied; the screen asks for words instead. */
+  protected readonly descriptionEmpty = computed(() => !this.content().description.trim());
+  protected readonly mayVouch = computed(() => this.draft().sourceKind === 'claude-card');
+
+  protected readonly count = count;
+  protected readonly tagLabel = tagLabel;
+  protected readonly formatQuantity = formatQuantity;
+  protected readonly times = [
+    { field: 'prepMinutes', label: 'Prep' },
+    { field: 'cookMinutes', label: 'Cook' },
+    { field: 'totalMinutes', label: 'Total' },
+  ] as const;
+
+  /** "Cook time missing", "2 times missing" for the Times heading. */
+  protected readonly timesGapLabel = computed(() => {
+    const missing = this.times.filter((t) => this.isGap(t.field));
+    if (!missing.length) return null;
+    return missing.length === 1
+      ? `${missing[0].label} time missing`
+      : `${missing.length} times missing`;
+  });
+  protected readonly qty = (line: DraftIngredient) =>
+    [line.qty === undefined ? null : formatQuantity(line.qty), line.unit].filter(Boolean).join(' ');
+
+  constructor() {
+    afterNextRender(() => {
+      const section = this.section();
+      if (section !== 'top') this.doc.getElementById(`draft-${section}`)?.scrollIntoView();
+    });
+  }
+
+  protected isStepCopied(index: number): boolean {
+    return this.progress().mustChange.some((t) => t.kind === 'step' && t.index === index);
+  }
+
+  protected isGuess(index: number): boolean {
+    return this.progress().toConfirm.some((t) => t.kind === 'ingredient' && t.index === index);
+  }
+
+  protected isGap(field: DetailField): boolean {
+    return this.progress().gaps.some((g) => g.field === field);
+  }
+
+  /** Same text as the source, compared the way draftProgress and publish_draft compare it. */
+  protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
+    return !!original && normalizeText(text) === normalizeText(original);
+  }
+
+  /** A new standard name for a line with no match: the item without its prep notes. */
+  protected suggestedName(line: DraftIngredient): string {
+    return pantryNameFor(line.item);
+  }
+
+  /** Scrolls to what a summary line is about and puts the cursor there. */
+  protected jumpTo(kind: 'rewrite' | 'guess' | 'gap'): void {
+    const p = this.progress();
+    const target: DraftTarget | undefined =
+      kind === 'rewrite'
+        ? p.mustChange[0]
+        : kind === 'guess'
+          ? p.toConfirm[0]
+          : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
+    if (!target) return;
+    const id =
+      target.kind === 'description'
+        ? 'draft-description-text'
+        : target.kind === 'step'
+          ? `draft-step-${target.index}`
+          : target.kind === 'ingredient'
+            ? `draft-ing-${target.index}`
+            : `draft-${target.field}`;
+    const el = this.doc.getElementById(id);
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
+
+  // ---- Edits: each emits the whole new content. ----
+
+  protected update(patch: Partial<DraftContent>): void {
+    this.contentChange.emit({ ...this.content(), ...patch });
+  }
+
+  protected updateStep(index: number, patch: Partial<DraftStep>): void {
+    this.update({
+      steps: this.content().steps.map((s, i) => (i === index ? { ...s, ...patch } : s)),
+    });
+  }
+
+  protected updateIngredient(index: number, line: DraftIngredient): void {
+    this.update({
+      ingredients: this.content().ingredients.map((l, i) => (i === index ? line : l)),
+    });
+  }
+
+  protected confirm(index: number): void {
+    const line = this.content().ingredients[index];
+    this.updateIngredient(index, {
+      ...line,
+      ingredientName: line.ingredientName ?? this.suggestedName(line),
+      confirmed: true,
+    });
+  }
+
+  protected saveLine(index: number, line: DraftIngredient): void {
+    this.updateIngredient(index, { ...line, confirmed: true });
+    this.editingLine.set(null);
+  }
+
+  protected setMinutes(field: 'prepMinutes' | 'cookMinutes' | 'totalMinutes', raw: string): void {
+    const n = Number.parseInt(raw, 10);
+    this.update({ [field]: Number.isFinite(n) && n >= 0 ? n : null });
+  }
+
+  protected stepServings(by: number): void {
+    const next = Math.max(1, (this.content().servings ?? 0) + by);
+    this.update({ servings: next });
+  }
+
+  protected toggleCategory(category: string): void {
+    this.update({ category: this.content().category === category ? null : category });
+  }
+
+  protected toggleTag(tag: string): void {
+    const tags = this.content().tags;
+    this.update({ tags: tags.includes(tag) ? tags.filter((t) => t !== tag) : [...tags, tag] });
+  }
+
+  /** Known tags first, then any of the draft's own that aren't known yet. */
+  protected readonly tagOptions = computed(() => {
+    const known = this.knownTags();
+    return [...known, ...this.content().tags.filter((t) => !known.includes(t))];
+  });
+}
