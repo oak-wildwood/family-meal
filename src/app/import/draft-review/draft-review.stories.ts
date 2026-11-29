@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
   knownTags,
+  openedDraft,
+  openedProgress,
   pantryNames,
   readyDraft,
   readyProgress,
@@ -26,6 +28,7 @@ type Story = StoryObj<DraftReview>;
 
 export const Summary: Story = {
   name: 'A · Draft opens: summary first',
+  args: { draft: openedDraft, progress: openedProgress },
 };
 
 export const Ingredients: Story = {
