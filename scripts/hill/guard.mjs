@@ -8,6 +8,7 @@
 // rules in AGENTS.md, CI, or any other part of the app.
 
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const ALLOWED = [
   /^src\/app\/import\//, // the import and refine screens and their stories
@@ -29,12 +30,12 @@ const untracked = execSync('git ls-files --others --exclude-standard', { encodin
   .trim()
   .split('\n')
   .filter(Boolean)
-  .map((file) => ({ file, lines: 0 }));
+  .map((file) => ({ file, lines: readFileSync(file, 'utf8').split('\n').length }));
 
 const outside = [...numstat, ...untracked].filter(
   ({ file }) => !ALLOWED.some((re) => re.test(file)),
 );
-const total = numstat.reduce((n, f) => n + f.lines, 0);
+const total = [...numstat, ...untracked].reduce((n, f) => n + f.lines, 0);
 
 const problems = [];
 if (outside.length)
