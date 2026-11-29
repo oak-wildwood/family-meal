@@ -1,0 +1,122 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService, SESSION_KEY, Session, SignInError } from './auth.service';
+
+const SUPABASE = 'https://project.example.test';
+const now = () => Math.floor(Date.now() / 1000);
+
+function setup(stored?: Session) {
+  localStorage.clear();
+  if (stored) localStorage.setItem(SESSION_KEY, JSON.stringify(stored));
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: SUPABASE_CONFIG, useValue: { url: SUPABASE, anonKey: 'anon-key' } },
+    ],
+  });
+  return { auth: TestBed.inject(AuthService), http: TestBed.inject(HttpTestingController) };
+}
+
+const token = (access: string, expiresIn = 3600) => ({
+  access_token: access,
+  refresh_token: `refresh-${access}`,
+  expires_in: expiresIn,
+  expires_at: now() + expiresIn,
+  user: { id: 'owner-id', email: 'owner@example.test' },
+});
+
+const session = (expiresAt: number): Session => ({
+  accessToken: 'old',
+  refreshToken: 'refresh-old',
+  expiresAt,
+  userId: 'owner-id',
+  email: 'owner@example.test',
+});
+
+/** Lets the service's awaits run until it has sent its next request. */
+const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+afterEach(() => localStorage.clear());
+
+describe('AuthService', () => {
+  it('signs in with the password grant and keeps the session', async () => {
+    const { auth, http } = setup();
+    const done = auth.signIn('owner@example.test', 'secret');
+    const req = http.expectOne(`${SUPABASE}/auth/v1/token?grant_type=password`);
+    expect(req.request.body).toEqual({ email: 'owner@example.test', password: 'secret' });
+    expect(req.request.headers.get('apikey')).toBe('anon-key');
+    req.flush(token('first'));
+    await done;
+    expect(auth.signedIn()).toBe(true);
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY)!).accessToken).toBe('first');
+    expect(await auth.accessToken()).toBe('first');
+  });
+
+  it('says plainly when the password is wrong', async () => {
+    const { auth, http } = setup();
+    const done = auth.signIn('owner@example.test', 'wrong');
+    http
+      .expectOne(() => true)
+      .flush({ error: 'invalid_grant' }, { status: 400, statusText: 'Bad Request' });
+    await expect(done).rejects.toThrow(SignInError);
+    await expect(done).rejects.toThrow('That email and password don’t match.');
+    expect(auth.signedIn()).toBe(false);
+  });
+
+  it('picks up a session kept from an earlier visit', () => {
+    const { auth } = setup(session(now() + 3600));
+    expect(auth.signedIn()).toBe(true);
+  });
+
+  it('refreshes a token about to expire, once for concurrent callers', async () => {
+    const { auth, http } = setup(session(now() + 10));
+    const a = auth.accessToken();
+    const b = auth.accessToken();
+    await tick();
+    const req = http.expectOne(`${SUPABASE}/auth/v1/token?grant_type=refresh_token`);
+    expect(req.request.body).toEqual({ refresh_token: 'refresh-old' });
+    req.flush(token('fresh'));
+    expect(await a).toBe('fresh');
+    expect(await b).toBe('fresh');
+    http.verify();
+  });
+
+  it('signs out when the refresh is refused', async () => {
+    const { auth, http } = setup(session(now() - 10));
+    const result = auth.accessToken();
+    await tick();
+    http.expectOne(() => true).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(await result).toBeNull();
+    expect(auth.signedIn()).toBe(false);
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+  });
+
+  it('keeps the session when the refresh fails for another reason', async () => {
+    const { auth, http } = setup(session(now() - 10));
+    const result = auth.accessToken();
+    await tick();
+    http.expectOne(() => true).flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(await result).toBeNull();
+    expect(auth.signedIn()).toBe(true);
+  });
+
+  it('signs out locally even when Supabase is unreachable', async () => {
+    const { auth, http } = setup(session(now() + 3600));
+    const done = auth.signOut();
+    const req = http.expectOne(`${SUPABASE}/auth/v1/logout`);
+    expect(req.request.headers.get('Authorization')).toBe('Bearer old');
+    req.error(new ProgressEvent('error'));
+    await done;
+    expect(auth.signedIn()).toBe(false);
+  });
+
+  it('builds owner headers, and refuses when signed out', async () => {
+    const signedIn = setup(session(now() + 3600)).auth;
+    expect(await signedIn.headers()).toEqual({ apikey: 'anon-key', Authorization: 'Bearer old' });
+    TestBed.resetTestingModule();
+    await expect(setup().auth.headers()).rejects.toThrow('Signed out');
+  });
+});

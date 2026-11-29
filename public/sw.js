@@ -14,7 +14,7 @@
  *
  * AnyList is unaffected: it fetches pages server-side, where no worker runs.
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL = ['/', '/share', '/offline.html', '/manifest.webmanifest'];
@@ -52,6 +52,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET') return;
+  // The owner's own calls (drafts, sign-in) carry a token. They are private and change
+  // as the owner edits, so they always go to the network and are never cached.
+  if (request.headers.has('authorization')) return;
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
 
   if (url.origin !== self.location.origin) {
     // Supabase: recipe data and photos. Anything else cross-origin passes through.

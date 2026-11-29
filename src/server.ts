@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { supabaseConfigFromEnv } from './app/supabase-config';
 
 /**
  * The Node server (ADR 0002). Static files come from the browser build; every page is
@@ -38,6 +39,17 @@ app.disable('x-powered-by');
 app.use((_req, res, next) => {
   res.setHeader('X-Robots-Tag', 'noindex');
   next();
+});
+
+// Owner pages render in the browser, with no transfer state to carry the Supabase
+// config, so they read it here. Both values are public by design (ADR 0001).
+app.get('/api/config', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    res.json(supabaseConfigFromEnv(process.env));
+  } catch (error) {
+    res.status(503).json({ error: (error as Error).message });
+  }
 });
 
 app.use(

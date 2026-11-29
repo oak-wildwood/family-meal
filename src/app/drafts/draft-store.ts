@@ -1,0 +1,191 @@
+import { HttpClient } from '@angular/common/http';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+import { SUPABASE_CONFIG } from '../supabase-config';
+import { progressOf } from './draft-progress';
+import { Draft, DraftContent, DraftOriginal, DraftSummary, SourceKind } from './draft.model';
+
+/** A `recipe_drafts` row as PostgREST returns it, with the published recipe's slug embedded. */
+export interface DraftRow {
+  id: string;
+  source_kind: SourceKind;
+  source_url: string | null;
+  based_on: string | null;
+  original: DraftOriginal;
+  content: DraftContent;
+  published_recipe_id: string | null;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+  published?: { slug: string } | null;
+}
+
+const DRAFT_SELECT =
+  'id,source_kind,source_url,based_on,original,content,published_recipe_id,published_at,created_at,updated_at,' +
+  'published:recipes!published_recipe_id(slug)';
+
+export function toDraft(row: DraftRow): Draft {
+  return {
+    id: row.id,
+    sourceKind: row.source_kind,
+    sourceUrl: row.source_url,
+    basedOn: row.based_on,
+    original: row.original ?? {},
+    content: row.content,
+    publishedSlug: row.published?.slug ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function toDraftSummary(row: DraftRow): DraftSummary {
+  const draft = toDraft(row);
+  return {
+    id: draft.id,
+    name: draft.content.name,
+    sourceKind: draft.sourceKind,
+    sourceUrl: draft.sourceUrl,
+    createdAt: draft.createdAt,
+    progress: progressOf(draft),
+  };
+}
+
+/**
+ * The owner's drafts (#65), over Supabase's REST API with the owner's token, so
+ * row-level security decides what each call can see and change. Nothing here caches:
+ * a draft is private, and the service worker never stores authenticated responses.
+ */
+@Injectable({ providedIn: 'root' })
+export class DraftStore {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly config = inject(SUPABASE_CONFIG);
+
+  private get table(): string {
+    return `${this.config.url}/rest/v1/recipe_drafts`;
+  }
+
+  /** Drafts not yet published, newest first. */
+  async list(): Promise<DraftSummary[]> {
+    const rows = await firstValueFrom(
+      this.http.get<DraftRow[]>(
+        `${this.table}?select=${DRAFT_SELECT}&published_at=is.null&order=created_at.desc`,
+        { headers: await this.auth.headers() },
+      ),
+    );
+    return rows.map(toDraftSummary);
+  }
+
+  /** The draft, or null when there is none with this id (or it isn't the owner's). */
+  async get(id: string): Promise<Draft | null> {
+    const [row] = await firstValueFrom(
+      this.http.get<DraftRow[]>(
+        `${this.table}?select=${DRAFT_SELECT}&id=eq.${encodeURIComponent(id)}`,
+        {
+          headers: await this.auth.headers(),
+        },
+      ),
+    );
+    return row ? toDraft(row) : null;
+  }
+
+  /** Replaces the working copy. The original never changes (the database refuses it). */
+  async save(id: string, content: DraftContent): Promise<void> {
+    await firstValueFrom(
+      this.http.patch(
+        `${this.table}?id=eq.${encodeURIComponent(id)}`,
+        { content },
+        { headers: { ...(await this.auth.headers()), Prefer: 'return=minimal' } },
+      ),
+    );
+  }
+
+  /** Deletes the draft and hands back the row, so the undo toast can put it back. */
+  async delete(id: string): Promise<DraftRow | null> {
+    const [row] = await firstValueFrom(
+      this.http.delete<DraftRow[]>(`${this.table}?id=eq.${encodeURIComponent(id)}`, {
+        headers: { ...(await this.auth.headers()), Prefer: 'return=representation' },
+      }),
+    );
+    return row ?? null;
+  }
+
+  /** Undo for `delete`: the same id, source and import date, so nothing looks changed. */
+  async restore(row: DraftRow): Promise<void> {
+    const { published: _published, updated_at: _updated, ...columns } = row;
+    await firstValueFrom(
+      this.http.post(this.table, columns, {
+        headers: { ...(await this.auth.headers()), Prefer: 'return=minimal' },
+      }),
+    );
+  }
+}
+
+export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error';
+
+/**
+ * Saves a draft automatically, a moment after the owner stops typing (#61: "saving is
+ * automatic"). Only the newest content is sent, and one save runs at a time, so a slow
+ * save can't land after a newer one. Create one per open draft with `DraftStore`.
+ */
+export class Autosave {
+  readonly state = signal<SaveState>('saved');
+  private pending: DraftContent | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private running: Promise<void> | null = null;
+
+  constructor(
+    private readonly store: Pick<DraftStore, 'save'>,
+    private readonly id: string,
+    private readonly delayMs = 800,
+  ) {}
+
+  /** Call on every edit. */
+  queue(content: DraftContent): void {
+    this.pending = content;
+    this.state.set('unsaved');
+    if (this.timer) clearTimeout(this.timer);
+    // A failed background save shows in `state`; nobody awaits this one.
+    this.timer = setTimeout(() => this.flush().catch(() => undefined), this.delayMs);
+  }
+
+  /**
+   * Saves now; call before leaving the draft (Preview, Publish, back). Resolves once the
+   * newest edit is stored, including one another caller's save is already sending, and
+   * rejects when that save failed (the edit is kept for the next try).
+   */
+  async flush(): Promise<void> {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    // Two flushes can wait on the same save; the first to resume starts the next one,
+    // so keep waiting until no save is running before deciding there's nothing to send.
+    while (this.running) await this.running;
+    const content = this.pending;
+    if (!content) {
+      if (this.state() === 'error') throw new Error('The draft could not be saved');
+      return;
+    }
+    this.pending = null;
+    this.state.set('saving');
+    this.running = this.store
+      .save(this.id, content)
+      .then(() => {
+        if (!this.pending) this.state.set('saved');
+      })
+      .catch(() => {
+        // Keep the edit so the next flush tries it again.
+        this.pending ??= content;
+        this.state.set('error');
+      })
+      .finally(() => (this.running = null));
+    await this.running;
+    if (this.state() === 'error') throw new Error('The draft could not be saved');
+  }
+
+  /** Flushes when the component that owns it goes away. */
+  bindTo(destroyRef: DestroyRef): this {
+    destroyRef.onDestroy(() => this.flush().catch(() => undefined));
+    return this;
+  }
+}

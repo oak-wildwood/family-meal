@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+}
+
+.title {
+  margin: 12px 0 8px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.muted {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+/* 16px or larger, or iOS zooms the page when the field takes focus. */
+.field input {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.error {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
