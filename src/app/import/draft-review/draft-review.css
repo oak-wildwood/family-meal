@@ -482,3 +482,15 @@ button.summary-row {
     transition: transform 120ms ease;
   }
 }
+
+.num.done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Rewrites grow with their text, so nothing the owner wrote hides behind a scrollbar. */
+.rewrite .textarea {
+  field-sizing: content;
+  min-height: calc(2lh + 24px);
+  resize: none;
+}
