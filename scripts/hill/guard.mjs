@@ -1,7 +1,8 @@
 // The overnight hill climb's fence (docs/hill-climb/nightly.md). Fails when the branch, compared
 // with origin/main, touches anything outside the import screens, or grows past the size limit.
 //
-//   node scripts/hill/guard.mjs
+//   node scripts/hill/guard.mjs            while climbing, and before opening the PR
+//   node scripts/hill/guard.mjs --review   for the fixes after a Flytrap review
 //
 // The allowlist is the point: the climb may change the screens it is scored on, never the
 // scorer, the design boards it is scored against, the Storybook setup that renders them, the
@@ -11,8 +12,9 @@
 // characters (after it drops lockfiles and generated paths, none of which are inside the fence).
 // Changed lines are a poor stand-in: one night's PR had 4,055 lines and 134,555 characters. So
 // this measures the unified diff itself, counting new untracked files the way they will look once
-// committed, and holds it well under Flytrap's cap so a round of review fixes still fits. On
-// that night's branch this count came out 47 characters above Flytrap's, so it errs high.
+// committed. The climb stops at 85k, so a round of review fixes still fits; with --review the
+// fixes may take the diff to 95k, still under the cap. On that night's branch this count came
+// out 47 characters above Flytrap's, so it errs high.
 
 import { execFileSync, spawnSync } from 'node:child_process';
 
@@ -21,7 +23,9 @@ const ALLOWED = [
   /^src\/storybook\/import-[\w-]+\.ts$/, // invented fixtures for those stories
 ];
 const FLYTRAP_CAP = 100_000; // characters of diff Flytrap will review
-const MAX_DIFF_CHARS = 85_000; // the guard's limit: 15k of room under the cap for review fixes
+const REVIEW = process.argv.includes('--review');
+// The climb fills a PR to 85k; review fixes may then use most of the 15k left under the cap.
+const MAX_DIFF_CHARS = REVIEW ? 95_000 : 85_000;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
 const lines = (out) => out.trim().split('\n').filter(Boolean);
@@ -56,7 +60,8 @@ if (outside.length) problems.push(`outside the fence:\n    ${outside.join('\n   
 if (chars > MAX_DIFF_CHARS)
   problems.push(
     `diff is ${k(chars)} characters, over the ${k(MAX_DIFF_CHARS)} limit ` +
-      `(Flytrap refuses over ${k(FLYTRAP_CAP)}): the night's PR is full`,
+      `(Flytrap refuses over ${k(FLYTRAP_CAP)})` +
+      (REVIEW ? '' : ": the night's PR is full"),
   );
 
 if (problems.length) {
