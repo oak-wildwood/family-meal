@@ -14,7 +14,7 @@
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  padding: 10px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+  padding: 10px max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
   border: 0;
   border-radius: 24px 24px 0 0;
@@ -104,7 +104,8 @@
   color: var(--muted);
 }
 
-.sugg li.is-active {
+/* The arrow keys' place in the list, shown only while typing in the box. */
+.field:has(input:focus-visible) .sugg li.is-active {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
