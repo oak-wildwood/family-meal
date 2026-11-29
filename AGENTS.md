@@ -8,9 +8,9 @@ From the source this looks like a small Angular recipe blog. Its real job is nar
 recipe page must import cleanly into the AnyList app, which fetches the URL server-side, does
 not run JavaScript, and reads the schema.org `Recipe` JSON-LD from the HTML it receives. A spike
 (issue #1) confirmed JSON-LD in the served HTML imports, and JSON-LD added by client-side
-JavaScript does not. So the JSON-LD block in the prerendered HTML is the product. A change can
+JavaScript does not. So the JSON-LD block in the server-rendered HTML is the product. A change can
 look right in the browser, pass every test, and still break the import, which is why the check
-that matters runs against the built HTML (see "Working in this repo").
+that matters runs against the HTML the SSR server sends (see "Working in this repo").
 
 It is also a modern-Angular practice project. Oak writes the feature logic; agents scaffold,
 wire, explain and review.
@@ -58,7 +58,7 @@ wire, explain and review.
 ## Invariants that are easy to break by accident
 
 - **JSON-LD is set in the route resolver, before the route activates.** That is what puts it
-  in the prerendered HTML. Moving it into `effect()`, `afterNextRender()`, `@defer` or any
+  in the server-rendered HTML. Moving it into `effect()`, `afterNextRender()`, `@defer` or any
   browser-only path removes it from the served page while the browser still shows it.
 - **One `Recipe` object renders both the visible page and the JSON-LD** (via `toJsonLd`).
   Never hand-write a second copy of ingredients or steps; the two drift, and AnyList imports
@@ -72,16 +72,16 @@ wire, explain and review.
   through `JsonLdService` only.
 - **`image` is an absolute `https://` URL** built from `SITE_ORIGIN`; an importer fetching
   server-side has nothing to resolve a relative URL against.
-- **Every recipe file is listed in `public/recipes/index.json`.** `getPrerenderParams` reads that
-  manifest, so an unlisted recipe is never prerendered and its URL 404s. Don't edit it by hand:
+- **Every recipe file is listed in `public/recipes/index.json`.** Pages render from the database,
+  and the recipe files feed `supabase/seed.sql`; the manifest must match them. Don't edit it by hand:
   `npm run recipe:index` regenerates it from the recipe files, and a spec checks the match.
 - **Design tokens live in `src/styles.css`** (from the Claude Design canvas). Use the custom
   properties, never raw hex in a component; light and dark follow `prefers-color-scheme`.
 - **The service worker is hand-written (`public/sw.js`); don't swap in `@angular/service-worker`.**
-  Angular's worker answers every navigation with the cached `index.html`, which on this prerendered
-  site is the Home page, and that breaks hydration on recipe pages. Pages are network-first with an
-  offline copy. Bump `VERSION` in `sw.js` when the caching scheme changes, so old caches are dropped.
-  The worker only registers in production builds, not under `ng serve`.
+  Angular's worker answers every navigation with the cached `index.html`, so a recipe page
+  would get another page's HTML, and that breaks hydration on recipe pages. Pages are
+  network-first with an offline copy. Bump `VERSION` in `sw.js` when the caching scheme changes,
+  so old caches are dropped. The worker only registers in production builds, not under `ng serve`.
 - **Icons come from SVG sources.** Edit `scripts/icons/*.svg` (from the canvas's Logo board),
   then `npm run icons`. Never hand-edit the PNGs in `public/icons/`.
 - **Phone first.** Every screen must work at 360px wide with no horizontal scroll, 44px touch
@@ -104,7 +104,10 @@ every recipe page.
 
 Check the product, not the browser:
 
-    npx ng build && grep -c 'application/ld+json' dist/family-meal/browser/recipes/<slug>/index.html
+    npx ng build && npm run recipe:check:all
+
+That starts the built SSR server and checks the JSON-LD in the raw HTML of every recipe page
+(`npm run recipe:check -- <slug>` for one). Add `-- --local` to read from the local Supabase stack.
 
 The spike pages on the `gh-pages` branch stay until issue #1 is closed. Don't touch that branch.
 
