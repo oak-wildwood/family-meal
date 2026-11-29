@@ -7,7 +7,7 @@
 /** Where a draft came from. */
 export type SourceKind = 'site' | 'claude-card' | 'pasted';
 
-/** The parts of a draft's progress the screens show. */
+/** The parts of a draft's progress the drafts list shows. */
 export interface ProgressCounts {
   /** Everything still to do, counted: "2 to fix" on the drafts list. */
   left: number;
@@ -52,4 +52,89 @@ export function importedWhen(createdAt: string, now: Date): string {
   if (days === 1) return 'yesterday';
   if (days < 7) return `${days} days ago`;
   return `${MONTHS[then.getMonth()]} ${then.getDate()}`;
+}
+
+/*
+ * The draft itself, as the review screen edits it. Same names and meanings as the import
+ * flow's draft model (#65); see that file for the rules behind each field.
+ */
+
+export interface DraftIngredient {
+  qty?: number;
+  unit?: string;
+  /** Everything after the unit, prep notes included: "brown lentils, rinsed". */
+  item: string;
+  group?: string;
+  /** The line exactly as imported. */
+  original: string;
+  /** The standard name for the pantry ("brown lentils"), or null when none was found. */
+  ingredientName: string | null;
+  /** False while the split or the match is an unsure guess. */
+  confirmed: boolean;
+}
+
+export interface DraftStep {
+  title?: string;
+  text: string;
+  /** The imported text, shown collapsed under the rewrite. Null for a step the owner added. */
+  original: string | null;
+  timerMinutes?: number;
+  /** "I wrote this myself": only counts on a Claude card. */
+  writtenByOwner: boolean;
+}
+
+export interface DraftContent {
+  name: string;
+  description: string;
+  servings: number | null;
+  prepMinutes: number | null;
+  cookMinutes: number | null;
+  totalMinutes: number | null;
+  category: string | null;
+  tags: string[];
+  ingredients: DraftIngredient[];
+  steps: DraftStep[];
+  imagePath: string | null;
+  notes: string[];
+}
+
+export interface DraftOriginal {
+  description?: string | null;
+  steps?: string[];
+}
+
+export interface Draft {
+  id: string;
+  sourceKind: SourceKind;
+  sourceUrl: string | null;
+  /** What the published recipe credits: a URL, "Claude", or nothing. */
+  basedOn: string | null;
+  original: DraftOriginal;
+  content: DraftContent;
+}
+
+/** Which field an item on the summary jumps to. */
+export type DraftTarget =
+  | { kind: 'description' }
+  | { kind: 'step'; index: number }
+  | { kind: 'ingredient'; index: number }
+  | { kind: 'detail'; field: DetailField };
+
+export type DetailField =
+  | 'servings'
+  | 'prepMinutes'
+  | 'cookMinutes'
+  | 'totalMinutes'
+  | 'category'
+  | 'tags';
+
+/** What is left on a draft: copied text, guesses to confirm, and gaps to fill. */
+export interface DraftProgress {
+  mustChange: DraftTarget[];
+  toConfirm: DraftTarget[];
+  gaps: { field: DetailField; required: boolean }[];
+  left: number;
+  canPublish: boolean;
+  /** Why Publish is disabled. Null when it is enabled. */
+  blockedReason: string | null;
 }

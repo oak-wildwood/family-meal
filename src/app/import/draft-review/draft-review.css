@@ -1,0 +1,484 @@
+/* The header stays put while the long draft scrolls under it. */
+.top.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+}
+
+.draft {
+  gap: 32px;
+}
+
+/* Sections land below the sticky header when jumped to. */
+.draft [id] {
+  scroll-margin-top: 72px;
+  scroll-margin-bottom: 160px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section.tight {
+  gap: 10px;
+}
+
+#draft-top {
+  gap: 20px;
+}
+
+.section-head .h {
+  font-size: 22px;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.name {
+  padding: 6px 12px;
+  border-color: var(--line);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.light {
+  font-weight: 400;
+}
+
+/* Progress summary */
+.summary {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 6px;
+}
+
+.summary-head strong {
+  font-size: 16px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px 8px 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+button.summary-row {
+  cursor: pointer;
+}
+
+.summary-row .ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.ico-rewrite {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ico-guess {
+  background: var(--chip);
+  color: var(--text);
+  border: 1.5px dotted var(--border);
+}
+
+.ico-gap {
+  border: 1.5px dashed var(--border);
+  color: var(--muted);
+}
+
+.ico-done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.summary-row .txt {
+  flex: 1;
+}
+
+.summary-row .sub {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.summary-row .chev {
+  flex: none;
+  color: var(--muted);
+}
+
+/* Copied-vs-rewritten block (description and each step) */
+.rewrite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+}
+
+.rewrite.is-done {
+  border: 1px solid var(--line);
+}
+
+.rewrite-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rewrite-head .grow {
+  font-weight: 650;
+}
+
+.step-title-input {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.same-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--accent);
+  font-weight: 550;
+}
+
+.same-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.original {
+  border-radius: 12px;
+  background: var(--chip);
+}
+
+.original > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.original > summary::-webkit-details-marker {
+  display: none;
+}
+
+.original[open] > summary .caret {
+  transform: rotate(90deg);
+}
+
+.original p {
+  padding: 0 12px 12px;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.mine {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mine .sq {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  color: transparent;
+}
+
+.mine[aria-pressed='true'] .sq {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.steps {
+  gap: 14px;
+}
+
+/* Ingredient lines with their standard-name match */
+.ingredients {
+  gap: 6px;
+}
+
+.ing-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ing-group {
+  margin: 14px 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.r-group {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.iconbtn.plain {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ing-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ing-row.is-guess {
+  margin: 4px -10px;
+  padding: 12px 10px;
+  border: 1.5px dotted var(--border);
+  border-radius: 14px;
+  background: var(--chip);
+}
+
+.ing-row.is-guess .pill-guess {
+  background: var(--surface);
+}
+
+.ing-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ing-line {
+  line-height: 1.4;
+}
+
+.tok {
+  border-bottom: 2px dotted var(--border);
+}
+
+.match {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.match b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.match.uncertain b {
+  border-bottom: 2px dotted var(--border);
+}
+
+.ing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.chip svg {
+  margin-right: 6px;
+}
+
+.chip-confirm {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-weight: 600;
+}
+
+.ing-edit {
+  flex: none;
+  margin: -8px -8px 0 0;
+}
+
+/* Details: gaps to fill, fixed facts */
+.details {
+  gap: 22px;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.time-input {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 10px 0 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.time-input:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.time-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-input input::placeholder {
+  color: var(--muted);
+}
+
+.time-input span {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.time-input.is-gap {
+  border-style: dashed;
+  background: transparent;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip.add {
+  background: transparent;
+  border: 1.5px dashed var(--border);
+  color: var(--text);
+}
+
+.photo-drop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1.5px dashed var(--border);
+  border-radius: 16px;
+}
+
+.favicon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--chip);
+  color: var(--muted);
+}
+
+.photo-title,
+.credit {
+  font-weight: 600;
+}
+
+/* The bar: why Publish waits, then Preview and Publish. */
+.why {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.why svg {
+  flex: none;
+}
+
+.preview {
+  padding: 0 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .original > summary .caret {
+    transition: transform 120ms ease;
+  }
+}

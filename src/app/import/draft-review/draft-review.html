@@ -1,0 +1,411 @@
+@let c = content();
+@let p = progress();
+
+<header class="top sticky">
+  <a class="backlink" [routerLink]="draftsPath()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    Drafts
+  </a>
+  <span class="saved" aria-live="polite">
+    @if (saving()) {
+      Saving…
+    } @else {
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+      Saved
+    }
+  </span>
+</header>
+
+<main class="body draft">
+  <!-- Name and what's left -->
+  <section id="draft-top" class="section">
+    <div class="field">
+      <p class="eyebrow">Private draft</p>
+      <label class="sr-only" for="draft-name">Recipe name</label>
+      <input
+        class="input h name"
+        id="draft-name"
+        type="text"
+        [value]="c.name"
+        (change)="update({ name: $any($event.target).value })"
+      />
+    </div>
+
+    @if (ready()) {
+      <div class="summary">
+        <div class="summary-head"><strong>Ready to publish</strong><span class="small">All set</span></div>
+        <div class="summary-row">
+          <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
+          <span class="txt">Description and {{ count(c.steps.length, 'step', 'steps') }} in your words</span>
+        </div>
+        <div class="summary-row">
+          <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
+          <span class="txt">{{ count(c.ingredients.length, 'ingredient', 'ingredients') }} matched</span>
+        </div>
+        <div class="summary-row">
+          <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
+          <span class="txt">Times, servings and category set</span>
+        </div>
+      </div>
+    } @else if (lines().length) {
+      <nav class="summary" aria-label="What's left">
+        <div class="summary-head">
+          <strong>Before it goes public</strong><span class="small">{{ p.left }} left</span>
+        </div>
+        @for (line of lines(); track line.kind) {
+          <button type="button" class="summary-row" (click)="jumpTo(line.kind)">
+            <span class="ico" [class]="'ico-' + line.kind">
+              @switch (line.kind) {
+                @case ('rewrite') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+                }
+                @case ('guess') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" /><path d="M12 18h.01" /></svg>
+                }
+                @case ('gap') {
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+                }
+              }
+            </span>
+            <span class="txt">{{ line.text }}<span class="sub">{{ line.sub }}</span></span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+        }
+      </nav>
+    }
+
+    <div class="rewrite" [class.is-done]="!descriptionCopied()">
+      <div class="rewrite-head">
+        <span class="grow">Description</span>
+        <ng-container *ngTemplateOutlet="state; context: { $implicit: descriptionCopied(), short: false }" />
+      </div>
+      <label class="sr-only" for="draft-description-text">Description, in your words</label>
+      <textarea
+        class="textarea"
+        id="draft-description-text"
+        [rows]="descriptionCopied() ? 4 : 3"
+        [value]="c.description"
+        (change)="update({ description: $any($event.target).value })"
+      ></textarea>
+      @if (descriptionCopied()) {
+        <p class="same-note">
+          <ng-container *ngTemplateOutlet="warn" />
+          Still the source's words. Say it your way.
+        </p>
+      } @else if (draft().original.description) {
+        <details class="original">
+          <summary><ng-container *ngTemplateOutlet="caret" />Original</summary>
+          <p>{{ draft().original.description }}</p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <!-- Ingredients: guesses to confirm -->
+  <section id="draft-ingredients" class="section ingredients">
+    <div class="section-head">
+      <h2 class="h">Ingredients</h2>
+      @if (guessCount()) {
+        <span class="pill pill-guess">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" /><path d="M12 18h.01" /></svg>
+          {{ guessCount() }} to confirm
+        </span>
+      } @else {
+        <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />All matched</span>
+      }
+    </div>
+    <p class="hint">Lines stay as imported. Pantry names feed the shopping list.</p>
+    <div class="ing-list">
+      @for (group of groups(); track $index) {
+        @if (group.name) {
+          <div class="ing-group">
+            <h3 class="r-group">{{ group.name }}</h3>
+            <button type="button" class="iconbtn plain" [attr.aria-label]="'Rename ' + group.name" (click)="renameGroup.emit(group.name)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+            </button>
+          </div>
+        }
+        @for (entry of group.lines; track entry.index) {
+          @let line = entry.line;
+          @if (isGuess(entry.index)) {
+            <div class="ing-row is-guess" [id]="'draft-ing-' + entry.index" tabindex="-1">
+              <div class="ing-main">
+                <span class="pill pill-guess">{{ line.ingredientName ? 'Unsure of the split' : 'No pantry match' }}</span>
+                <span class="ing-line">
+                  @if (line.ingredientName) {
+                    @if (line.qty !== undefined) {
+                      <span class="qty tok">{{ formatQuantity(line.qty) }}</span>
+                    }
+                    @if (line.unit) {
+                      <span class="qty tok">{{ line.unit }}</span>
+                    }
+                    <span class="tok">{{ line.item }}</span>
+                  } @else {
+                    <span class="qty">{{ qty(line) }}</span> {{ line.item }}
+                  }
+                </span>
+                <span class="match uncertain">
+                  @if (line.ingredientName) {
+                    Pantry <b>{{ line.ingredientName }}</b>
+                  } @else {
+                    New name <b>{{ suggestedName(line) }}</b>
+                  }
+                </span>
+                <div class="ing-actions">
+                  <button type="button" class="chip chip-confirm" (click)="confirm(entry.index)">
+                    @if (line.ingredientName) {
+                      <ng-container *ngTemplateOutlet="tick" />Looks right
+                    } @else {
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>Add name
+                    }
+                  </button>
+                  <button type="button" class="chip" (click)="editingLine.set(entry.index)">
+                    {{ line.ingredientName ? 'Change' : 'Pick existing' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="ing-row" [id]="'draft-ing-' + entry.index" tabindex="-1">
+              <div class="ing-main">
+                <span class="ing-line"><span class="qty">{{ qty(line) }}</span> {{ line.item }}</span>
+                <span class="match">Pantry <b>{{ line.ingredientName }}</b></span>
+              </div>
+              <button type="button" class="iconbtn plain ing-edit" [attr.aria-label]="'Edit ' + line.item" (click)="editingLine.set(entry.index)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Steps: copied vs. your words -->
+  <section id="draft-steps" class="section steps">
+    <div class="section-head">
+      <h2 class="h">Steps</h2>
+      @if (stepsToRewrite()) {
+        <span class="pill pill-rewrite">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+          {{ stepsToRewrite() }} of {{ c.steps.length }} to rewrite
+        </span>
+      } @else {
+        <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />All in your words</span>
+      }
+    </div>
+    @for (step of c.steps; track $index; let i = $index) {
+      @let copied = isStepCopied(i);
+      <div class="rewrite" [class.is-done]="!copied">
+        <div class="rewrite-head">
+          <span class="num" [class.done]="!copied" aria-hidden="true">
+            @if (copied) {
+              {{ i + 1 }}
+            } @else {
+              <ng-container *ngTemplateOutlet="tick" />
+            }
+          </span>
+          <span class="grow">Step {{ i + 1 }}</span>
+          <ng-container *ngTemplateOutlet="state; context: { $implicit: copied, short: true }" />
+        </div>
+        @if (copied || step.title) {
+          <label class="sr-only" [for]="'draft-step-title-' + i">Step {{ i + 1 }} title, optional</label>
+          <input
+            class="input step-title-input"
+            type="text"
+            placeholder="Add a short title (optional)"
+            [id]="'draft-step-title-' + i"
+            [value]="step.title ?? ''"
+            (change)="updateStep(i, { title: $any($event.target).value || undefined })"
+          />
+        }
+        <label class="sr-only" [for]="'draft-step-' + i">Step {{ i + 1 }}{{ copied ? ', in your words' : '' }}</label>
+        <textarea
+          class="textarea"
+          [id]="'draft-step-' + i"
+          [rows]="copied ? 3 : 2"
+          [value]="step.text"
+          (change)="updateStep(i, { text: $any($event.target).value })"
+        ></textarea>
+        @if (copied && sameAsOriginal(step.text, step.original)) {
+          <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Same as the original.</p>
+        }
+        @if (step.original) {
+          <details class="original" [open]="copied">
+            <summary>
+              <ng-container *ngTemplateOutlet="caret" />
+              {{ copied && creditHost() ? 'Original from ' + creditHost() : 'Original' }}
+            </summary>
+            <p>{{ step.original }}</p>
+          </details>
+        }
+        @if (mayVouch() && copied) {
+          <button type="button" class="mine" [attr.aria-pressed]="step.writtenByOwner" (click)="updateStep(i, { writtenByOwner: !step.writtenByOwner })">
+            <span class="sq"><ng-container *ngTemplateOutlet="tick" /></span>
+            I wrote this myself
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Details: gaps to fill, fixed facts -->
+  <section id="draft-details" class="section details">
+    <div class="section">
+      <div class="section-head">
+        <h2 class="h">Times</h2>
+        @if (timesGapLabel()) {
+          <span class="pill pill-gap">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+            {{ timesGapLabel() }}
+          </span>
+        }
+      </div>
+      <div class="times">
+        @for (t of times; track t.field) {
+          <div class="time-field">
+            <label class="label" [for]="'draft-' + t.field">{{ t.label }}</label>
+            <div class="time-input" [class.is-gap]="c[t.field] == null">
+              <input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                placeholder="–"
+                [id]="'draft-' + t.field"
+                [value]="c[t.field] ?? ''"
+                (change)="setMinutes(t.field, $any($event.target).value)"
+              />
+              <span>min</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="section-head">
+      <span class="label" id="draft-servings-label">Servings</span>
+      <div class="stepper" role="group" aria-labelledby="draft-servings-label" id="draft-servings" tabindex="-1">
+        <button type="button" aria-label="Fewer servings" [disabled]="(c.servings ?? 0) <= 1" (click)="stepServings(-1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>
+        </button>
+        <output aria-live="polite">{{ c.servings ?? '–' }}</output>
+        <button type="button" aria-label="More servings" (click)="stepServings(1)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="section tight">
+      <div class="section-head">
+        <span class="label" id="draft-category-label">Category</span>
+        @if (isGap('category')) {
+          <span class="pill pill-gap">Pick one</span>
+        }
+      </div>
+      <div class="chips" role="group" aria-labelledby="draft-category-label" id="draft-category" tabindex="-1">
+        @for (cat of categories(); track cat) {
+          <button type="button" class="chip" [attr.aria-pressed]="c.category === cat" (click)="toggleCategory(cat)">{{ cat }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="section tight">
+      <span class="label" id="draft-tags-label">Tags <span class="small light">· your existing tags first</span></span>
+      <div class="chips" role="group" aria-labelledby="draft-tags-label" id="draft-tags" tabindex="-1">
+        @for (tag of tagOptions(); track tag) {
+          <button type="button" class="chip" [attr.aria-pressed]="c.tags.includes(tag)" (click)="toggleTag(tag)">{{ tagLabel(tag) }}</button>
+        }
+        <button type="button" class="chip add" (click)="addTag.emit()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+          New tag
+        </button>
+      </div>
+    </div>
+
+    <div class="photo-drop">
+      <span class="favicon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 8" /></svg>
+      </span>
+      <div class="grow">
+        <p class="photo-title">Photo</p>
+        <p class="hint">{{ c.imagePath ? 'Added.' : 'Optional. Fine to leave empty.' }}</p>
+      </div>
+      <button type="button" class="chip" (click)="addPhoto.emit()">{{ c.imagePath ? 'Change' : 'Add' }}</button>
+    </div>
+
+    @if (draft().basedOn; as credit) {
+      <div class="fixed-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        <div class="grow">
+          <p class="credit">
+            Based on
+            @if (creditHost() !== credit) {
+              <a [href]="credit" target="_blank" rel="noopener">{{ creditHost() }}</a>
+            } @else {
+              {{ credit }}
+            }
+          </p>
+          <p class="hint">Credited on the public page</p>
+        </div>
+      </div>
+    }
+  </section>
+</main>
+
+<footer class="bar">
+  <p class="hint why" id="draft-why">
+    @if (p.canPublish) {
+      <ng-container *ngTemplateOutlet="tick" />
+      {{ p.left ? 'Ready to publish. ' + p.left + ' optional left.' : 'Nothing left to fix.' }}
+    } @else {
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      {{ p.blockedReason }}
+    }
+  </p>
+  <div class="bar-row">
+    <button type="button" class="btn btn-ghost preview" (click)="preview.emit()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+      Preview
+    </button>
+    <button
+      type="button"
+      class="btn grow"
+      [class.btn-primary]="p.canPublish"
+      [disabled]="!p.canPublish"
+      [attr.aria-describedby]="p.canPublish ? null : 'draft-why'"
+      (click)="publish.emit()"
+    >
+      Publish
+    </button>
+  </div>
+</footer>
+
+@if (editingLine() !== null) {
+  @let index = editingLine()!;
+  <app-ingredient-sheet
+    [line]="c.ingredients[index]"
+    [pantryNames]="pantryNames()"
+    (save)="saveLine(index, $event)"
+    (dismiss)="editingLine.set(null)"
+  />
+}
+
+<ng-template #tick>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+</ng-template>
+<ng-template #caret>
+  <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+</ng-template>
+<ng-template #warn>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></svg>
+</ng-template>
+<ng-template #state let-copied let-short="short">
+  @if (copied) {
+    <span class="pill pill-rewrite">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+      {{ short ? 'Copied' : 'Copied from source' }}
+    </span>
+  } @else {
+    <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />Your words</span>
+  }
+</ng-template>
