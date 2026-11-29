@@ -192,6 +192,27 @@ describe('DraftStore.publish', () => {
     req.flush(false);
     expect(await free).toBe(false);
   });
+
+  it('offers the first numbered variant of a taken slug that is free', async () => {
+    const { store, http } = setup();
+    const next = store.freeSlug('test-soup');
+    await tick();
+    http.expectOne((r) => r.body?.p_slug === 'test-soup-2').flush(false);
+    await tick();
+    http.expectOne((r) => r.body?.p_slug === 'test-soup-3').flush(true);
+    expect(await next).toBe('test-soup-3');
+  });
+
+  it('names a published recipe by its slug', async () => {
+    const { store, http } = setup();
+    const found = store.recipeBySlug('test-stew');
+    await tick();
+    const req = http.expectOne(
+      `${SUPABASE}/rest/v1/recipes?select=slug,name,created_at&slug=eq.test-stew`,
+    );
+    req.flush([{ slug: 'test-stew', name: 'Test Stew', created_at: '2026-11-20T08:00:00Z' }]);
+    expect(await found).toEqual({ slug: 'test-stew', name: 'Test Stew', publishedAt: '2026-11-20' });
+  });
 });
 
 describe('slugify', () => {
