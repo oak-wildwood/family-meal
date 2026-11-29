@@ -134,3 +134,8 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* The drafts list is the owner's home: same header clearance as the recipe list. */
+.top {
+  padding-top: max(28px, env(safe-area-inset-top));
+}
