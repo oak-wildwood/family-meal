@@ -81,6 +81,25 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "family-meal:build",
+            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "family-meal:build",
+            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
+            "outputDir": "storybook-static",
+            "statsJson": true
+          }
         }
       }
     }
