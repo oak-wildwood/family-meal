@@ -14,10 +14,10 @@
  *
  * AnyList is unaffected: it fetches pages server-side, where no worker runs.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const SHELL = ['/', '/offline.html', '/manifest.webmanifest'];
+const SHELL = ['/', '/share', '/offline.html', '/manifest.webmanifest'];
 /** Old hashed bundles pile up across deploys; keep the newest this many assets. */
 const MAX_ASSETS = 80;
 
@@ -63,7 +63,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' && url.pathname.replace(/\/$/, '') === '/share') {
+    // The Android share sheet opens /share?url=…; one cached copy serves every shared link.
+    event.respondWith(networkFirst(new Request('/share'), PAGES, { fallback: '/offline.html' }));
+  } else if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, PAGES, { fallback: '/offline.html' }));
   } else {
     event.respondWith(staleWhileRevalidate(request));
@@ -141,7 +144,8 @@ async function networkFirst(request, cacheName, { fallback, exact = false } = {}
   try {
     const res = await fetch(request);
     if (res.ok) await cache.put(request, unredirect(res.clone()));
-    return res;
+    // A navigation can't use a redirected response, and /share is fetched as a plain request.
+    return unredirect(res);
   } catch {
     const hit = exact
       ? // The saved copy was fetched by the worker, not the page; its Vary headers can differ.
