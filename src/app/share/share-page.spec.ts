@@ -27,6 +27,33 @@ describe('SharePage', () => {
     expect(decodeURIComponent(claude.href)).toContain('https://example.test/lentils');
   });
 
+  it('copies the link and says so, also to screen readers', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    const fixture = render({ url: 'https://example.test/lentils' });
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('.btn-ghost')!.click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalledWith('https://example.test/lentils');
+    expect(el.querySelector('.btn-ghost')?.textContent?.trim()).toBe('Link copied');
+    expect(el.querySelector('[role="status"]')?.textContent).toBe('Link copied');
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the button as it was when the clipboard refuses', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    const fixture = render({ url: 'https://example.test/lentils' });
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLButtonElement>('.btn-ghost')!.click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalled();
+    expect(el.querySelector('.btn-ghost')?.textContent?.trim()).toBe('Copy link');
+    vi.unstubAllGlobals();
+  });
+
   it('says so when the share has no link', async () => {
     const fixture = render({ text: 'no link here' });
     await fixture.whenStable();

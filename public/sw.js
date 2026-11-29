@@ -14,7 +14,7 @@
  *
  * AnyList is unaffected: it fetches pages server-side, where no worker runs.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL = ['/', '/share', '/offline.html', '/manifest.webmanifest'];

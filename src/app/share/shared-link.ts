@@ -22,10 +22,21 @@ export function readShare({ url, title, text }: ShareParams): SharedLink {
   const found = [url, text, title]
     .map((v) => v?.match(LINK)?.[0].replace(/[).,;!?]+$/, ''))
     .find((v): v is string => !!v && isHttp(v));
-  const label = [title, text?.replace(found ?? '', '')]
-    .map((v) => v?.trim())
-    .find((v): v is string => !!v && v !== found);
+  const label = [title?.trim(), textAround(text)].find((v): v is string => !!v && v !== found);
   return { url: found ?? null, title: label ?? null };
+}
+
+/**
+ * The words of `text` with its link taken out, along with the brackets and punctuation
+ * that held it: "Try this (https://…)." gives "Try this", not "Try this ().".
+ */
+function textAround(text?: string | null): string | undefined {
+  const raw = text?.match(LINK)?.[0];
+  const rest = raw ? text!.replace(raw, '') : text;
+  return rest
+    ?.replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/[\s:,;.!?–—([-]+$/, '')
+    .replace(/^[\s:,;–—-]+/, '');
 }
 
 /**

@@ -21,6 +21,11 @@ describe('readShare', () => {
     );
   });
 
+  it('labels a link in text without the brackets and punctuation around it', () => {
+    expect(readShare({ text: 'Try this (https://example.test/a).' }).title).toBe('Try this');
+    expect(readShare({ text: 'Lentil Soup: https://example.test/l' }).title).toBe('Lentil Soup');
+  });
+
   it('returns no link for text without one', () => {
     expect(readShare({ text: 'just some words' })).toEqual({ url: null, title: 'just some words' });
   });

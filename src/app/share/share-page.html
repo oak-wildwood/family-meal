@@ -35,10 +35,9 @@
         <button type="button" class="btn btn-ghost" (click)="copy()">
           {{ copied() ? 'Link copied' : 'Copy link' }}
         </button>
+        <span class="sr-only" role="status">{{ copied() ? 'Link copied' : '' }}</span>
       </div>
-      <p class="muted" aria-live="polite">
-        Claude opens with the link filled in and adds the recipe from there.
-      </p>
+      <p class="muted">Claude opens with the link filled in and adds the recipe from there.</p>
     } @else {
       <p class="muted">
         That share didn't include a link. Share the recipe page itself from your browser, and pick
