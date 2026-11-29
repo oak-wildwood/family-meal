@@ -2,30 +2,38 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { RecipeSummary } from '../recipes/recipe.model';
+import { RecipeSummaryRow } from '../recipes/recipe-store';
+import { SUPABASE_CONFIG } from '../supabase-config';
 import { RecipeList } from './recipe-list';
 
-const ROWS: RecipeSummary[] = [
+/** As the database sends them: Home maps these with toSummary. */
+const ROWS: RecipeSummaryRow[] = [
   {
     slug: 'dal',
     name: 'Red lentil dal',
     tags: ['vegetarian', 'soup'],
-    totalMinutes: 45,
-    ingredients: ['red lentils', 'ginger'],
+    total_minutes: 45,
+    recipe_ingredients: [
+      { position: 1, item: 'red lentils' },
+      { position: 2, item: 'ginger' },
+    ],
   },
   {
     slug: 'chowder',
     name: 'Clam chowder',
     tags: ['soup', 'seafood'],
-    totalMinutes: 90,
-    ingredients: ['razor clams', 'bacon, diced'],
+    total_minutes: 90,
+    recipe_ingredients: [
+      { position: 1, item: 'razor clams' },
+      { position: 2, item: 'bacon, diced' },
+    ],
   },
   {
     slug: 'tacos',
     name: 'Black bean tacos',
     tags: ['vegetarian'],
-    totalMinutes: 20,
-    ingredients: ['black beans'],
+    total_minutes: 20,
+    recipe_ingredients: [{ position: 1, item: 'black beans' }],
   },
 ];
 
@@ -44,12 +52,19 @@ describe('RecipeList', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [RecipeList],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
+      ],
     });
     fixture = TestBed.createComponent(RecipeList);
     el = fixture.nativeElement;
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne('/recipes/index.json').flush(ROWS);
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.url.startsWith('https://p.example.test/rest/v1/recipes?'))
+      .flush(ROWS);
     await fixture.whenStable();
   });
 

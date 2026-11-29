@@ -1,20 +1,29 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import manifest from '../../public/recipes/index.json';
-import { RecipeSummary } from './recipes/recipe.model';
 
 /**
- * Every route is prerendered: AnyList fetches the HTML and runs no JavaScript,
- * so JSON-LD that only exists after client rendering never reaches it.
+ * Public pages render on the server for every request, from the database (ADR 0002).
+ * AnyList fetches the HTML and runs no JavaScript, so the JSON-LD must be in what the
+ * server sends; a recipe route on RenderMode.Client would import nothing.
+ *
+ * Owner pages (/admin, /plan, /pantry) will use RenderMode.Client: they sit behind
+ * sign-in and have nothing to import. Add them here when their routes exist.
  */
-const recipeParams = async () => (manifest as RecipeSummary[]).map(({ slug }) => ({ slug }));
+
+/**
+ * A CDN may keep a page for 5 minutes and serve it stale for a day while it fetches a
+ * fresh copy, so the server renders only on a miss. Browsers always revalidate
+ * (max-age=0), so a recipe edit shows within minutes even before purging exists.
+ */
+export const PUBLIC_CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
+
+const publicPage = {
+  renderMode: RenderMode.Server,
+  headers: { 'Cache-Control': PUBLIC_CACHE_CONTROL },
+} as const;
 
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: 'recipes/:slug',
-    renderMode: RenderMode.Prerender,
-    // A recipe missing from the manifest is never prerendered and its URL 404s.
-    getPrerenderParams: recipeParams,
-  },
-  { path: 'recipes/:slug/cook', renderMode: RenderMode.Prerender, getPrerenderParams: recipeParams },
-  { path: '**', renderMode: RenderMode.Prerender },
+  { path: '', ...publicPage },
+  { path: 'recipes/:slug', ...publicPage },
+  { path: 'recipes/:slug/cook', ...publicPage },
+  { path: '**', renderMode: RenderMode.Server },
 ];

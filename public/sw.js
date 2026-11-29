@@ -2,17 +2,22 @@
  * Family Meal service worker: makes the site installable and readable offline.
  *
  * Hand-written instead of @angular/service-worker on purpose. Angular's worker
- * answers every navigation with the cached index.html, which on this
- * prerendered site is the Home page's HTML; serving it for /recipes/<slug>
- * breaks hydration. Here each page is its own prerendered HTML, fetched from
- * the network first and cached for offline use.
+ * answers every navigation with one cached index.html, so /recipes/<slug> would
+ * get another page's HTML and fail to hydrate. Here each page is its own
+ * server-rendered HTML, fetched from the network first and cached for offline use.
+ *
+ * Recipes come from Supabase (ADR 0002). A page's HTML carries the data it
+ * rendered with, so a cached page works offline on its own. Moving between pages
+ * inside the app fetches from Supabase's REST API, so those responses are cached
+ * too, by their exact URL. The page sends the URLs in a 'save-recipes' message
+ * (main.ts, RecipeStore.offlineSync); the worker can't work them out itself.
  *
  * AnyList is unaffected: it fetches pages server-side, where no worker runs.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const SHELL = ['/', '/offline.html', '/recipes/index.json', '/manifest.webmanifest'];
+const SHELL = ['/', '/offline.html', '/manifest.webmanifest'];
 /** Old hashed bundles pile up across deploys; keep the newest this many assets. */
 const MAX_ASSETS = 80;
 
@@ -21,7 +26,6 @@ self.addEventListener('install', (event) => {
     (async () => {
       const pages = await caches.open(PAGES);
       await pages.addAll(SHELL);
-      await saveAllRecipes();
       await self.skipWaiting();
     })(),
   );
@@ -39,53 +43,66 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// The page asks for this on every load, so recipes added after install are saved too.
+// The page asks for this on every load, so recipes added since are saved too.
 self.addEventListener('message', (event) => {
-  if (event.data === 'save-recipes') event.waitUntil(saveAllRecipes());
+  if (event.data?.type === 'save-recipes') event.waitUntil(saveAllRecipes(event.data));
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+
+  if (url.origin !== self.location.origin) {
+    // Supabase: recipe data and photos. Anything else cross-origin passes through.
+    if (url.pathname.startsWith('/rest/v1/')) {
+      event.respondWith(networkFirst(request, PAGES, { exact: true }));
+    } else if (url.pathname.startsWith('/storage/v1/object/public/')) {
+      event.respondWith(staleWhileRevalidate(request));
+    }
+    return;
+  }
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, PAGES, '/offline.html'));
-  } else if (url.pathname.startsWith('/recipes/') && url.pathname.endsWith('.json')) {
-    event.respondWith(networkFirst(request, PAGES));
+    event.respondWith(networkFirst(request, PAGES, { fallback: '/offline.html' }));
   } else {
     event.respondWith(staleWhileRevalidate(request));
   }
 });
 
-/** Saves every recipe page, its cook mode, its JSON and its photo. Best effort: offline, it keeps what it has. */
-async function saveAllRecipes() {
+/**
+ * Saves every recipe page, its cook mode, its data and its photo. Best effort:
+ * offline, it keeps what it has. The URLs come from RecipeStore.offlineSync().
+ */
+async function saveAllRecipes({ listUrl, recipeUrl, photoBase, headers }) {
   try {
-    const res = await fetch('/recipes/index.json', { cache: 'no-cache' });
+    const res = await fetch(listUrl, { headers, cache: 'no-cache' });
     if (!res.ok) return;
     const pages = await caches.open(PAGES);
     // Clone before reading: a body that has been read can't be cloned.
-    await pages.put('/recipes/index.json', res.clone());
+    await pages.put(listUrl, res.clone());
     const rows = await res.json();
-    const urls = rows.flatMap(({ slug }) => [
-      `/recipes/${slug}`,
-      `/recipes/${slug}/cook`,
-      `/recipes/${slug}.json`,
-    ]);
     await trimAssets();
     const assets = await caches.open(ASSETS);
+    const save = async (url, init) => {
+      try {
+        const r = await fetch(url, { ...init, cache: 'no-cache' });
+        if (r.ok) await pages.put(url, unredirect(r.clone()));
+        return r.ok ? r : undefined;
+      } catch {
+        // Try again on the next page load.
+      }
+    };
     await Promise.all(
       // One failed URL (say, a missing photo) shouldn't stop the rest from saving.
-      urls.map(async (u) => {
+      rows.map(async ({ slug }) => {
+        await Promise.all([save(`/recipes/${slug}`), save(`/recipes/${slug}/cook`)]);
+        const data = await save(recipeUrl.replace('__SLUG__', slug), { headers });
         try {
-          const r = await fetch(u, { cache: 'no-cache' });
-          if (!r.ok) return;
-          await pages.put(u, unredirect(r.clone()));
           // A recipe's photo, so its page looks right offline too.
-          if (u.endsWith('.json')) {
-            const { image } = await r.json();
-            if (image && !(await assets.match(image))) await assets.add(image);
-          }
+          const [recipe] = data ? await data.json() : [];
+          const image = recipe?.image_path && photoBase + encodeURI(recipe.image_path);
+          if (image && !(await assets.match(image))) await assets.add(image);
         } catch {
           // Try again on the next page load.
         }
@@ -115,15 +132,22 @@ async function trimAssets() {
   );
 }
 
-async function networkFirst(request, cacheName, fallback) {
+/**
+ * `exact` matches the full URL, query included: a REST query's filter is in it, so
+ * ignoring the query would answer one recipe's request with another's data.
+ */
+async function networkFirst(request, cacheName, { fallback, exact = false } = {}) {
   const cache = await caches.open(cacheName);
   try {
     const res = await fetch(request);
     if (res.ok) await cache.put(request, unredirect(res.clone()));
     return res;
   } catch {
-    const hit =
-      (await cache.match(request, { ignoreSearch: true })) ?? (await matchTrailing(cache, request));
+    const hit = exact
+      ? // The saved copy was fetched by the worker, not the page; its Vary headers can differ.
+        await cache.match(request, { ignoreVary: true })
+      : ((await cache.match(request, { ignoreSearch: true })) ??
+        (await matchTrailing(cache, request)));
     if (hit) return hit;
     if (fallback) return (await cache.match(fallback)) ?? Response.error();
     return Response.error();

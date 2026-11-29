@@ -2,7 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "angular",
   "buildCommand": "ng build",
-  "outputDirectory": "dist/family-meal/browser",
   "git": {
     "deploymentEnabled": {
       "main": true,

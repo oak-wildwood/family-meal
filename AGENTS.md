@@ -32,9 +32,10 @@ wire, explain and review.
 - **Never copy another site's recipe text verbatim.** Write the description and steps in your
   own words and link the source in `isBasedOn` when there is one; a copied recipe on a public
   site invites a takedown.
-- **Never move recipe routes off `RenderMode.Prerender`, and never add JSON-LD only on the
-  client.** AnyList doesn't run JavaScript, so the import fails silently and nothing in the
-  browser shows it.
+- **JSON-LD must be in the HTML the server sends: set it in the route resolver, never only on
+  the client.** Recipe routes render on the server (`RenderMode.Server`, ADR 0002); never move
+  them to `RenderMode.Client`. AnyList doesn't run JavaScript, so the import fails silently and
+  nothing in the browser shows it.
 - **Keep the site noindex** (`<meta name="robots">` and the `X-Robots-Tag` header) until Oak
   decides otherwise. Don't replace it with a `robots.txt` Disallow: a crawler blocked by
   robots.txt never sees the noindex.

@@ -3,8 +3,8 @@ import manifest from '../../../public/recipes/index.json';
 import { Recipe, RecipeSummary } from './recipe.model';
 
 /**
- * getPrerenderParams reads the manifest, so a recipe file missing from it is
- * never prerendered, and a manifest row without a file fails the build.
+ * The manifest must match the recipe files it is generated from. Pages now
+ * render from the database (ADR 0002); the files feed supabase/seed.sql.
  */
 
 // Vitest runs from the workspace root.

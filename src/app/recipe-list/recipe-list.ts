@@ -3,12 +3,13 @@ import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { Logo } from '../logo/logo';
 import { formatMinutes, tagLabel } from '../recipes/display';
+import { RecipeSummaryRow, RecipeStore, toSummary } from '../recipes/recipe-store';
 import { RecipeSummary } from '../recipes/recipe.model';
 
 /**
- * Home: every recipe, with search and a tag filter. Prerendered with the full
- * list (httpResource holds the prerender until the manifest loads), so it works
- * before hydration; search is client-only on top.
+ * Home: every recipe, with search and a tag filter. Server-rendered with the full
+ * list from the database (httpResource holds the render until it loads), so it
+ * works before hydration; search is client-only on top.
  */
 @Component({
   selector: 'app-recipe-list',
@@ -23,8 +24,11 @@ export class RecipeList {
   /** `?tag=soup`, bound by withComponentInputBinding. Tag chips are links, so the filter is in the URL. */
   readonly tag = input<string>();
 
-  protected readonly recipes = httpResource<RecipeSummary[]>(() => '/recipes/index.json', {
+  private readonly store = inject(RecipeStore);
+
+  protected readonly recipes = httpResource<RecipeSummary[]>(() => this.store.listRequest(), {
     defaultValue: [],
+    parse: (rows) => (rows as RecipeSummaryRow[]).map(toSummary),
   });
   protected readonly query = signal('');
 

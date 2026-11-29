@@ -1,29 +1,34 @@
-import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { ResolveFn } from '@angular/router';
-import { tap } from 'rxjs';
+import { RedirectCommand, ResolveFn, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { SITE_ORIGIN } from '../site-origin';
 import { JsonLdService } from './json-ld.service';
 import { toJsonLd } from './recipe-json-ld';
+import { RecipeStore } from './recipe-store';
 import { Recipe } from './recipe.model';
 
 /**
- * Fetches the recipe and sets JSON-LD, title and description before the route
- * activates. Doing it here, not in the component, is what puts the JSON-LD in
- * the prerendered HTML that AnyList reads.
+ * Loads the recipe from Supabase and sets JSON-LD, title and description before the
+ * route activates. Doing it here, not in the component, is what puts the JSON-LD in
+ * the HTML the server sends, which is the HTML AnyList reads (ADR 0002).
+ *
+ * An unknown slug goes Home, as an unknown path does. A failed load fails the
+ * navigation, and the server answers 503 (src/server.ts).
  */
 export const recipeResolver: ResolveFn<Recipe> = (route) => {
   const jsonLd = inject(JsonLdService);
   const title = inject(Title);
   const meta = inject(Meta);
   const origin = inject(SITE_ORIGIN);
+  const router = inject(Router);
   const slug = route.paramMap.get('slug')!;
 
-  return inject(HttpClient)
-    .get<Recipe>(`/recipes/${slug}.json`)
+  return inject(RecipeStore)
+    .get(slug)
     .pipe(
-      tap((recipe) => {
+      map((recipe) => {
+        if (!recipe) return new RedirectCommand(router.parseUrl('/'));
         jsonLd.set(toJsonLd(recipe, origin));
         title.setTitle(`${recipe.name} | Family Meal`);
         meta.updateTag({ name: 'description', content: recipe.description });
@@ -32,6 +37,7 @@ export const recipeResolver: ResolveFn<Recipe> = (route) => {
         } else {
           meta.removeTag("property='og:image'");
         }
+        return recipe;
       }),
     );
 };
