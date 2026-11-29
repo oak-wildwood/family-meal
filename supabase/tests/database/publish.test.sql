@@ -1,0 +1,145 @@
+-- publish_draft and slug_available (#67). Run with `supabase test db`.
+--
+-- Invented users and rows, inside a transaction that rolls back.
+
+begin;
+
+create extension if not exists pgtap with schema extensions;
+
+select plan(27);
+
+insert into auth.users (id, email) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'other-test@example.test');
+
+insert into public.ingredients (owner_id, name) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'test lentils');
+
+insert into public.recipes (owner_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'taken-soup', 'Taken Soup', 'Already here.', 2, 1, 1, 2);
+
+-- A draft ready to publish: rewritten text, every detail, named lines.
+insert into public.recipe_drafts (id, owner_id, source_kind, source_url, based_on, original, content) values
+  ('d0000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'site',
+   'https://recipes.example.test/soup', 'https://recipes.example.test/soup',
+   '{"description": "A copied description.", "steps": ["Copied step one.", "Copied step two."]}',
+   '{"name": "Test Lentil Soup", "description": "My own words about this soup.",
+     "servings": 4, "prepMinutes": 10, "cookMinutes": 30, "totalMinutes": 40,
+     "category": "Soup", "tags": ["vegetarian"], "imagePath": null, "notes": ["Thickens overnight."],
+     "ingredients": [
+       {"qty": 1.5, "unit": "cups", "item": "test lentils, rinsed", "ingredientName": "test lentils", "confirmed": true, "original": "x"},
+       {"item": "Salt, to taste", "ingredientName": "Test Salt ", "confirmed": false, "original": "x", "group": "To finish"}
+     ],
+     "steps": [
+       {"title": "Start", "text": "Rinse the lentils well.", "original": "Copied step one.", "writtenByOwner": false},
+       {"text": "Simmer until soft.", "original": "Copied step two.", "writtenByOwner": false, "timerMinutes": 30}
+     ]}');
+
+-- Copies of it with one thing wrong each.
+insert into public.recipe_drafts (id, owner_id, source_kind, source_url, based_on, original, content)
+select v.id::uuid, d.owner_id, v.kind, null, d.based_on, d.original, d.content || v.patch::jsonb
+from public.recipe_drafts d,
+  (values
+    ('d0000000-0000-4000-8000-000000000002', 'site', '{"description": "a copied   DESCRIPTION"}'),
+    ('d0000000-0000-4000-8000-000000000003', 'site', '{"steps": [{"text": "Copied step two", "writtenByOwner": false}]}'),
+    ('d0000000-0000-4000-8000-000000000004', 'site', '{"steps": [{"text": "Copied step one.", "writtenByOwner": true}]}'),
+    ('d0000000-0000-4000-8000-000000000005', 'claude-card', '{"steps": [{"text": "Copied step one.", "writtenByOwner": true}]}'),
+    ('d0000000-0000-4000-8000-000000000006', 'site', '{"cookMinutes": null}'),
+    ('d0000000-0000-4000-8000-000000000007', 'site', '{"ingredients": [{"item": "x", "ingredientName": null}]}'),
+    ('d0000000-0000-4000-8000-000000000008', 'site', '{"steps": []}'),
+    ('d0000000-0000-4000-8000-000000000009', 'site', '{"category": null, "tags": []}')
+  ) as v(id, kind, patch)
+where d.id = 'd0000000-0000-4000-8000-000000000001';
+
+-- ---------------------------------------------------------------------------------
+-- Anonymous client: can't call either function.
+-- ---------------------------------------------------------------------------------
+set local role anon;
+select throws_ok($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'x')$$,
+  '42501', null, 'anon cannot publish');
+select throws_ok($$select public.slug_available('x')$$, '42501', null, 'anon cannot check slugs');
+
+-- ---------------------------------------------------------------------------------
+-- Another signed-in account: can't see the owner's draft, so can't publish it.
+-- ---------------------------------------------------------------------------------
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "role": "authenticated"}', true);
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'stolen-soup')$$,
+  'No draft with that id', 'another account cannot publish the owner''s draft');
+
+-- ---------------------------------------------------------------------------------
+-- The owner
+-- ---------------------------------------------------------------------------------
+select set_config('request.jwt.claims', '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}', true);
+
+select ok(public.slug_available('test-lentil-soup'), 'a free slug is available');
+select ok(not public.slug_available('taken-soup'), 'a taken slug is not');
+select ok(not public.slug_available('Bad Slug'), 'a malformed slug is not');
+
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'taken-soup')$$,
+  'That link is already taken', 'a taken slug is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'Test Soup')$$,
+  'A link uses%', 'a malformed slug is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000002', 'two')$$,
+  'Rewrite the description%', 'a copied description is refused, case and spacing aside');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000003', 'three')$$,
+  'Rewrite 1 step%', 'a copied step is refused, even without its full stop');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000004', 'four')$$,
+  'Rewrite 1 step%', '"I wrote this myself" does not count on a site import');
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000005', 'five'), 'five',
+  '"I wrote this myself" counts on a Claude card');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000006', 'six')$$,
+  'Add servings%', 'a missing time is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000007', 'seven')$$,
+  '1 ingredient needs a name', 'a line with no standard name is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000008', 'eight')$$,
+  'Add a step', 'a draft with no steps is refused');
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000009', 'nine'), 'nine',
+  'category and tags are optional');
+
+-- The happy path.
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000001', 'test-lentil-soup'), 'test-lentil-soup',
+  'a ready draft publishes');
+select results_eq(
+  $$select name, description, servings, prep_minutes, cook_minutes, total_minutes, category, tags, based_on, notes
+    from public.recipes where slug = 'test-lentil-soup'$$,
+  $$values ('Test Lentil Soup', 'My own words about this soup.', 4, 10, 30, 40, 'Soup', array['vegetarian'],
+            'https://recipes.example.test/soup', array['Thickens overnight.'])$$,
+  'the recipe has the draft''s details and credits the source');
+select results_eq(
+  $$select ri.position, ri.qty, ri.unit, ri.item, ri.group_name, i.name
+    from public.recipe_ingredients ri
+    join public.recipes r on r.id = ri.recipe_id
+    join public.ingredients i on i.id = ri.ingredient_id
+    where r.slug = 'test-lentil-soup' order by ri.position$$,
+  $$values (1, 1.5::numeric, 'cups', 'test lentils, rinsed', null::text, 'test lentils'),
+           (2, null::numeric, null::text, 'Salt, to taste', 'To finish', 'test salt')$$,
+  'the lines keep their order and point at standard names');
+select is((select count(*) from public.ingredients where name = 'test lentils'), 1::bigint,
+  'an existing standard name is reused');
+select results_eq(
+  $$select s.position, s.title, s.text, s.timer_minutes from public.recipe_steps s
+    join public.recipes r on r.id = s.recipe_id where r.slug = 'test-lentil-soup' order by s.position$$,
+  $$values (1, 'Start', 'Rinse the lentils well.', null::integer), (2, null::text, 'Simmer until soft.', 30)$$,
+  'the steps keep their order, titles and timers');
+select isnt(
+  (select published_at from public.recipe_drafts where id = 'd0000000-0000-4000-8000-000000000001'), null,
+  'the draft is marked published');
+select is(
+  (select r.slug from public.recipe_drafts d join public.recipes r on r.id = d.published_recipe_id
+   where d.id = 'd0000000-0000-4000-8000-000000000001'),
+  'test-lentil-soup', 'the draft points at its recipe');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'again')$$,
+  'This draft is already published', 'a draft publishes once');
+select ok(not public.slug_available('test-lentil-soup'), 'the new slug is taken now');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000099', 'x')$$,
+  'No draft with that id', 'an unknown draft is refused');
+
+-- A refused publish leaves nothing behind.
+select is((select count(*) from public.recipes where slug in ('two', 'three', 'four', 'six', 'seven', 'eight')),
+  0::bigint, 'refused publishes write no recipe');
+
+select * from finish();
+
+rollback;

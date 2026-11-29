@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -111,6 +111,40 @@ export class DraftStore {
     return row ?? null;
   }
 
+  /**
+   * Publishes the draft as a public recipe at /recipes/<slug>, which is permanent from
+   * then on. The database checks everything again (copied text, details, a free slug)
+   * and writes the recipe in one transaction. Resolves to the slug.
+   */
+  async publish(id: string, slug: string): Promise<string> {
+    try {
+      return await firstValueFrom(
+        this.http.post<string>(
+          this.rpc('publish_draft'),
+          { p_draft_id: id, p_slug: slug },
+          { headers: await this.auth.headers() },
+        ),
+      );
+    } catch (error) {
+      throw toPublishError(error);
+    }
+  }
+
+  /** Whether a slug is well formed and free. The publish sheet asks as the owner types. */
+  async slugAvailable(slug: string): Promise<boolean> {
+    return firstValueFrom(
+      this.http.post<boolean>(
+        this.rpc('slug_available'),
+        { p_slug: slug },
+        { headers: await this.auth.headers() },
+      ),
+    );
+  }
+
+  private rpc(name: string): string {
+    return `${this.config.url}/rest/v1/rpc/${name}`;
+  }
+
   /** Undo for `delete`: the same id, source and import date, so nothing looks changed. */
   async restore(row: DraftRow): Promise<void> {
     const { published: _published, updated_at: _updated, ...columns } = row;
@@ -120,6 +154,70 @@ export class DraftStore {
       }),
     );
   }
+}
+
+/** Why `publish_draft` refused, from its HINT (supabase/migrations/…_publish_draft.sql). */
+export type PublishRefusal =
+  | 'draft_not_found'
+  | 'already_published'
+  | 'bad_slug'
+  | 'slug_taken'
+  | 'missing_name'
+  | 'copied_text'
+  | 'missing_details'
+  | 'unnamed_ingredient'
+  | 'no_ingredients'
+  | 'no_steps'
+  | 'unavailable';
+
+/** A refused publish, with a message the publish sheet can show as it is. */
+export class PublishError extends Error {
+  constructor(
+    readonly reason: PublishRefusal,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * A slug suggestion from the recipe's name: "Smoky Black-Bean Chili!" → "smoky-black-bean-chili".
+ * The owner can edit it on the publish sheet; it is permanent after that.
+ */
+export function slugify(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80)
+    .replace(/-+$/, '');
+}
+
+const REFUSALS: readonly PublishRefusal[] = [
+  'draft_not_found',
+  'already_published',
+  'bad_slug',
+  'slug_taken',
+  'missing_name',
+  'copied_text',
+  'missing_details',
+  'unnamed_ingredient',
+  'no_ingredients',
+  'no_steps',
+];
+
+function toPublishError(error: unknown): PublishError {
+  if (error instanceof HttpErrorResponse) {
+    const hint = error.error?.hint as PublishRefusal | undefined;
+    if (hint && REFUSALS.includes(hint)) return new PublishError(hint, error.error.message);
+    if (error.status === 0)
+      return new PublishError('unavailable', 'You’re offline. Publish when you’re connected.');
+  }
+  return new PublishError('unavailable', 'Publishing failed. Try again in a minute.');
 }
 
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error';
