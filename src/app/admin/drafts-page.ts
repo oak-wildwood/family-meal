@@ -27,6 +27,8 @@ export const UNDO_MS = 8000;
   template: `
     @if (failed()) {
       <p class="notice" role="alert">The drafts couldn't load. Check your connection and reload.</p>
+    } @else if (actionProblem(); as message) {
+      <p class="notice" role="alert">{{ message }}</p>
     }
     @if (drafts(); as list) {
       <app-drafts-list
@@ -59,7 +61,10 @@ export class DraftsPage {
 
   protected readonly now = new Date();
   protected readonly drafts = signal<DraftSummary[] | null>(null);
+  /** The list couldn't load. */
   protected readonly failed = signal(false);
+  /** A delete or an undo failed. Kept apart from `failed`, which every reload resets. */
+  protected readonly actionProblem = signal<string | null>(null);
   /** The draft whose ⋯ menu is open. */
   protected readonly menuFor = signal<string | null>(null);
   protected readonly menuDraft = computed(
@@ -99,7 +104,7 @@ export class DraftsPage {
       this.deleted.set({ name: draft.name, row });
       this.undoTimer = setTimeout(() => this.deleted.set(null), UNDO_MS);
     } catch {
-      this.failed.set(true);
+      this.actionProblem.set("The draft couldn't be deleted. Check your connection and try again.");
       await this.load();
     }
   }
@@ -112,7 +117,9 @@ export class DraftsPage {
     try {
       await this.store.restore(gone.row);
     } catch {
-      this.failed.set(true);
+      this.actionProblem.set(
+        "The draft couldn't be put back. Check your connection and try again.",
+      );
     }
     await this.load();
   }

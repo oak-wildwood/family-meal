@@ -36,7 +36,7 @@ const STAGE_MS = 1200;
         [text]="paste.text"
         [source]="paste.source"
         (makeDraft)="importText($event)"
-        (back)="pasting.set(null)"
+        (back)="leavePasting()"
       />
     } @else {
       <app-import-link
@@ -128,11 +128,13 @@ export class ImportPage {
         return;
       }
       const next = await this.stateFor(result, source);
+      if (attempt !== this.attempt) return;
       if (next) {
         this.pasting.set(null);
         this.state.set(next);
       }
     } catch (error) {
+      if (attempt !== this.attempt) return;
       if (error instanceof ImportError && error.code === 'signed_out') return this.signIn();
       this.problem.set(
         error instanceof ImportError ? error.message : 'The import failed. Try again.',
@@ -144,6 +146,13 @@ export class ImportPage {
     const s = this.state();
     this.problem.set(null);
     this.pasting.set({ text: '', source: 'url' in s ? s.url : '' });
+  }
+
+  /** Back from the paste screen. An import still running there is dropped when it answers. */
+  protected leavePasting(): void {
+    this.attempt++;
+    this.problem.set(null);
+    this.pasting.set(null);
   }
 
   protected retry(): void {
@@ -170,8 +179,8 @@ export class ImportPage {
       case 'created':
         await this.router.navigate(['/admin/drafts', result.draftId], { replaceUrl: true });
         return null;
+      // importText answers unreadable_text itself; a link never gets it.
       case 'no_recipe':
-        return { kind: 'no-recipe', url };
       case 'unreadable_text':
         return { kind: 'no-recipe', url };
       case 'blocked':

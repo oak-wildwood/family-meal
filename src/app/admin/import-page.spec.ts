@@ -136,4 +136,17 @@ describe('ImportPage', () => {
     expect(importer.fromText).toHaveBeenCalledWith('just some words', undefined);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('No ingredients or steps');
   });
+
+  it('drops a paste import’s answer after Back', async () => {
+    let answer!: (r: ImportResult) => void;
+    const { fixture, el, navigate } = render(() => new Promise((r) => (answer = r)), {
+      text: '1 cup test rice',
+    });
+    el.querySelector<HTMLFormElement>('form')!.requestSubmit();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('.backlink')!.click();
+    answer({ result: 'created', draftId: 'draft-9' });
+    await fixture.whenStable();
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });

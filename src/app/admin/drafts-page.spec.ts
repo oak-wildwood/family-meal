@@ -104,4 +104,17 @@ describe('DraftsPage', () => {
     }
     await settle();
   });
+
+  it('says so when the undo fails, even though the list reloads', async () => {
+    const { el, store, settle } = await render();
+    store.restore.mockRejectedValueOnce(new Error('offline'));
+    el.querySelector<HTMLButtonElement>('[aria-label="More for Test Soup"]')!.click();
+    await settle();
+    el.querySelector('dialog')!.querySelector<HTMLButtonElement>('.btn')!.click();
+    await settle();
+    el.querySelector<HTMLButtonElement>('.toast button')!.click();
+    await settle();
+    expect(store.list).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain("couldn't be put back");
+  });
 });
