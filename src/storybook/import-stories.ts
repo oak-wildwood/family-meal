@@ -1,4 +1,8 @@
-import { applicationConfig, componentWrapperDecorator, moduleMetadata } from '@storybook/angular-vite';
+import {
+  applicationConfig,
+  componentWrapperDecorator,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { ThemeToggle } from '../app/theme-toggle/theme-toggle';
 import { storyRouter } from './router';
 

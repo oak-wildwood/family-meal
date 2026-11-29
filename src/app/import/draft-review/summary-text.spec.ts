@@ -18,11 +18,7 @@ describe('summaryLines', () => {
   it('names the description and counts the steps to rewrite', () => {
     const [line] = summaryLines({
       ...none,
-      mustChange: [
-        { kind: 'description' },
-        { kind: 'step', index: 2 },
-        { kind: 'step', index: 3 },
-      ],
+      mustChange: [{ kind: 'description' }, { kind: 'step', index: 2 }, { kind: 'step', index: 3 }],
     });
     expect(line).toEqual({
       kind: 'rewrite',

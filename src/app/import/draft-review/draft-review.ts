@@ -123,7 +123,9 @@ export class DraftReview {
   protected readonly timesGapLabel = computed(() => {
     const missing = this.times.filter((t) => this.isGap(t.field));
     if (!missing.length) return null;
-    return missing.length === 1 ? `${missing[0].label} time missing` : `${missing.length} times missing`;
+    return missing.length === 1
+      ? `${missing[0].label} time missing`
+      : `${missing.length} times missing`;
   });
   protected readonly qty = (line: DraftIngredient) =>
     [line.qty === undefined ? null : formatQuantity(line.qty), line.unit].filter(Boolean).join(' ');
@@ -149,7 +151,8 @@ export class DraftReview {
 
   /** Same text as the source, ignoring case and spacing. */
   protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
-    const norm = (t: string | null | undefined) => (t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const norm = (t: string | null | undefined) =>
+      (t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
     return !!original && norm(text) === norm(original);
   }
 

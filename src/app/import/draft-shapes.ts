@@ -121,12 +121,7 @@ export type DraftTarget =
   | { kind: 'detail'; field: DetailField };
 
 export type DetailField =
-  | 'servings'
-  | 'prepMinutes'
-  | 'cookMinutes'
-  | 'totalMinutes'
-  | 'category'
-  | 'tags';
+  'servings' | 'prepMinutes' | 'cookMinutes' | 'totalMinutes' | 'category' | 'tags';
 
 /** What is left on a draft: copied text, guesses to confirm, and gaps to fill. */
 export interface DraftProgress {
