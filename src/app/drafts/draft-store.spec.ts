@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from '../auth/auth.service';
 import { SUPABASE_CONFIG } from '../supabase-config';
 import { DraftContent } from './draft.model';
-import { Autosave, DraftRow, DraftStore } from './draft-store';
+import { Autosave, DraftRow, DraftStore, PublishError, slugify } from './draft-store';
 
 const SUPABASE = 'https://project.example.test';
 const OWNER = { apikey: 'anon-key', Authorization: 'Bearer owner-token' };
@@ -132,6 +132,74 @@ describe('DraftStore', () => {
     expect(ins.request.body).toHaveProperty('published_recipe_id', null);
     ins.flush(null);
     await restored;
+  });
+});
+
+describe('DraftStore.publish', () => {
+  it('calls publish_draft and resolves to the slug', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'test-soup');
+    await tick();
+    const req = http.expectOne(`${SUPABASE}/rest/v1/rpc/publish_draft`);
+    expect(req.request.body).toEqual({ p_draft_id: 'draft-1', p_slug: 'test-soup' });
+    expect(req.request.headers.get('Authorization')).toBe('Bearer owner-token');
+    req.flush('test-soup');
+    expect(await published).toBe('test-soup');
+  });
+
+  it('passes the database refusal through, with its reason', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'taken-soup');
+    await tick();
+    http
+      .expectOne(`${SUPABASE}/rest/v1/rpc/publish_draft`)
+      .flush(
+        { code: 'P0001', message: 'That link is already taken', hint: 'slug_taken' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await expect(published).rejects.toBeInstanceOf(PublishError);
+    await expect(published).rejects.toMatchObject({
+      reason: 'slug_taken',
+      message: 'That link is already taken',
+    });
+  });
+
+  it('reports anything else as unavailable', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'x');
+    await tick();
+    http.expectOne(() => true).flush({}, { status: 500, statusText: 'Error' });
+    await expect(published).rejects.toMatchObject({ reason: 'unavailable' });
+  });
+
+  it('says so when offline', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'x');
+    await tick();
+    http.expectOne(() => true).error(new ProgressEvent('error'));
+    await expect(published).rejects.toMatchObject({
+      reason: 'unavailable',
+      message: 'You’re offline. Publish when you’re connected.',
+    });
+  });
+
+  it('asks whether a slug is free', async () => {
+    const { store, http } = setup();
+    const free = store.slugAvailable('test-soup');
+    await tick();
+    const req = http.expectOne(`${SUPABASE}/rest/v1/rpc/slug_available`);
+    expect(req.request.body).toEqual({ p_slug: 'test-soup' });
+    req.flush(false);
+    expect(await free).toBe(false);
+  });
+});
+
+describe('slugify', () => {
+  it('makes a slug the database accepts', () => {
+    expect(slugify('Smoky Black-Bean Chili!')).toBe('smoky-black-bean-chili');
+    expect(slugify("Crème Brûlée & Chef's Berries")).toBe('creme-brulee-and-chefs-berries');
+    expect(slugify('  --  ')).toBe('');
+    expect(slugify('a'.repeat(100))).toHaveLength(80);
   });
 });
 

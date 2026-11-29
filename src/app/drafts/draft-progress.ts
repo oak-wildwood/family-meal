@@ -10,7 +10,7 @@ import {
 
 /**
  * How text is compared with the original: case, spacing and a trailing full stop
- * don't make a rewrite. `publish_draft` (#67) will compare the same way in the database,
+ * don't make a rewrite. `publish_draft` (supabase/migrations) compares the same way in the database,
  * so the button and the database agree on what is still copied.
  */
 export function normalizeText(text: string | null | undefined): string {
@@ -62,7 +62,9 @@ export function draftProgress(
   const gaps: DraftProgress['gaps'] = [];
   for (const field of REQUIRED) {
     const value = content[field as 'servings'];
-    const missing = field === 'servings' ? !value || value < 1 : value == null || value < 0;
+    // Whole numbers only, as publish_draft checks them: 2.5 servings can't be published.
+    const min = field === 'servings' ? 1 : 0;
+    const missing = value == null || !Number.isInteger(value) || value < min;
     if (missing) gaps.push({ field, required: true });
   }
   if (!content.category?.trim()) gaps.push({ field: 'category', required: false });
