@@ -1,0 +1,77 @@
+<header class="top">
+  <span class="wordmark"><app-logo [size]="26" /><span class="h">Family Meal</span></span>
+</header>
+
+@if (drafts().length) {
+  <main class="body list-body">
+    <div class="section-head title">
+      <h1 class="h">Drafts</h1>
+      <span class="small">Only you see these</span>
+    </div>
+    <ul class="drafts">
+      @for (draft of drafts(); track draft.id) {
+        <li class="draft-row">
+          <button type="button" class="draft-link" (click)="openDraft.emit(draft.id)">
+            <span class="draft-name">{{ draft.name }}</span>
+            <span class="draft-meta">
+              {{ sourceLabel(draft.sourceKind, draft.sourceUrl) }} ·
+              {{ importedWhen(draft.createdAt, now()) }}
+            </span>
+            @if (draft.progress.canPublish) {
+              <span class="pill pill-ready">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+                Ready to publish
+              </span>
+            } @else {
+              <span class="pill pill-rewrite">{{ draft.progress.left }} to fix</span>
+            }
+          </button>
+          <button
+            type="button"
+            class="iconbtn plain"
+            [attr.aria-label]="'More for ' + draft.name"
+            (click)="draftMenu.emit(draft.id)"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+          </button>
+        </li>
+      }
+    </ul>
+  </main>
+} @else {
+  <main class="body empty">
+    <h1 class="h title">Drafts</h1>
+    <div class="card how">
+      <div class="how-head">
+        <h2 class="h">No drafts right now</h2>
+        <p class="hint">Found something to cook? Bring it in from your browser.</p>
+      </div>
+      <ol class="how-steps">
+        <li><span class="num" aria-hidden="true">1</span><span>On a recipe page, tap <strong>Share</strong>.</span></li>
+        <li><span class="num" aria-hidden="true">2</span><span>Pick <strong>Family Meal</strong>. A private draft opens here.</span></li>
+        <li><span class="num" aria-hidden="true">3</span><span>Make it yours, then publish.</span></li>
+      </ol>
+    </div>
+    <p class="hint">
+      Works for recipe websites and recipe cards you made in Claude. Don't see Family Meal in
+      Share? Install the site from your browser menu first.
+    </p>
+  </main>
+}
+
+<footer class="bar">
+  @if (deleted(); as gone) {
+    <div class="toast" role="status">
+      <span>Deleted {{ gone.name }}</span>
+      <button type="button" (click)="undoDelete.emit()">Undo</button>
+    </div>
+  }
+  <button type="button" class="btn btn-primary btn-block" (click)="importRecipe.emit()">
+    @if (drafts().length) {
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+      Import a recipe
+    } @else {
+      Paste a link
+    }
+  </button>
+</footer>

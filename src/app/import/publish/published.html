@@ -1,0 +1,31 @@
+<header class="top"></header>
+
+<main class="body center live">
+  <span class="badge accent">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+  </span>
+  <div class="stack">
+    <h1 class="h">It's live</h1>
+    <p class="lede">
+      {{ name() }} is now public under your name, and ready to import into AnyList.
+    </p>
+  </div>
+  <div class="fixed-row">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+    <span class="grow url">{{ host }}/recipes/{{ slug() }}</span>
+  </div>
+</main>
+
+<footer class="bar clear">
+  <a class="btn btn-primary btn-block" [routerLink]="['/recipes', slug()]">Open recipe</a>
+  <button type="button" class="btn btn-ghost btn-block" (click)="copyLink()">
+    @if (didCopy()) {
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+      Link copied
+    } @else {
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
+      Copy link
+    }
+  </button>
+  <a class="textlink back" [routerLink]="draftsPath()">Back to drafts</a>
+</footer>

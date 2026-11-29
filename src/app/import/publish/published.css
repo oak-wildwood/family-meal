@@ -1,0 +1,17 @@
+.live {
+  gap: 24px;
+}
+
+h1.h {
+  font-size: 34px;
+}
+
+.url {
+  font-size: 15px;
+  word-break: break-all;
+}
+
+.back {
+  align-self: center;
+  text-decoration: none;
+}
