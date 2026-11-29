@@ -126,3 +126,7 @@
 .why {
   text-align: center;
 }
+
+#publish-title:focus {
+  outline: 0;
+}

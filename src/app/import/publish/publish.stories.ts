@@ -14,7 +14,11 @@ const meta: Meta<PublishSheet> = {
   render: (args) => ({
     props: args,
     template: `
-      <div class="behind" aria-hidden="true" style="padding: 64px 16px 0">
+      <div class="behind" aria-hidden="true" style="padding: 12px 16px 0">
+        <span class="backlink" style="margin: 0 0 12px -4px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+          Drafts
+        </span>
         <h1 class="h" style="font-size: 30px; line-height: 1.12">Herby Brown Lentil Salad</h1>
         <p style="margin: 24px 0 0; color: var(--muted)">
           Brown lentils, tomatoes and parsley in a sharp mustard dressing.

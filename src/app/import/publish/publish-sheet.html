@@ -5,7 +5,8 @@
   (cancel)="$event.preventDefault(); dismiss.emit()"
 >
   <span class="grabber" aria-hidden="true"></span>
-  <h2 class="h" id="publish-title">Publish this recipe?</h2>
+  <!-- Focus lands on the title, not the field, so the keyboard stays down until asked for. -->
+  <h2 class="h" id="publish-title" tabindex="-1" autofocus>Publish this recipe?</h2>
 
   <form class="field" (submit)="$event.preventDefault(); submit()">
     <label class="label" for="publish-slug">Link</label>
