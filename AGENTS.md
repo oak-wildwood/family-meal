@@ -109,6 +109,8 @@ Check the product, not the browser:
 That starts the built SSR server and checks the JSON-LD in the raw HTML of every recipe page
 (`npm run recipe:check -- <slug>` for one). Add `-- --local` to read from the local Supabase stack.
 
+The spike pages on the `gh-pages` branch stay until issue #1 is closed. Don't touch that branch.
+
 ### Storybook
 
 Every screen and its states get stories (`*.stories.ts` next to the component), so a design
@@ -118,8 +120,6 @@ rule applies) and never reach the network: `src/storybook/http.ts` answers reque
 `npm run storybook`; `npm run build-storybook` is what CI builds. Chromatic snapshots each
 story in the modes in `.storybook/preview.ts` (phone, light and dark); every extra mode
 multiplies the snapshot count against the free plan's monthly cap.
-
-The spike pages on the `gh-pages` branch stay until issue #1 is closed. Don't touch that branch.
 
 ### Spelling
 
