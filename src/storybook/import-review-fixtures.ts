@@ -182,3 +182,19 @@ export const pantryNames: PantryName[] = [
 ];
 
 export const knownTags = ['vegetarian', 'make-ahead', 'weeknight'];
+
+/** The draft as it opens when the import found every time and guessed every name: only rewrites and guesses left. */
+export const openedDraft: Draft = {
+  ...reviewDraft,
+  content: {
+    ...reviewDraft.content,
+    cookMinutes: 20,
+    category: 'Salads',
+    ingredients: reviewDraft.content.ingredients.map((line) => ({
+      ...line,
+      ingredientName: line.ingredientName ?? 'dijon mustard',
+    })),
+  },
+};
+
+export const openedProgress: DraftProgress = progressOf(openedDraft);
