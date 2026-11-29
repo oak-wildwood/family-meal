@@ -26,6 +26,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: '', ...publicPage },
   { path: 'recipes/:slug', ...publicPage },
   { path: 'recipes/:slug/cook', ...publicPage },
+  { path: 'admin', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Server },
 ];

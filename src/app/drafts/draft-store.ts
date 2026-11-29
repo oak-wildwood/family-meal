@@ -14,6 +14,7 @@ export interface DraftRow {
   based_on: string | null;
   original: DraftOriginal;
   content: DraftContent;
+  published_recipe_id: string | null;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -21,7 +22,7 @@ export interface DraftRow {
 }
 
 const DRAFT_SELECT =
-  'id,source_kind,source_url,based_on,original,content,published_at,created_at,updated_at,' +
+  'id,source_kind,source_url,based_on,original,content,published_recipe_id,published_at,created_at,updated_at,' +
   'published:recipes!published_recipe_id(slug)';
 
 export function toDraft(row: DraftRow): Draft {

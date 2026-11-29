@@ -41,6 +41,7 @@ const ROW: DraftRow = {
   based_on: 'https://recipes.example.test/soup',
   original: { description: 'Copied.', steps: ['Simmer.'] },
   content: CONTENT,
+  published_recipe_id: null,
   published_at: null,
   created_at: '2026-11-28T12:00:00Z',
   updated_at: '2026-11-28T12:05:00Z',
@@ -128,6 +129,7 @@ describe('DraftStore', () => {
     expect(ins.request.body.id).toBe('draft-1');
     expect(ins.request.body.created_at).toBe(ROW.created_at);
     expect(ins.request.body).not.toHaveProperty('published');
+    expect(ins.request.body).toHaveProperty('published_recipe_id', null);
     ins.flush(null);
     await restored;
   });

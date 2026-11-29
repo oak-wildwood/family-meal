@@ -10,7 +10,7 @@ import {
 
 /**
  * How text is compared with the original: case, spacing and a trailing full stop
- * don't make a rewrite. `publish_draft` in supabase/migrations compares the same way,
+ * don't make a rewrite. `publish_draft` (#67) will compare the same way in the database,
  * so the button and the database agree on what is still copied.
  */
 export function normalizeText(text: string | null | undefined): string {
