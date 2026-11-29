@@ -52,6 +52,9 @@ wire, explain and review.
   (`docs/factory/master-prompt.md`), which Oak starts himself, may comment `@flytrap` on its own
   `factory/…` pull requests, at most twice per PR, and squash-merge them when every gate passes.
   The authorization covers that Foreman session only, not ordinary sessions or the Actions Claude.
+  **A second one:** the nightly hill climb (`docs/hill-climb/nightly.md`), which Oak scheduled,
+  may comment `@flytrap` on its own `hill/…` pull requests, at most twice per PR, and
+  squash-merge them when every gate passes.
 - **Never edit `.github/workflows/`.** Workflow changes happen in local sessions with Oak; the
   shared workflows live in `oak-wildwood/gh-repo-init`.
 
@@ -99,6 +102,14 @@ file's hard rules still apply.
 
 Before opening a PR, `npm run verify` runs the unit tests, the build and the JSON-LD check on
 every recipe page.
+
+## The nightly hill climb
+
+A scheduled cloud session raises how closely the import and refine screens (#61) match their
+design boards, one kept change at a time, and lands each night's work as one PR. Its prompt is
+`docs/hill-climb/nightly.md`. `node scripts/hill/score.mjs` scores the Storybook stories against
+the boards in `docs/design/import-refine/`, and `node scripts/hill/guard.mjs` keeps it inside
+`src/app/import/`. Neither script, nor the boards, may be changed by the climb itself.
 
 ## Working in this repo
 
