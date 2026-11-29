@@ -1,4 +1,5 @@
 import type { DraftRef, PublishedRef } from '../app/import/import-link/import-link.model';
+import type { Recipe } from '../app/recipes/recipe.model';
 import type { DraftListItem } from '../app/import/draft-shapes';
 
 /*
@@ -75,3 +76,34 @@ export const draftList: DraftListItem[] = [
     progress: { left: 1, canPublish: false },
   },
 ];
+
+/** The invented lentil salad draft, as the recipe it will publish as. */
+export const lentilSaladRecipe: Recipe = {
+  slug: 'herby-lentil-salad',
+  name: 'Herby Brown Lentil Salad',
+  description:
+    'Brown lentils, tomatoes and parsley in a sharp mustard dressing. It keeps well for a few days.',
+  servings: 4,
+  prepMinutes: 15,
+  cookMinutes: 20,
+  totalMinutes: 35,
+  category: 'Salads',
+  tags: ['vegetarian', 'make-ahead'],
+  ingredients: [
+    { qty: 1, unit: 'cup', item: 'brown lentils, rinsed', group: 'For the salad' },
+    { qty: 1, unit: 'small', item: 'red onion, finely chopped', group: 'For the salad' },
+    { qty: 1, unit: 'large handful', item: 'flat-leaf parsley', group: 'For the salad' },
+    { qty: 2, unit: 'cups', item: 'cherry tomatoes, halved', group: 'For the salad' },
+    { qty: 3, unit: 'tbsp', item: 'extra-virgin olive oil', group: 'For the dressing' },
+    { qty: 1, unit: 'tsp', item: 'Dijon mustard', group: 'For the dressing' },
+  ],
+  steps: [
+    {
+      title: 'Cook the lentils',
+      text: 'Simmer the lentils in plenty of water until tender but still holding their shape, about 20 minutes. Drain well.',
+    },
+    { text: "Soak the onion in cold water while the lentils cook, so it's less sharp. Drain." },
+    { text: 'Shake the oil, vinegar and mustard in a jar with a big pinch of salt.' },
+  ],
+  basedOn: 'https://example.com/recipes/herby-lentil-salad',
+};
