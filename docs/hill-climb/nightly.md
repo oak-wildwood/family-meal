@@ -17,6 +17,13 @@ and report through outputs, and a story for each state. Fetching, Supabase, auth
 saving belong to #61's feature work, not to you. A component you write should be easy for that
 work to wire up later, so keep the inputs shaped like the data the brief describes.
 
+When `src/app/drafts/draft.model.ts` exists on `main`, it is the contract: type every component
+input with its shapes (`Draft`, `DraftContent`, `DraftIngredient`, `DraftStep`, `DraftSummary`,
+`DraftProgress`) and use `draftProgress()` for the summary and the Publish reason, rather than
+inventing parallel types. Import them; never edit that file (it is outside the fence). Wiring the
+screens to the import flow (#68) should then be only binding. Until it exists, keep the inputs
+shaped like the data the brief describes.
+
 ## The fence
 
 `node scripts/hill/guard.mjs` fails if the branch touches anything except:
