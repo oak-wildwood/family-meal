@@ -1,0 +1,167 @@
+/**
+ * Splits an imported ingredient line into the quantity, unit and item the recipe page
+ * and the JSON-LD use ("1 1/2 cups brown lentils, rinsed" → 1.5, "cups", "brown lentils,
+ * rinsed"). The JSON-LD rebuilds the line from the three parts, so a split that loses
+ * nothing round-trips. Anything the parser had to guess at is marked unsure, and the
+ * review screen asks the owner to confirm it.
+ */
+
+export interface SplitLine {
+  qty?: number;
+  unit?: string;
+  item: string;
+  /** False when the split is a guess: a range, an odd quantity, or a number left in the item. */
+  sure: boolean;
+}
+
+const UNICODE_FRACTIONS: Record<string, number> = {
+  '½': 1 / 2,
+  '⅓': 1 / 3,
+  '⅔': 2 / 3,
+  '¼': 1 / 4,
+  '¾': 3 / 4,
+  '⅕': 1 / 5,
+  '⅖': 2 / 5,
+  '⅗': 3 / 5,
+  '⅘': 4 / 5,
+  '⅙': 1 / 6,
+  '⅚': 5 / 6,
+  '⅛': 1 / 8,
+  '⅜': 3 / 8,
+  '⅝': 5 / 8,
+  '⅞': 7 / 8,
+};
+const FRACTION_CHARS = Object.keys(UNICODE_FRACTIONS).join('');
+
+/** Units as cooks write them, longest first so "tablespoons" wins over "tablespoon". */
+const UNITS = [
+  'tablespoons',
+  'tablespoon',
+  'tbsps',
+  'tbsp',
+  'tbs',
+  'tbl',
+  'teaspoons',
+  'teaspoon',
+  'tsps',
+  'tsp',
+  'cups',
+  'cup',
+  'fluid ounces',
+  'fluid ounce',
+  'fl oz',
+  'ounces',
+  'ounce',
+  'oz',
+  'pounds',
+  'pound',
+  'lbs',
+  'lb',
+  'kilograms',
+  'kilogram',
+  'kg',
+  'grams',
+  'gram',
+  'g',
+  'milliliters',
+  'milliliter',
+  'millilitres',
+  'millilitre',
+  'ml',
+  'liters',
+  'liter',
+  'litres',
+  'litre',
+  'l',
+  'pints',
+  'pint',
+  'quarts',
+  'quart',
+  'qt',
+  'gallons',
+  'gallon',
+  'cloves',
+  'clove',
+  'cans',
+  'can',
+  'jars',
+  'jar',
+  'packages',
+  'package',
+  'pkg',
+  'sticks',
+  'stick',
+  'slices',
+  'slice',
+  'sprigs',
+  'sprig',
+  'bunches',
+  'bunch',
+  'heads',
+  'head',
+  'stalks',
+  'stalk',
+  'pinches',
+  'pinch',
+  'dashes',
+  'dash',
+  'handfuls',
+  'handful',
+  'knobs',
+  'knob',
+  'pieces',
+  'piece',
+].sort((a, b) => b.length - a.length);
+
+const NUMBER = `(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?\\s*[${FRACTION_CHARS}]?|[${FRACTION_CHARS}]|\\.\\d+)`;
+const QTY = new RegExp(`^(${NUMBER})(?:\\s*(?:-|–|—|to)\\s*(${NUMBER}))?\\s*`, 'i');
+const UNIT = new RegExp(
+  `^(${UNITS.map((u) => u.replace(' ', '\\s+')).join('|')})\\.?(?=\\s|$|\\()(\\s*\\([^)]*\\))?\\s*`,
+  'i',
+);
+
+export function parseQuantity(raw: string): number | undefined {
+  const s = raw.trim();
+  const mixedUnicode = s.match(new RegExp(`^(\\d+)\\s*([${FRACTION_CHARS}])$`));
+  if (mixedUnicode) return Number(mixedUnicode[1]) + UNICODE_FRACTIONS[mixedUnicode[2]];
+  if (UNICODE_FRACTIONS[s] !== undefined) return UNICODE_FRACTIONS[s];
+  const mixed = s.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed)
+    return Number(mixed[2]) && Number(mixed[3])
+      ? Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3])
+      : undefined;
+  const fraction = s.match(/^(\d+)\/(\d+)$/);
+  if (fraction) return Number(fraction[2]) ? Number(fraction[1]) / Number(fraction[2]) : undefined;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+export function splitIngredientLine(line: string): SplitLine {
+  let rest = line
+    .replace(/\s+/g, ' ')
+    .replace(/^[-•*▢□]\s*/, '')
+    .trim();
+  let sure = true;
+  let qty: number | undefined;
+  let unit: string | undefined;
+
+  const q = rest.match(QTY);
+  if (q) {
+    qty = parseQuantity(q[1]);
+    if (qty === undefined) return { item: rest, sure: false };
+    // "1-2 cloves": the page shows one number, so keep the first and ask.
+    if (q[2]) sure = false;
+    rest = rest.slice(q[0].length);
+    const u = rest.match(UNIT);
+    if (u) {
+      unit = (u[1] + (u[2] ?? '')).replace(/\s+/g, ' ').trim();
+      rest = rest.slice(u[0].length);
+    }
+  }
+
+  rest = rest.replace(/^of\s+/i, '').trim();
+  if (!rest) return { item: line.trim(), sure: false };
+  // A number still in the item ("2 (14 oz) cans", "3 x 400g") is a split the parser didn't understand.
+  if (/^\(?\d/.test(rest) || /^x\s*\d/i.test(rest)) sure = false;
+  return { ...(qty !== undefined && { qty }), ...(unit && { unit }), item: rest, sure };
+}

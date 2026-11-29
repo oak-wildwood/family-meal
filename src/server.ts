@@ -7,6 +7,9 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { supabaseConfigFromEnv } from './app/supabase-config';
+import { DEFAULT_SITE_ORIGIN } from './app/site-origin';
+import { handleImport } from './server/import/import-recipe';
+import { safeFetch } from './server/import/safe-fetch';
 
 /**
  * The Node server (ADR 0002). Static files come from the browser build; every page is
@@ -50,6 +53,27 @@ app.get('/api/config', (_req, res) => {
   } catch (error) {
     res.status(503).json({ error: (error as Error).message });
   }
+});
+
+// Imports a shared or pasted link, or pasted text, into a private draft (#66, ADR 0005).
+// Signed-in owner only; it calls Supabase with the caller's own token.
+app.post('/api/import', express.json({ limit: '100kb' }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  let config;
+  try {
+    config = supabaseConfigFromEnv(process.env);
+  } catch (error) {
+    res.status(503).json({ error: 'unavailable', message: (error as Error).message });
+    return;
+  }
+  const answer = await handleImport(req.body, req.get('authorization'), {
+    supabaseUrl: config.url,
+    anonKey: config.anonKey,
+    siteOrigins: [DEFAULT_SITE_ORIGIN, `${req.protocol}://${req.get('host')}`],
+    fetchPage: (url) => safeFetch(url),
+    fetch,
+  });
+  res.status(answer.status).json(answer.body);
 });
 
 app.use(
