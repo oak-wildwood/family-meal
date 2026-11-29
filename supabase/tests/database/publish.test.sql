@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(27);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
@@ -47,8 +47,23 @@ from public.recipe_drafts d,
     ('d0000000-0000-4000-8000-000000000006', 'site', '{"cookMinutes": null}'),
     ('d0000000-0000-4000-8000-000000000007', 'site', '{"ingredients": [{"item": "x", "ingredientName": null}]}'),
     ('d0000000-0000-4000-8000-000000000008', 'site', '{"steps": []}'),
-    ('d0000000-0000-4000-8000-000000000009', 'site', '{"category": null, "tags": []}')
+    ('d0000000-0000-4000-8000-000000000009', 'site', '{"category": null, "tags": []}'),
+    ('d0000000-0000-4000-8000-000000000010', 'site', '{"name": "  "}'),
+    ('d0000000-0000-4000-8000-000000000011', 'site', '{"ingredients": []}'),
+    ('d0000000-0000-4000-8000-000000000012', 'site', '{"steps": [{"text": "  ", "writtenByOwner": false}]}'),
+    ('d0000000-0000-4000-8000-000000000013', 'site', '{"prepMinutes": -5}'),
+    ('d0000000-0000-4000-8000-000000000014', 'site', '{"servings": 2.5}'),
+    ('d0000000-0000-4000-8000-000000000017', 'site',
+     '{"ingredients": [{"qty": 0, "item": "test lentils", "ingredientName": "test lentils"}]}')
   ) as v(id, kind, patch)
+where d.id = 'd0000000-0000-4000-8000-000000000001'
+union all
+select v.id::uuid, d.owner_id, 'site', null, d.based_on, d.original, d.content - v.drop
+from public.recipe_drafts d,
+  (values
+    ('d0000000-0000-4000-8000-000000000015', 'ingredients'),
+    ('d0000000-0000-4000-8000-000000000016', 'steps')
+  ) as v(id, drop)
 where d.id = 'd0000000-0000-4000-8000-000000000001';
 
 -- ---------------------------------------------------------------------------------
@@ -95,6 +110,22 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
   '1 ingredient needs a name', 'a line with no standard name is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000008', 'eight')$$,
   'Add a step', 'a draft with no steps is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000010', 'ten')$$,
+  'Add a name', 'a blank name is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000011', 'eleven')$$,
+  'Add an ingredient', 'a draft with no ingredients is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000015', 'fifteen')$$,
+  'Add an ingredient', 'a draft with no ingredients key is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000016', 'sixteen')$$,
+  'Add a step', 'a draft with no steps key is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000012', 'twelve')$$,
+  'Rewrite 1 step%', 'an empty step is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000013', 'thirteen')$$,
+  'Add servings%', 'a negative time is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000014', 'fourteen')$$,
+  'Add servings%', 'a fractional servings is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000017', 'seventeen')$$,
+  'Something on the draft isn''t valid%', 'a value a table refuses says so, not "try again"');
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000009', 'nine'), 'nine',
   'category and tags are optional');
 
@@ -137,7 +168,8 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
   'No draft with that id', 'an unknown draft is refused');
 
 -- A refused publish leaves nothing behind.
-select is((select count(*) from public.recipes where slug in ('two', 'three', 'four', 'six', 'seven', 'eight')),
+select is((select count(*) from public.recipes where slug in ('two', 'three', 'four', 'six', 'seven', 'eight', 'ten', 'eleven', 'twelve',
+                   'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen')),
   0::bigint, 'refused publishes write no recipe');
 
 select * from finish();

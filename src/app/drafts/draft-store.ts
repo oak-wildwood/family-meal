@@ -168,6 +168,7 @@ export type PublishRefusal =
   | 'unnamed_ingredient'
   | 'no_ingredients'
   | 'no_steps'
+  | 'invalid_value'
   | 'unavailable';
 
 /** A refused publish, with a message the publish sheet can show as it is. */
@@ -208,6 +209,7 @@ const REFUSALS: readonly PublishRefusal[] = [
   'unnamed_ingredient',
   'no_ingredients',
   'no_steps',
+  'invalid_value',
 ];
 
 function toPublishError(error: unknown): PublishError {
