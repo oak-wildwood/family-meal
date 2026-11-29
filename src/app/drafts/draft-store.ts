@@ -146,16 +146,26 @@ export class Autosave {
     this.pending = content;
     this.state.set('unsaved');
     if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.flush(), this.delayMs);
+    // A failed background save shows in `state`; nobody awaits this one.
+    this.timer = setTimeout(() => this.flush().catch(() => undefined), this.delayMs);
   }
 
-  /** Saves now; call before leaving the draft (Preview, Publish, back). */
+  /**
+   * Saves now; call before leaving the draft (Preview, Publish, back). Resolves once the
+   * newest edit is stored, including one another caller's save is already sending, and
+   * rejects when that save failed (the edit is kept for the next try).
+   */
   async flush(): Promise<void> {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    await this.running;
+    // Two flushes can wait on the same save; the first to resume starts the next one,
+    // so keep waiting until no save is running before deciding there's nothing to send.
+    while (this.running) await this.running;
     const content = this.pending;
-    if (!content) return;
+    if (!content) {
+      if (this.state() === 'error') throw new Error('The draft could not be saved');
+      return;
+    }
     this.pending = null;
     this.state.set('saving');
     this.running = this.store
@@ -170,11 +180,12 @@ export class Autosave {
       })
       .finally(() => (this.running = null));
     await this.running;
+    if (this.state() === 'error') throw new Error('The draft could not be saved');
   }
 
   /** Flushes when the component that owns it goes away. */
   bindTo(destroyRef: DestroyRef): this {
-    destroyRef.onDestroy(() => void this.flush());
+    destroyRef.onDestroy(() => this.flush().catch(() => undefined));
     return this;
   }
 }

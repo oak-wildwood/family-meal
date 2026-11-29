@@ -170,11 +170,32 @@ describe('Autosave', () => {
     expect(autosave.state()).toBe('saved');
   });
 
+  it('makes every overlapping flush wait for the newest edit', async () => {
+    const finishers: (() => void)[] = [];
+    const save = vi.fn().mockImplementation(() => new Promise<void>((r) => finishers.push(r)));
+    const autosave = new Autosave({ save }, 'draft-1', 10);
+    autosave.queue({ ...CONTENT, name: 'first' });
+    await vi.advanceTimersByTimeAsync(10); // the timer's save of 'first' is running
+    autosave.queue({ ...CONTENT, name: 'second' });
+    let publishDone = false;
+    const a = autosave.flush();
+    const b = autosave.flush().then(() => (publishDone = true));
+    finishers[0]();
+    await vi.advanceTimersByTimeAsync(0);
+    // 'second' is being saved now; neither flush may have resolved yet.
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(publishDone).toBe(false);
+    finishers[1]();
+    await Promise.all([a, b]);
+    expect(publishDone).toBe(true);
+    expect(save.mock.calls[1][1].name).toBe('second');
+  });
+
   it('keeps a failed edit and sends it on the next flush', async () => {
     const save = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
     const autosave = new Autosave({ save }, 'draft-1', 10);
     autosave.queue(CONTENT);
-    await autosave.flush();
+    await expect(autosave.flush()).rejects.toThrow('could not be saved');
     expect(autosave.state()).toBe('error');
     await autosave.flush();
     expect(save).toHaveBeenCalledTimes(2);
