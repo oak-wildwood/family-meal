@@ -12,59 +12,44 @@ describe('SharePage', () => {
         { provide: SITE_ORIGIN, useValue: 'https://family.example.test' },
       ],
     });
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(SharePage);
     for (const [k, v] of Object.entries(inputs)) fixture.componentRef.setInput(k, v);
-    return fixture;
+    return { fixture, navigate, navigateByUrl };
   }
 
-  it('shows the shared link with a hand-off to Claude', async () => {
-    const fixture = render({ text: 'Lentil Soup https://example.test/lentils' });
+  it('hands a shared link and its title to the import screen', async () => {
+    const { fixture, navigate } = render({ text: 'Lentil Soup https://example.test/lentils' });
     await fixture.whenStable();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.label')?.textContent).toBe('Lentil Soup');
-    expect(el.querySelector('.link')?.getAttribute('href')).toBe('https://example.test/lentils');
-    const claude = el.querySelector<HTMLAnchorElement>('.btn-primary')!;
-    expect(decodeURIComponent(claude.href)).toContain('https://example.test/lentils');
+    expect(navigate).toHaveBeenCalledWith(['/admin/import'], {
+      queryParams: { url: 'https://example.test/lentils', title: 'Lentil Soup' },
+      replaceUrl: true,
+    });
   });
 
-  it('copies the link and says so, also to screen readers', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    const fixture = render({ url: 'https://example.test/lentils' });
+  it('opens the paste screen for shared text with no link', async () => {
+    const { fixture, navigate } = render({ text: '1 cup test rice\nSimmer it.' });
     await fixture.whenStable();
-    const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLButtonElement>('.btn-ghost')!.click();
-    await fixture.whenStable();
-    expect(writeText).toHaveBeenCalledWith('https://example.test/lentils');
-    expect(el.querySelector('.btn-ghost')?.textContent?.trim()).toBe('Link copied');
-    expect(el.querySelector('[role="status"]')?.textContent).toBe('Link copied');
-    vi.unstubAllGlobals();
+    expect(navigate).toHaveBeenCalledWith(['/admin/import'], {
+      queryParams: { text: '1 cup test rice\nSimmer it.' },
+      replaceUrl: true,
+    });
   });
 
-  it('keeps the button as it was when the clipboard refuses', async () => {
-    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
-    const fixture = render({ url: 'https://example.test/lentils' });
+  it('says so when the share holds nothing', async () => {
+    const { fixture, navigate } = render({ text: '  ' });
     await fixture.whenStable();
-    const el: HTMLElement = fixture.nativeElement;
-    el.querySelector<HTMLButtonElement>('.btn-ghost')!.click();
-    await fixture.whenStable();
-    expect(writeText).toHaveBeenCalled();
-    expect(el.querySelector('.btn-ghost')?.textContent?.trim()).toBe('Copy link');
-    vi.unstubAllGlobals();
-  });
-
-  it('says so when the share has no link', async () => {
-    const fixture = render({ text: 'no link here' });
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('.link')).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain("didn't include a link");
   });
 
   it('opens this site’s own recipe instead of offering to import it', async () => {
-    const fixture = render({ url: 'https://family.example.test/recipes/lentil-soup' });
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const { fixture, navigateByUrl } = render({
+      url: 'https://family.example.test/recipes/lentil-soup',
+    });
     await fixture.whenStable();
-    expect(navigate).toHaveBeenCalledWith('/recipes/lentil-soup', { replaceUrl: true });
+    expect(navigateByUrl).toHaveBeenCalledWith('/recipes/lentil-soup', { replaceUrl: true });
   });
 });

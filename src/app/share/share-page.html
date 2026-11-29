@@ -17,32 +17,10 @@
 
   <h1 class="h title">Import a recipe</h1>
 
-  @if (ready()) {
-    @if (shared().url; as url) {
-      <div class="card">
-        @if (shared().title; as label) {
-          <p class="label">{{ label }}</p>
-        }
-        <a class="link" [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
-      </div>
-
-      <div class="actions">
-        @if (claudeHref(); as href) {
-          <a class="btn btn-primary" [href]="href" target="_blank" rel="noopener noreferrer"
-            >Add with Claude</a
-          >
-        }
-        <button type="button" class="btn btn-ghost" (click)="copy()">
-          {{ copied() ? 'Link copied' : 'Copy link' }}
-        </button>
-        <span class="sr-only" role="status">{{ copied() ? 'Link copied' : '' }}</span>
-      </div>
-      <p class="muted">Claude opens with the link filled in and adds the recipe from there.</p>
-    } @else {
-      <p class="muted">
-        That share didn't include a link. Share the recipe page itself from your browser, and pick
-        Family Meal from the share sheet.
-      </p>
-    }
+  @if (empty()) {
+    <p class="muted">
+      That share didn't include a link. Share the recipe page itself from your browser, and pick
+      Family Meal from the share sheet.
+    </p>
   }
 </main>

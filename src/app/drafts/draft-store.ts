@@ -21,6 +21,14 @@ export interface DraftRow {
   published?: { slug: string } | null;
 }
 
+/** A published recipe, as the import and publish screens name it. */
+export interface PublishedRecipe {
+  slug: string;
+  name: string;
+  /** The day it went public, YYYY-MM-DD. */
+  publishedAt: string;
+}
+
 const DRAFT_SELECT =
   'id,source_kind,source_url,based_on,original,content,published_recipe_id,published_at,created_at,updated_at,' +
   'published:recipes!published_recipe_id(slug)';
@@ -40,7 +48,11 @@ export function toDraft(row: DraftRow): Draft {
 }
 
 export function toDraftSummary(row: DraftRow): DraftSummary {
-  const draft = toDraft(row);
+  return summaryOf(toDraft(row));
+}
+
+/** One row of the drafts list for a draft already loaded. */
+export function summaryOf(draft: Draft): DraftSummary {
   return {
     id: draft.id,
     name: draft.content.name,
@@ -139,6 +151,54 @@ export class DraftStore {
         { headers: await this.auth.headers() },
       ),
     );
+  }
+
+  /**
+   * A free variant of a taken slug ("lentil-soup-2"), for the publish sheet to offer.
+   * Null when none of the first few is free either.
+   */
+  async freeSlug(slug: string): Promise<string | null> {
+    for (let n = 2; n <= 9; n++) {
+      const candidate = `${slug.slice(0, 77).replace(/-+$/, '')}-${n}`;
+      if (await this.slugAvailable(candidate)) return candidate;
+    }
+    return null;
+  }
+
+  /** A published recipe's name and publish date, for the import and publish screens. */
+  async recipeBySlug(slug: string): Promise<PublishedRecipe | null> {
+    const [row] = await firstValueFrom(
+      this.http.get<{ slug: string; name: string; created_at: string }[]>(
+        `${this.config.url}/rest/v1/recipes?select=slug,name,created_at&slug=eq.${encodeURIComponent(slug)}`,
+        { headers: await this.auth.headers() },
+      ),
+    );
+    return row
+      ? { slug: row.slug, name: row.name, publishedAt: row.created_at.slice(0, 10) }
+      : null;
+  }
+
+  /** The standard ingredient names, with how many recipe lines use each, most used first. */
+  async pantryNames(): Promise<{ name: string; recipes: number }[]> {
+    const rows = await firstValueFrom(
+      this.http.get<{ name: string; recipe_ingredients: { count: number }[] }[]>(
+        `${this.config.url}/rest/v1/ingredients?select=name,recipe_ingredients(count)&order=name`,
+        { headers: await this.auth.headers() },
+      ),
+    );
+    return rows
+      .map((r) => ({ name: r.name, recipes: r.recipe_ingredients[0]?.count ?? 0 }))
+      .sort((a, b) => b.recipes - a.recipes || a.name.localeCompare(b.name));
+  }
+
+  /** Every tag the published recipes use, so a draft reuses them instead of near-misses. */
+  async knownTags(): Promise<string[]> {
+    const rows = await firstValueFrom(
+      this.http.get<{ tags: string[] }[]>(`${this.config.url}/rest/v1/recipes?select=tags`, {
+        headers: await this.auth.headers(),
+      }),
+    );
+    return [...new Set(rows.flatMap((r) => r.tags))].sort();
   }
 
   private rpc(name: string): string {

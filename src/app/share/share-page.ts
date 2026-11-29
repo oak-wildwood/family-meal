@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   afterNextRender,
-  computed,
   inject,
   input,
   signal,
@@ -13,10 +12,11 @@ import { SITE_ORIGIN } from '../site-origin';
 import { ownRecipePath, readShare } from './shared-link';
 
 /**
- * Where the Android share sheet lands (`share_target` in the web manifest). The
- * server renders it without the share, and the service worker answers every
- * /share?… with one cached copy, so it shows nothing until it runs in the
- * browser; reading the query only after the first render keeps hydration matching.
+ * Where the Android share sheet lands (`share_target` in the web manifest). It hands the
+ * share to the import screen (`/admin/import`, #68), or opens the recipe when the link is
+ * one of this site's own. The server renders it without the share, and the service worker
+ * answers every /share?… with one cached copy, so it reads the query only after the first
+ * render, which keeps hydration matching.
  */
 @Component({
   selector: 'app-share-page',
@@ -35,42 +35,28 @@ export class SharePage {
   readonly title = input<string>();
   readonly text = input<string>();
 
-  protected readonly ready = signal(false);
-  protected readonly copied = signal(false);
-
-  protected readonly shared = computed(() =>
-    readShare({ url: this.url(), title: this.title(), text: this.text() }),
-  );
-
-  /** Hands the link to Claude, where the add-recipe skill turns it into a recipe. */
-  protected readonly claudeHref = computed(() => {
-    const url = this.shared().url;
-    return url
-      ? `https://claude.ai/new?q=${encodeURIComponent(`Add this recipe to Family Meal: ${url}`)}`
-      : null;
-  });
+  /** True when the share held nothing to import. */
+  protected readonly empty = signal(false);
 
   constructor() {
     afterNextRender(() => {
-      const url = this.shared().url;
+      const shared = readShare({ url: this.url(), title: this.title(), text: this.text() });
       const origins = [this.siteOrigin, this.document.location.origin];
-      const own = url ? ownRecipePath(url, origins) : null;
+      const own = shared.url ? ownRecipePath(shared.url, origins) : null;
       if (own) {
         void this.router.navigateByUrl(own, { replaceUrl: true });
         return;
       }
-      this.ready.set(true);
+      const text = this.text()?.trim();
+      if (!shared.url && !text) {
+        this.empty.set(true);
+        return;
+      }
+      // A link goes to the import screen; text with no link opens the paste screen there.
+      const queryParams = shared.url
+        ? { url: shared.url, ...(shared.title && { title: shared.title }) }
+        : { text };
+      void this.router.navigate(['/admin/import'], { queryParams, replaceUrl: true });
     });
-  }
-
-  protected async copy(): Promise<void> {
-    const url = this.shared().url;
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      this.copied.set(true);
-    } catch {
-      // Clipboard refused (no permission or no secure context); the link is on screen to copy by hand.
-    }
   }
 }
