@@ -32,7 +32,10 @@ export interface Recipe {
   tags: string[];
   ingredients: Ingredient[];
   steps: Step[];
-  /** Site-relative path ("/recipes/images/lentil-soup.jpg"); made absolute with SITE_ORIGIN. */
+  /**
+   * The photo's absolute URL (Supabase Storage, built from `image_path` in RecipeStore).
+   * A site-relative path ("/recipes/images/lentil-soup.jpg") is made absolute with SITE_ORIGIN.
+   */
   image?: string;
   /** Where the recipe came from: a source URL, or a name ("Claude"). Emitted as `isBasedOn`. */
   basedOn?: string;

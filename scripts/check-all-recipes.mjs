@@ -1,14 +1,19 @@
 #!/usr/bin/env node
-// Runs check-recipe.mjs for every recipe in public/recipes/index.json.
-// Run after `npx ng build`. Exits 1 if any recipe fails.
-import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+// Checks every recipe in the database, plus Home and an unknown slug, against a
+// running SSR server (scripts/lib/ssr-check.mjs). Run after `npx ng build`.
+// Exits 1 if anything fails.
+//
+//   node scripts/check-all-recipes.mjs [--local] [--server <url>]
+import { parseArgs, run } from './lib/ssr-check.mjs';
 
-const slugs = JSON.parse(readFileSync('public/recipes/index.json', 'utf8')).map((row) => row.slug);
-let failed = 0;
-for (const slug of slugs) {
-  const { status } = spawnSync(process.execPath, ['scripts/check-recipe.mjs', slug], { stdio: 'inherit' });
-  if (status !== 0) failed++;
+try {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.slugs.length) {
+    console.error('usage: check-all-recipes.mjs [--local] [--server <url>]');
+    process.exit(2);
+  }
+  process.exit(await run(opts, { all: true }));
+} catch (error) {
+  console.error(`FAIL: ${error.message}`);
+  process.exit(1);
 }
-console.log(`${slugs.length - failed}/${slugs.length} recipes pass`);
-process.exit(failed ? 1 : 0);
