@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { Logo } from '../logo/logo';
 import { formatMinutes, tagLabel } from '../recipes/display';
 import { RecipeSummaryRow, RecipeStore, toSummary } from '../recipes/recipe-store';
@@ -25,6 +34,18 @@ export class RecipeList {
   readonly tag = input<string>();
 
   private readonly store = inject(RecipeStore);
+  private readonly auth = inject(AuthService);
+
+  /**
+   * True once the browser shows the owner is signed in, for the Add recipe link. The
+   * server has no session, so it renders without the link; setting this after the first
+   * render keeps hydration matching the server's HTML.
+   */
+  protected readonly owner = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.owner.set(this.auth.signedIn()));
+  }
 
   protected readonly recipes = httpResource<RecipeSummary[]>(() => this.store.listRequest(), {
     defaultValue: [],
