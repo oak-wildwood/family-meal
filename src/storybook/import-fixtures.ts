@@ -109,7 +109,7 @@ export const lentilSaladRecipe: Recipe = {
       text: 'Simmer the lentils in plenty of water until tender but still holding their shape, about 20 minutes. Drain well.',
     },
     { text: "Soak the onion in cold water while the lentils cook, so it's less sharp. Drain." },
-    { text: 'Shake the oil, vinegar and mustard in a jar with a big pinch of salt.' },
+    { text: 'Shake the oil and mustard in a jar with a big pinch of salt.' },
   ],
   basedOn: 'https://example.com/recipes/herby-lentil-salad',
 };
