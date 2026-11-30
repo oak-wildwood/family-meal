@@ -120,6 +120,8 @@ const UNIT = new RegExp(
   'i',
 );
 
+const ALT_MEASURE = new RegExp(`^\\/\\s*(${NUMBER})\\s*`);
+
 export function parseQuantity(raw: string): number | undefined {
   const s = raw.trim();
   const mixedUnicode = s.match(new RegExp(`^(\\d+)\\s*([${FRACTION_CHARS}])$`));
@@ -136,9 +138,52 @@ export function parseQuantity(raw: string): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-export function splitIngredientLine(line: string): SplitLine {
-  let rest = line
+/** A reference to the source's own notes ("(Note 2)", "(see notes)"), which don't come along. */
+const NOTE_REF = /^(?:see\s+)?(?:recipe\s+)?notes?(?:\s*\d+)?(?:\s+below)?\.?$/i;
+
+/**
+ * Tidies the bracketed notes recipe plugins leave in a line. WP Recipe Maker writes its
+ * notes field as "(, minced)", so "2 garlic cloves (, minced)" becomes "2 garlic cloves,
+ * minced". Empty brackets and references to the source's numbered notes are dropped.
+ */
+export function tidyIngredientLine(line: string): string {
+  let out = '';
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] !== '(') {
+      out += line[i++];
+      continue;
+    }
+    // Find the matching close bracket; an unbalanced one is left as written.
+    let depth = 0;
+    let end = -1;
+    for (let j = i; j < line.length; j++) {
+      if (line[j] === '(') depth++;
+      else if (line[j] === ')' && --depth === 0) {
+        end = j;
+        break;
+      }
+    }
+    if (end < 0) {
+      out += line.slice(i);
+      break;
+    }
+    const inner = tidyIngredientLine(line.slice(i + 1, end)).trim();
+    i = end + 1;
+    if (!inner || /^[,;\s]*$/.test(inner) || NOTE_REF.test(inner)) continue;
+    const leading = inner.match(/^[,;]\s*/);
+    out += leading ? `, ${inner.slice(leading[0].length)}` : `(${inner})`;
+  }
+  return out
     .replace(/\s+/g, ' ')
+    .replace(/\s+([,;)])/g, '$1')
+    .replace(/,(?:\s*,)+/g, ',')
+    .replace(/[,;]\s*$/, '')
+    .trim();
+}
+
+export function splitIngredientLine(line: string): SplitLine {
+  let rest = tidyIngredientLine(line.replace(/\s+/g, ' '))
     .replace(/^[-•*▢□]\s*/, '')
     .trim();
   let sure = true;
@@ -156,6 +201,16 @@ export function splitIngredientLine(line: string): SplitLine {
     if (u) {
       unit = (u[1] + (u[2] ?? '')).replace(/\s+/g, ' ').trim();
       rest = rest.slice(u[0].length);
+      // A second measure after a slash ("30 g / 2 tbsp butter") is the same amount written
+      // another way. It is dropped: kept in the unit or the item it wouldn't change when the
+      // quantity does ("60 g (2 tbsp)"). The draft keeps the source line as `original`.
+      const alt = !u[2] && rest.match(ALT_MEASURE);
+      if (alt) {
+        const altUnit = rest.slice(alt[0].length).match(UNIT);
+        if (altUnit && !altUnit[2]) {
+          rest = rest.slice(alt[0].length + altUnit[0].length);
+        }
+      }
     }
   }
 

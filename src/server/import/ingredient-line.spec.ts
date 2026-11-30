@@ -1,4 +1,4 @@
-import { parseQuantity, splitIngredientLine } from './ingredient-line';
+import { parseQuantity, splitIngredientLine, tidyIngredientLine } from './ingredient-line';
 
 describe('splitIngredientLine', () => {
   const cases: [string, ReturnType<typeof splitIngredientLine>][] = [
@@ -21,9 +21,42 @@ describe('splitIngredientLine', () => {
     ['1 to 2 cups water', { qty: 1, unit: 'cups', item: 'water', sure: false }],
     ['2 (14 oz) cans beans', { qty: 2, item: '(14 oz) cans beans', sure: false }],
     ['- 1 cup of rice', { qty: 1, unit: 'cup', item: 'rice', sure: true }],
+    // WP Recipe Maker lines (RecipeTin Eats and others): notes in "(, …)", metric first.
+    ['2 garlic cloves (, minced)', { qty: 2, item: 'garlic cloves, minced', sure: true }],
+    [
+      '30 g / 2 tbsp unsalted butter (, melted)',
+      { qty: 30, unit: 'g', item: 'unsalted butter, melted', sure: true },
+    ],
+    [
+      '1 1/4 kg / 2.5 lb starchy potatoes (, Russet, Sebago, Maris Piper (Note 2))',
+      {
+        qty: 1.25,
+        unit: 'kg',
+        item: 'starchy potatoes, Russet, Sebago, Maris Piper',
+        sure: true,
+      },
+    ],
+    ['1 1/2 cups heavy cream ()', { qty: 1.5, unit: 'cups', item: 'heavy cream', sure: true }],
   ];
   for (const [line, expected] of cases) {
     it(line, () => expect(splitIngredientLine(line)).toEqual(expected));
+  }
+});
+
+describe('tidyIngredientLine', () => {
+  const cases: [string, string][] = [
+    ['2 garlic cloves (, minced)', '2 garlic cloves, minced'],
+    ['1 onion ( , finely chopped )', '1 onion, finely chopped'],
+    ['salt (Note 3)', 'salt'],
+    ['1 cup stock (see notes)', '1 cup stock'],
+    ['1 cup stock (low sodium) ()', '1 cup stock (low sodium)'],
+    ['1 lemon (, zest only (Note 1))', '1 lemon, zest only'],
+    ['2 eggs (, beaten), at room temperature', '2 eggs, beaten, at room temperature'],
+    ['1 tin tomatoes (400g)', '1 tin tomatoes (400g)'],
+    ['1 cup flour (unclosed', '1 cup flour (unclosed'],
+  ];
+  for (const [line, expected] of cases) {
+    it(line, () => expect(tidyIngredientLine(line)).toBe(expected));
   }
 });
 
