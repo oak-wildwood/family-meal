@@ -54,7 +54,7 @@
         </div>
         @for (line of lines(); track line.kind) {
           <button type="button" class="summary-row" (click)="jumpTo(line.kind)">
-            <span class="ico" [class]="'ico-' + line.kind">
+            <span class="ico" [class]="'ico-' + (line.kind === 'empty' ? 'gap' : line.kind)">
               @switch (line.kind) {
                 @case ('rewrite') {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
@@ -62,7 +62,7 @@
                 @case ('guess') {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" /><path d="M12 18h.01" /></svg>
                 }
-                @case ('gap') {
+                @default {
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
                 }
               }
@@ -88,12 +88,9 @@
         (change)="update({ description: $any($event.target).value })"
       ></textarea>
       @if (descriptionEmpty()) {
-        <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Add a description in your words.</p>
+        <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Add a description.</p>
       } @else if (descriptionCopied()) {
-        <p class="same-note">
-          <ng-container *ngTemplateOutlet="warn" />
-          Still the source's words. Say it your way.
-        </p>
+        <p class="hint">Still the source's words. Fine to publish, or say it your way.</p>
       } @else if (draft().original.description) {
         <details class="original">
           <summary><ng-container *ngTemplateOutlet="caret" />Original</summary>
@@ -103,7 +100,7 @@
     </div>
   </section>
 
-  <!-- Ingredients: guesses to confirm -->
+  <!-- Ingredients: guesses to confirm (these block Publish) -->
   <section id="draft-ingredients" class="section ingredients">
     <div class="section-head">
       <h2 class="h">Ingredients</h2>
@@ -184,14 +181,16 @@
     </div>
   </section>
 
-  <!-- Steps: copied vs. your words -->
+  <!-- Steps: copied vs. your words (rewriting is optional) -->
   <section id="draft-steps" class="section steps">
     <div class="section-head">
       <h2 class="h">Steps</h2>
-      @if (stepsToRewrite()) {
+      @if (emptySteps()) {
+        <span class="pill pill-gap">{{ emptySteps() }} empty</span>
+      } @else if (stepsToRewrite()) {
         <span class="pill pill-rewrite">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
-          {{ stepsToRewrite() }} of {{ c.steps.length }} to rewrite
+          {{ stepsToRewrite() }} of {{ c.steps.length }} copied
         </span>
       } @else {
         <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />All in your words</span>
@@ -231,7 +230,7 @@
           (change)="updateStep(i, { text: $any($event.target).value })"
         ></textarea>
         @if (copied && sameAsOriginal(step.text, step.original)) {
-          <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Same as the original.</p>
+          <p class="hint">Same as the original. Fine to publish.</p>
         }
         @if (step.original) {
           <details class="original" [open]="copied">

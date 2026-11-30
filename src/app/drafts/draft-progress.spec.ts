@@ -56,41 +56,50 @@ describe('draftProgress', () => {
   it('lists what a fresh import still needs and blocks Publish with the reasons', () => {
     const { content, original } = imported();
     const p = draftProgress(content, original, 'site');
-    expect(p.mustChange).toEqual([
+    expect(p.copied).toEqual([
       { kind: 'description' },
       { kind: 'step', index: 0 },
       { kind: 'step', index: 1 },
     ]);
     expect(p.toConfirm).toEqual([{ kind: 'ingredient', index: 1 }]);
     expect(p.gaps).toEqual([{ field: 'cookMinutes', required: true }]);
-    expect(p.left).toBe(5);
+    // Copied text is a reminder only, so it isn't counted as left.
+    expect(p.left).toBe(2);
     expect(p.canPublish).toBe(false);
-    expect(p.blockedReason).toBe(
-      'Rewrite the description and 2 steps in your own words · Add cook time',
-    );
+    expect(p.blockedReason).toBe('Confirm 1 ingredient · Add cook time');
   });
 
-  it('enables Publish once the text is rewritten and the required details are filled', () => {
+  it("enables Publish with the source's words once the lines are confirmed and the details filled", () => {
     const { content, original } = imported();
-    content.description = 'Red lentils and carrots simmered into a thick soup.';
-    content.steps[0].text = 'Cook the onion gently until soft.';
-    content.steps[1].text = 'Stir in the lentils and stock and let it bubble until thick.';
+    content.ingredients[1].confirmed = true;
     content.cookMinutes = 30;
     content.category = null;
     content.tags = [];
     const p = draftProgress(content, original, 'site');
-    expect(p.mustChange).toEqual([]);
     expect(p.canPublish).toBe(true);
     expect(p.blockedReason).toBeNull();
-    // The unsure line and the optional gaps are still counted, but don't block.
-    expect(p.left).toBe(3);
+    // The copied text and the optional gaps are still counted, but don't block.
+    expect(p.copied).toHaveLength(3);
+    expect(p.left).toBe(2);
     expect(p.gaps.every((g) => !g.required)).toBe(true);
+  });
+
+  it('blocks Publish on an empty description or step', () => {
+    const { content, original } = imported();
+    content.ingredients[1].confirmed = true;
+    content.cookMinutes = 30;
+    content.description = ' ';
+    content.steps[1].text = '';
+    const p = draftProgress(content, original, 'site');
+    expect(p.blockedReason).toBe('Add a description · Add words to 1 empty step');
+    expect(p.empty).toEqual([{ kind: 'description' }, { kind: 'step', index: 1 }]);
+    expect(p.copied).toEqual([{ kind: 'step', index: 0 }]);
   });
 
   it('does not count case, spacing or a full stop as a rewrite', () => {
     const { content, original } = imported();
     content.steps[0].text = '  soften the ONION   in oil ';
-    expect(draftProgress(content, original, 'site').mustChange).toContainEqual({
+    expect(draftProgress(content, original, 'site').copied).toContainEqual({
       kind: 'step',
       index: 0,
     });
@@ -99,25 +108,25 @@ describe('draftProgress', () => {
   it('catches a step moved to another position', () => {
     const { content, original } = imported();
     content.steps.reverse();
-    const steps = draftProgress(content, original, 'site').mustChange.filter(
-      (t) => t.kind === 'step',
-    );
+    const steps = draftProgress(content, original, 'site').copied.filter((t) => t.kind === 'step');
     expect(steps).toHaveLength(2);
   });
 
   it('lets "I wrote this myself" count only on a Claude card', () => {
     const { content, original } = imported();
     content.steps.forEach((s) => (s.writtenByOwner = true));
-    const onSite = draftProgress(content, original, 'site').mustChange;
-    const onCard = draftProgress(content, original, 'claude-card').mustChange;
+    const onSite = draftProgress(content, original, 'site').copied;
+    const onCard = draftProgress(content, original, 'claude-card').copied;
     expect(onSite.filter((t) => t.kind === 'step')).toHaveLength(2);
     expect(onCard.filter((t) => t.kind === 'step')).toHaveLength(0);
   });
 
-  it('treats an empty description as one to write', () => {
+  it('treats an empty description as empty, not copied', () => {
     const { content } = imported();
     content.description = ' ';
-    expect(draftProgress(content, {}, 'pasted').mustChange).toContainEqual({ kind: 'description' });
+    const p = draftProgress(content, {}, 'pasted');
+    expect(p.empty).toContainEqual({ kind: 'description' });
+    expect(p.copied).not.toContainEqual({ kind: 'description' });
   });
 
   it('blocks Publish on a line with no standard name and on missing servings', () => {
@@ -129,7 +138,7 @@ describe('draftProgress', () => {
     content.servings = null;
     const p = draftProgress(content, original, 'site');
     expect(p.canPublish).toBe(false);
-    expect(p.blockedReason).toBe('1 ingredient needs a name · Add servings');
+    expect(p.blockedReason).toBe('Confirm 1 ingredient · Add servings');
   });
 
   it('counts a fractional servings or time as missing, as the database does', () => {

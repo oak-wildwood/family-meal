@@ -11,7 +11,8 @@ const SUMMARY: DraftSummary = {
   sourceUrl: null,
   createdAt: '2026-11-29T10:00:00Z',
   progress: {
-    mustChange: [],
+    copied: [],
+    empty: [],
     toConfirm: [],
     gaps: [],
     left: 0,

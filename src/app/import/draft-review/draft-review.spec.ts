@@ -84,8 +84,8 @@ describe('DraftReview', () => {
       i === 2 ? { ...s, text: s.original!.replace(/\.$/, '') } : s,
     );
     const { el } = render({ ...reviewDraft, content: { ...reviewDraft.content, steps } });
-    const notes = [...el.querySelectorAll('.same-note')].map((n) => n.textContent?.trim());
-    expect(notes.filter((n) => n === 'Same as the original.').length).toBe(3);
+    const notes = [...el.querySelectorAll('.hint')].map((n) => n.textContent?.trim());
+    expect(notes.filter((n) => n === 'Same as the original. Fine to publish.').length).toBe(3);
   });
 
   it('asks for words, not a rewrite, when the description or a step is emptied', () => {
@@ -95,10 +95,20 @@ describe('DraftReview', () => {
       content: { ...reviewDraft.content, description: ' ', steps },
     });
     const notes = [...el.querySelectorAll('.same-note')].map((n) => n.textContent?.trim());
-    expect(notes).toContain('Add a description in your words.');
-    expect(notes).not.toContain("Still the source's words. Say it your way.");
+    expect(notes).toContain('Add a description.');
     const pills = [...el.querySelectorAll('.pill-gap')].map((p) => p.textContent?.trim());
     expect(pills).toContain('Needs your words');
     expect(pills).toContain('Empty');
+  });
+
+  it('counts an empty step in the Steps header instead of "All in your words"', () => {
+    const steps = reviewDraft.content.steps.map((s, i) => ({
+      ...s,
+      text: i === 0 ? '' : `My step ${i}`,
+    }));
+    const { el } = render({ ...reviewDraft, content: { ...reviewDraft.content, steps } });
+    const head = el.querySelector('#draft-steps .section-head')?.textContent ?? '';
+    expect(head).toContain('1 empty');
+    expect(head).not.toContain('All in your words');
   });
 });

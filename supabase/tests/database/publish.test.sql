@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(35);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
@@ -18,7 +18,7 @@ insert into public.ingredients (owner_id, name) values
 insert into public.recipes (owner_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'taken-soup', 'Taken Soup', 'Already here.', 2, 1, 1, 2);
 
--- A draft ready to publish: rewritten text, every detail, named lines.
+-- A draft ready to publish: rewritten text, every detail, confirmed lines.
 insert into public.recipe_drafts (id, owner_id, source_kind, source_url, based_on, original, content) values
   ('d0000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'site',
    'https://recipes.example.test/soup', 'https://recipes.example.test/soup',
@@ -28,7 +28,7 @@ insert into public.recipe_drafts (id, owner_id, source_kind, source_url, based_o
      "category": "Soup", "tags": ["vegetarian"], "imagePath": null, "notes": ["Thickens overnight."],
      "ingredients": [
        {"qty": 1.5, "unit": "cups", "item": "test lentils, rinsed", "ingredientName": "test lentils", "confirmed": true, "original": "x"},
-       {"item": "Salt, to taste", "ingredientName": "Test Salt ", "confirmed": false, "original": "x", "group": "To finish"}
+       {"item": "Salt, to taste", "ingredientName": "Test Salt ", "confirmed": true, "original": "x", "group": "To finish"}
      ],
      "steps": [
        {"title": "Start", "text": "Rinse the lentils well.", "original": "Copied step one.", "writtenByOwner": false},
@@ -54,7 +54,10 @@ from public.recipe_drafts d,
     ('d0000000-0000-4000-8000-000000000013', 'site', '{"prepMinutes": -5}'),
     ('d0000000-0000-4000-8000-000000000014', 'site', '{"servings": 2.5}'),
     ('d0000000-0000-4000-8000-000000000017', 'site',
-     '{"ingredients": [{"qty": 0, "item": "test lentils", "ingredientName": "test lentils"}]}')
+     '{"ingredients": [{"qty": 0, "item": "test lentils", "ingredientName": "test lentils", "confirmed": true}]}'),
+    ('d0000000-0000-4000-8000-000000000018', 'site',
+     '{"ingredients": [{"item": "test lentils", "ingredientName": "test lentils", "confirmed": false}]}'),
+    ('d0000000-0000-4000-8000-000000000019', 'site', '{"description": "  "}')
   ) as v(id, kind, patch)
 where d.id = 'd0000000-0000-4000-8000-000000000001'
 union all
@@ -96,14 +99,15 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
   'That link is already taken', 'a taken slug is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000001', 'Test Soup')$$,
   'A link uses%', 'a malformed slug is refused');
-select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000002', 'two')$$,
-  'Rewrite the description%', 'a copied description is refused, case and spacing aside');
-select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000003', 'three')$$,
-  'Rewrite 1 step%', 'a copied step is refused, even without its full stop');
-select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000004', 'four')$$,
-  'Rewrite 1 step%', '"I wrote this myself" does not count on a site import');
+-- Rewriting is optional since 2026-11-30: the source's words publish.
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000002', 'two'), 'two',
+  'a copied description publishes');
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000003', 'three'), 'three',
+  'a copied step publishes');
+select is(public.publish_draft('d0000000-0000-4000-8000-000000000004', 'four'), 'four',
+  'a copied step marked "I wrote this myself" publishes on a site import');
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000005', 'five'), 'five',
-  '"I wrote this myself" counts on a Claude card');
+  'a copied step marked "I wrote this myself" publishes on a Claude card');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000006', 'six')$$,
   'Add servings%', 'a missing time is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000007', 'seven')$$,
@@ -119,7 +123,11 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000016', 'sixteen')$$,
   'Add a step', 'a draft with no steps key is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000012', 'twelve')$$,
-  'Rewrite 1 step%', 'an empty step is refused');
+  'Add words to 1 empty step', 'an empty step is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000019', 'nineteen')$$,
+  'Add a description', 'an empty description is refused');
+select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000018', 'eighteen')$$,
+  'Confirm 1 ingredient', 'an unconfirmed ingredient line is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000013', 'thirteen')$$,
   'Add servings%', 'a negative time is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000014', 'fourteen')$$,
@@ -168,8 +176,8 @@ select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000
   'No draft with that id', 'an unknown draft is refused');
 
 -- A refused publish leaves nothing behind.
-select is((select count(*) from public.recipes where slug in ('two', 'three', 'four', 'six', 'seven', 'eight', 'ten', 'eleven', 'twelve',
-                   'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen')),
+select is((select count(*) from public.recipes where slug in ('six', 'seven', 'eight', 'ten', 'eleven', 'twelve',
+                   'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen')),
   0::bigint, 'refused publishes write no recipe');
 
 select * from finish();

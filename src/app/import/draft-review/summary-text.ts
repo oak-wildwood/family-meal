@@ -2,7 +2,7 @@ import type { DetailField, DraftProgress } from '../../drafts/draft.model';
 
 /** One line of the "Before it goes public" summary. */
 export interface SummaryLine {
-  kind: 'rewrite' | 'guess' | 'gap';
+  kind: 'empty' | 'rewrite' | 'guess' | 'gap';
   text: string;
   sub: string;
 }
@@ -20,21 +20,16 @@ const TIMES: readonly DetailField[] = ['prepMinutes', 'cookMinutes', 'totalMinut
 
 /**
  * The summary's lines, one per field kind with anything left:
- * "Description and 3 steps to rewrite", "2 ingredients to confirm",
- * "Cook time and category missing".
+ * "1 step empty", "2 ingredients to confirm", "Cook time and category missing",
+ * "Description and 3 steps in the source's words" (optional, so it comes last).
  */
 export function summaryLines(progress: DraftProgress): SummaryLine[] {
   const lines: SummaryLine[] = [];
 
-  const steps = progress.mustChange.filter((t) => t.kind === 'step').length;
-  const description = progress.mustChange.some((t) => t.kind === 'description');
-  if (description || steps) {
-    const parts = [description && 'description', steps && count(steps, 'step', 'steps')].filter(
-      (p): p is string => !!p,
-    );
+  if (progress.empty.length) {
     lines.push({
-      kind: 'rewrite',
-      text: capitalize(`${parts.join(' and ')} to rewrite`),
+      kind: 'empty',
+      text: capitalize(`${targets(progress.empty)} empty`),
       sub: 'Required to publish',
     });
   }
@@ -44,7 +39,7 @@ export function summaryLines(progress: DraftProgress): SummaryLine[] {
     lines.push({
       kind: 'guess',
       text: `${count(guesses, 'ingredient', 'ingredients')} to confirm`,
-      sub: 'Check the pantry names',
+      sub: 'Required to publish',
     });
   }
 
@@ -62,7 +57,24 @@ export function summaryLines(progress: DraftProgress): SummaryLine[] {
     });
   }
 
+  if (progress.copied.length) {
+    lines.push({
+      kind: 'rewrite',
+      text: capitalize(`${targets(progress.copied)} in the source's words`),
+      sub: 'Optional. Rewrite if you like',
+    });
+  }
+
   return lines;
+}
+
+/** "description and 2 steps", "1 step". */
+function targets(list: DraftProgress['copied']): string {
+  const steps = list.filter((t) => t.kind === 'step').length;
+  const description = list.some((t) => t.kind === 'description');
+  return [description && 'description', steps && count(steps, 'step', 'steps')]
+    .filter((p): p is string => !!p)
+    .join(' and ');
 }
 
 export function count(n: number, one: string, many: string): string {

@@ -23,7 +23,7 @@ import type {
   DraftTarget,
 } from '../../drafts/draft.model';
 import { IngredientSheet, type PantryName, pantryNameFor } from './ingredient-sheet';
-import { count, summaryLines } from './summary-text';
+import { count, SummaryLine, summaryLines } from './summary-text';
 
 /** The parts of the draft a story or a deep link can open at. */
 export type DraftSection = 'top' | 'ingredients' | 'steps' | 'details';
@@ -35,9 +35,10 @@ interface IngredientGroupView {
 }
 
 /**
- * Draft review, the heart of the import (#61, board "Draft review"): the owner rewrites the
- * copied description and steps, confirms the ingredient guesses and fills the gaps, with a
- * summary of what's left on top and Publish held back until nothing must change.
+ * Draft review, the heart of the import (#61, board "Draft review"): the owner confirms the
+ * ingredient guesses and fills the gaps, and may rewrite the copied description and steps,
+ * with a summary of what's left on top and Publish held back until the ingredients are
+ * confirmed and the required details are in.
  *
  * Controlled: every edit goes out through `contentChange`, and the feature work saves it and
  * passes the draft and its progress (draftProgress) back in.
@@ -83,7 +84,10 @@ export class DraftReview {
   protected readonly content = computed(() => this.draft().content);
   protected readonly lines = computed(() => summaryLines(this.progress()));
   protected readonly ready = computed(
-    () => this.progress().canPublish && this.progress().left === 0,
+    () =>
+      this.progress().canPublish &&
+      this.progress().left === 0 &&
+      this.progress().copied.length === 0,
   );
   protected readonly editingLine = linkedSignal(() => this.editing());
   protected readonly creditHost = computed(() => {
@@ -117,13 +121,16 @@ export class DraftReview {
   });
 
   protected readonly stepsToRewrite = computed(
-    () => this.progress().mustChange.filter((t) => t.kind === 'step').length,
+    () => this.progress().copied.filter((t) => t.kind === 'step').length,
+  );
+  protected readonly emptySteps = computed(
+    () => this.progress().empty.filter((t) => t.kind === 'step').length,
   );
   protected readonly guessCount = computed(() => this.progress().toConfirm.length);
   protected readonly descriptionCopied = computed(() =>
-    this.progress().mustChange.some((t) => t.kind === 'description'),
+    [...this.progress().copied, ...this.progress().empty].some((t) => t.kind === 'description'),
   );
-  /** draftProgress counts an empty field as copied; the screen asks for words instead. */
+  /** An empty description is shown like a copied one, but the screen asks for words instead. */
   protected readonly descriptionEmpty = computed(() => !this.content().description.trim());
   protected readonly mayVouch = computed(() => this.draft().sourceKind === 'claude-card');
 
@@ -154,8 +161,10 @@ export class DraftReview {
     });
   }
 
+  /** Copied or empty: either way the step isn't in the owner's words yet. */
   protected isStepCopied(index: number): boolean {
-    return this.progress().mustChange.some((t) => t.kind === 'step' && t.index === index);
+    const p = this.progress();
+    return [...p.copied, ...p.empty].some((t) => t.kind === 'step' && t.index === index);
   }
 
   protected isGuess(index: number): boolean {
@@ -166,7 +175,7 @@ export class DraftReview {
     return this.progress().gaps.some((g) => g.field === field);
   }
 
-  /** Same text as the source, compared the way draftProgress and publish_draft compare it. */
+  /** Same text as the source, compared the way draftProgress compares it. */
   protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
     return !!original && normalizeText(text) === normalizeText(original);
   }
@@ -177,14 +186,16 @@ export class DraftReview {
   }
 
   /** Scrolls to what a summary line is about and puts the cursor there. */
-  protected jumpTo(kind: 'rewrite' | 'guess' | 'gap'): void {
+  protected jumpTo(kind: SummaryLine['kind']): void {
     const p = this.progress();
     const target: DraftTarget | undefined =
-      kind === 'rewrite'
-        ? p.mustChange[0]
-        : kind === 'guess'
-          ? p.toConfirm[0]
-          : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
+      kind === 'empty'
+        ? p.empty[0]
+        : kind === 'rewrite'
+          ? p.copied[0]
+          : kind === 'guess'
+            ? p.toConfirm[0]
+            : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
     if (!target) return;
     const id =
       target.kind === 'description'

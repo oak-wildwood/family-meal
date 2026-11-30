@@ -26,7 +26,7 @@ export interface DraftIngredient {
   confirmed: boolean;
 }
 
-/** One step. A copied step stays "to rewrite" until its text differs from every original. */
+/** One step. A step is marked copied while its text matches an original; rewriting it is optional. */
 export interface DraftStep {
   title?: string;
   text: string;
@@ -97,18 +97,20 @@ export type DetailField =
   'servings' | 'prepMinutes' | 'cookMinutes' | 'totalMinutes' | 'category' | 'tags';
 
 /**
- * What is left on a draft, by the field kinds of the design: copied text that must be
- * rewritten, guesses to confirm, and gaps to fill. Only `mustChange` and `required` gaps
- * block Publish; optional gaps (category, tags) and unconfirmed guesses are reminders.
+ * What is left on a draft, by the field kinds of the design: text still in the source's
+ * words, empty text, guesses to confirm, and gaps to fill. Empty text, unconfirmed ingredient
+ * lines and `required` gaps block Publish; copied text and optional gaps (category, tags) are reminders.
  */
 export interface DraftProgress {
-  /** The description and the steps still in the source's words. */
-  mustChange: DraftTarget[];
-  /** Ingredient lines whose split or standard name is an unconfirmed guess. */
+  /** The description and the steps still in the source's words. Rewriting is optional. */
+  copied: DraftTarget[];
+  /** An empty description or step. These block Publish. */
+  empty: DraftTarget[];
+  /** Ingredient lines whose split or standard name is an unconfirmed guess. These block Publish. */
   toConfirm: DraftTarget[];
   /** Missing details. `required` ones (servings and the three times) block Publish. */
   gaps: { field: DetailField; required: boolean }[];
-  /** Everything above, counted: "2 to fix" on the drafts list, "6 left" on the summary. */
+  /** Everything above except `copied`, counted: "2 to fix" on the drafts list, "6 left" on the summary. */
   left: number;
   /** True when Publish can be tapped. */
   canPublish: boolean;
