@@ -25,6 +25,9 @@ import sharp from 'sharp';
 import { BOARDS, THEMES, boardHtml, routeOffline, slugify } from './boards.mjs';
 
 const OUT = 'node_modules/.cache/hill';
+// States Oak has accepted as close enough to the design, by `slug.theme`. The climb doesn't
+// target them; they still count in the total, and Chromatic keeps them from drifting.
+const ACCEPTED = 'docs/hill-climb/accepted.json';
 const STATIC = 'storybook-static';
 const args = process.argv.slice(2);
 const compareWith = args.includes('--compare') ? args[args.indexOf('--compare') + 1] : null;
@@ -340,12 +343,17 @@ async function main() {
         )
       : [];
   }
+  const accepted = new Set(
+    fs.existsSync(ACCEPTED) ? JSON.parse(fs.readFileSync(ACCEPTED, 'utf8')).accepted : [],
+  );
+  for (const s of states) s.accepted = accepted.has(`${s.slug}.${s.theme}`);
   const total = (100 * states.reduce((n, s) => n + s.similarity, 0)) / states.length;
   const result = {
     total: Number(total.toFixed(3)),
     present: states.filter((s) => s.story).length,
     states: states.length,
     broken: states.reduce((n, s) => n + s.broken.length, 0),
+    accepted: states.filter((s) => s.accepted).length,
     results: states.map(({ ref, shot, ...s }) => ({
       ...s,
       similarity: Number(s.similarity.toFixed(4)),
@@ -354,9 +362,13 @@ async function main() {
   fs.writeFileSync(path.join(OUT, 'score.json'), JSON.stringify(result, null, 2));
 
   console.log(
-    `score ${result.total} · ${result.present}/${result.states} story renders · ${result.broken} gate breaks`,
+    `score ${result.total} · ${result.present}/${result.states} story renders · ${result.broken} gate breaks · ${result.accepted} accepted`,
   );
-  const worst = [...result.results].sort((a, b) => a.similarity - b.similarity).slice(0, 8);
+  // Targets: accepted states only come back if a gate broke on them.
+  const worst = result.results
+    .filter((s) => !s.accepted || s.broken.length)
+    .sort((a, b) => a.similarity - b.similarity)
+    .slice(0, 8);
   for (const s of worst) {
     console.log(
       `  ${s.similarity.toFixed(3)}  ${s.theme.padEnd(5)}  ${s.label}${s.story ? '' : '  (no story)'}${s.broken.length ? '  BROKEN: ' + s.broken.join(', ') : ''}`,
