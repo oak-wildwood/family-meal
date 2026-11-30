@@ -29,9 +29,11 @@ wire, explain and review.
   description, ingredients, steps, yield, times and neutral tags. Recipes may start from private
   notes; none of that context (why it was chosen, who it is for, anything about the household)
   belongs in the file, the tags or the commit message. Each recipe is a public page under Oak's name.
-- **Never copy another site's recipe text verbatim.** Write the description and steps in your
-  own words and link the source in `isBasedOn` when there is one; a copied recipe on a public
-  site invites a takedown.
+- **Never copy another site's recipe text verbatim.** When you write a recipe, write the
+  description and steps in your own words and link the source in `isBasedOn` when there is
+  one; a copied recipe on a public site invites a takedown. The import flow is Oak's own
+  choice: since 2026-11-30 it lets him publish a source's words (credited in `isBasedOn`) and
+  only marks them as copied. Don't add the rewrite gate back unless he asks.
 - **JSON-LD must be in the HTML the server sends: set it in the route resolver, never only on
   the client.** Recipe routes render on the server (`RenderMode.Server`, ADR 0002); never move
   them to `RenderMode.Client`. AnyList doesn't run JavaScript, so the import fails silently and
