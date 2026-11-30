@@ -3,6 +3,7 @@ import { summaryLines } from './summary-text';
 
 const none: DraftProgress = {
   copied: [],
+  empty: [],
   toConfirm: [],
   gaps: [],
   left: 0,
@@ -40,6 +41,20 @@ describe('summaryLines', () => {
       text: '1 ingredient to confirm',
       sub: 'Required to publish',
     });
+  });
+
+  it('lists empty text first, as required', () => {
+    const lines = summaryLines({
+      ...none,
+      empty: [{ kind: 'description' }, { kind: 'step', index: 1 }],
+      copied: [{ kind: 'step', index: 0 }],
+    });
+    expect(lines[0]).toEqual({
+      kind: 'empty',
+      text: 'Description and 1 step empty',
+      sub: 'Required to publish',
+    });
+    expect(lines[1].text).toBe("1 step in the source's words");
   });
 
   it('puts the optional rewrite line last', () => {

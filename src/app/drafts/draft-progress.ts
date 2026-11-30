@@ -23,10 +23,10 @@ export function normalizeText(text: string | null | undefined): string {
 
 const REQUIRED: readonly DetailField[] = ['servings', 'prepMinutes', 'cookMinutes', 'totalMinutes'];
 
-/** True while the text is empty or still reads as one of the originals. */
+/** True while the (non-empty) text still reads as one of the originals. */
 function isCopied(text: string, originals: readonly string[]): boolean {
   const mine = normalizeText(text);
-  return mine === '' || originals.some((o) => normalizeText(o) === mine);
+  return mine !== '' && originals.some((o) => normalizeText(o) === mine);
 }
 
 /**
@@ -46,12 +46,15 @@ export function draftProgress(
   const mayVouch = sourceKind === 'claude-card';
 
   const copied: DraftTarget[] = [];
-  if (isCopied(content.description, originalDescription)) copied.push({ kind: 'description' });
+  const empty: DraftTarget[] = [];
+  if (normalizeText(content.description) === '') empty.push({ kind: 'description' });
+  else if (isCopied(content.description, originalDescription)) copied.push({ kind: 'description' });
   content.steps.forEach((step, index) => {
-    const vouched = mayVouch && step.writtenByOwner && normalizeText(step.text) !== '';
+    if (normalizeText(step.text) === '') return void empty.push({ kind: 'step', index });
+    const vouched = mayVouch && step.writtenByOwner;
     if (!vouched && isCopied(step.text, originalSteps)) copied.push({ kind: 'step', index });
   });
-  const emptySteps = content.steps.filter((s) => normalizeText(s.text) === '').length;
+  const emptySteps = empty.filter((t) => t.kind === 'step').length;
 
   const toConfirm: DraftTarget[] = [];
   content.ingredients.forEach((line, index) => {
@@ -75,7 +78,7 @@ export function draftProgress(
     !content.name.trim() && 'Add a name',
     content.ingredients.length === 0 && 'Add an ingredient',
     content.steps.length === 0 && 'Add a step',
-    normalizeText(content.description) === '' && 'Add a description',
+    empty.some((t) => t.kind === 'description') && 'Add a description',
     emptySteps > 0 && `Add words to ${countOf(emptySteps, 'empty step', 'empty steps')}`,
     toConfirm.length > 0 && `Confirm ${countOf(toConfirm.length, 'ingredient', 'ingredients')}`,
     requiredGaps > 0 && missingReason(gaps),
@@ -83,9 +86,11 @@ export function draftProgress(
 
   return {
     copied,
+    empty,
     toConfirm,
     gaps,
-    left: copied.length + toConfirm.length + gaps.length,
+    // Copied text is optional and stays until rewritten, so it isn't counted as left to fix.
+    left: empty.length + toConfirm.length + gaps.length,
     canPublish: reasons.length === 0,
     blockedReason: reasons.length ? reasons.join(' · ') : null,
   };

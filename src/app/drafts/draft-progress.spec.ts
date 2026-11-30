@@ -63,7 +63,8 @@ describe('draftProgress', () => {
     ]);
     expect(p.toConfirm).toEqual([{ kind: 'ingredient', index: 1 }]);
     expect(p.gaps).toEqual([{ field: 'cookMinutes', required: true }]);
-    expect(p.left).toBe(5);
+    // Copied text is a reminder only, so it isn't counted as left.
+    expect(p.left).toBe(2);
     expect(p.canPublish).toBe(false);
     expect(p.blockedReason).toBe('Confirm 1 ingredient · Add cook time');
   });
@@ -79,7 +80,7 @@ describe('draftProgress', () => {
     expect(p.blockedReason).toBeNull();
     // The copied text and the optional gaps are still counted, but don't block.
     expect(p.copied).toHaveLength(3);
-    expect(p.left).toBe(5);
+    expect(p.left).toBe(2);
     expect(p.gaps.every((g) => !g.required)).toBe(true);
   });
 
@@ -89,9 +90,10 @@ describe('draftProgress', () => {
     content.cookMinutes = 30;
     content.description = ' ';
     content.steps[1].text = '';
-    expect(draftProgress(content, original, 'site').blockedReason).toBe(
-      'Add a description · Add words to 1 empty step',
-    );
+    const p = draftProgress(content, original, 'site');
+    expect(p.blockedReason).toBe('Add a description · Add words to 1 empty step');
+    expect(p.empty).toEqual([{ kind: 'description' }, { kind: 'step', index: 1 }]);
+    expect(p.copied).toEqual([{ kind: 'step', index: 0 }]);
   });
 
   it('does not count case, spacing or a full stop as a rewrite', () => {
@@ -119,10 +121,12 @@ describe('draftProgress', () => {
     expect(onCard.filter((t) => t.kind === 'step')).toHaveLength(0);
   });
 
-  it('treats an empty description as one to write', () => {
+  it('treats an empty description as empty, not copied', () => {
     const { content } = imported();
     content.description = ' ';
-    expect(draftProgress(content, {}, 'pasted').copied).toContainEqual({ kind: 'description' });
+    const p = draftProgress(content, {}, 'pasted');
+    expect(p.empty).toContainEqual({ kind: 'description' });
+    expect(p.copied).not.toContainEqual({ kind: 'description' });
   });
 
   it('blocks Publish on a line with no standard name and on missing servings', () => {

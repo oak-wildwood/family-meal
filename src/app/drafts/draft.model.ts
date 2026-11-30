@@ -98,17 +98,19 @@ export type DetailField =
 
 /**
  * What is left on a draft, by the field kinds of the design: text still in the source's
- * words, guesses to confirm, and gaps to fill. Unconfirmed ingredient lines and `required`
- * gaps block Publish; copied text and optional gaps (category, tags) are reminders.
+ * words, empty text, guesses to confirm, and gaps to fill. Empty text, unconfirmed ingredient
+ * lines and `required` gaps block Publish; copied text and optional gaps (category, tags) are reminders.
  */
 export interface DraftProgress {
-  /** The description and the steps still in the source's words (or empty). Rewriting is optional. */
+  /** The description and the steps still in the source's words. Rewriting is optional. */
   copied: DraftTarget[];
+  /** An empty description or step. These block Publish. */
+  empty: DraftTarget[];
   /** Ingredient lines whose split or standard name is an unconfirmed guess. These block Publish. */
   toConfirm: DraftTarget[];
   /** Missing details. `required` ones (servings and the three times) block Publish. */
   gaps: { field: DetailField; required: boolean }[];
-  /** Everything above, counted: "2 to fix" on the drafts list, "6 left" on the summary. */
+  /** Everything above except `copied`, counted: "2 to fix" on the drafts list, "6 left" on the summary. */
   left: number;
   /** True when Publish can be tapped. */
   canPublish: boolean;

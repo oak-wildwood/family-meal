@@ -23,7 +23,7 @@ import type {
   DraftTarget,
 } from '../../drafts/draft.model';
 import { IngredientSheet, type PantryName, pantryNameFor } from './ingredient-sheet';
-import { count, summaryLines } from './summary-text';
+import { count, SummaryLine, summaryLines } from './summary-text';
 
 /** The parts of the draft a story or a deep link can open at. */
 export type DraftSection = 'top' | 'ingredients' | 'steps' | 'details';
@@ -84,7 +84,10 @@ export class DraftReview {
   protected readonly content = computed(() => this.draft().content);
   protected readonly lines = computed(() => summaryLines(this.progress()));
   protected readonly ready = computed(
-    () => this.progress().canPublish && this.progress().left === 0,
+    () =>
+      this.progress().canPublish &&
+      this.progress().left === 0 &&
+      this.progress().copied.length === 0,
   );
   protected readonly editingLine = linkedSignal(() => this.editing());
   protected readonly creditHost = computed(() => {
@@ -122,9 +125,9 @@ export class DraftReview {
   );
   protected readonly guessCount = computed(() => this.progress().toConfirm.length);
   protected readonly descriptionCopied = computed(() =>
-    this.progress().copied.some((t) => t.kind === 'description'),
+    [...this.progress().copied, ...this.progress().empty].some((t) => t.kind === 'description'),
   );
-  /** draftProgress counts an empty field as copied; the screen asks for words instead. */
+  /** An empty description is shown like a copied one, but the screen asks for words instead. */
   protected readonly descriptionEmpty = computed(() => !this.content().description.trim());
   protected readonly mayVouch = computed(() => this.draft().sourceKind === 'claude-card');
 
@@ -155,8 +158,10 @@ export class DraftReview {
     });
   }
 
+  /** Copied or empty: either way the step isn't in the owner's words yet. */
   protected isStepCopied(index: number): boolean {
-    return this.progress().copied.some((t) => t.kind === 'step' && t.index === index);
+    const p = this.progress();
+    return [...p.copied, ...p.empty].some((t) => t.kind === 'step' && t.index === index);
   }
 
   protected isGuess(index: number): boolean {
@@ -178,14 +183,16 @@ export class DraftReview {
   }
 
   /** Scrolls to what a summary line is about and puts the cursor there. */
-  protected jumpTo(kind: 'rewrite' | 'guess' | 'gap'): void {
+  protected jumpTo(kind: SummaryLine['kind']): void {
     const p = this.progress();
     const target: DraftTarget | undefined =
-      kind === 'rewrite'
-        ? p.copied[0]
-        : kind === 'guess'
-          ? p.toConfirm[0]
-          : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
+      kind === 'empty'
+        ? p.empty[0]
+        : kind === 'rewrite'
+          ? p.copied[0]
+          : kind === 'guess'
+            ? p.toConfirm[0]
+            : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
     if (!target) return;
     const id =
       target.kind === 'description'

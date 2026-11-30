@@ -38,6 +38,7 @@ export const storyToday = new Date(2026, 10, 24, 18, 0);
 function stepsLeft(left: number): DraftProgress {
   return {
     copied: [],
+    empty: [],
     toConfirm: Array.from({ length: left }, (_, index) => ({ kind: 'ingredient' as const, index })),
     gaps: [],
     left,

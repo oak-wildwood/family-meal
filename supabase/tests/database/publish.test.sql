@@ -105,9 +105,9 @@ select is(public.publish_draft('d0000000-0000-4000-8000-000000000002', 'two'), '
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000003', 'three'), 'three',
   'a copied step publishes');
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000004', 'four'), 'four',
-  'a copied step on a site import publishes');
+  'a copied step marked "I wrote this myself" publishes on a site import');
 select is(public.publish_draft('d0000000-0000-4000-8000-000000000005', 'five'), 'five',
-  '"I wrote this myself" counts on a Claude card');
+  'a copied step marked "I wrote this myself" publishes on a Claude card');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000006', 'six')$$,
   'Add servings%', 'a missing time is refused');
 select throws_like($$select public.publish_draft('d0000000-0000-4000-8000-000000000007', 'seven')$$,
