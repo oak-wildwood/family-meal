@@ -111,6 +111,25 @@ export async function safeFetch(
   rawUrl: string,
   options: SafeFetchOptions = {},
 ): Promise<FetchedPage> {
+  const page = await safeFetchBytes(rawUrl, options, PAGE_ACCEPT);
+  return { ...page, body: page.body.toString('utf8') };
+}
+
+/** A fetched file's raw bytes, such as a recipe photo. Same guards as `safeFetch`. */
+export interface FetchedFile {
+  url: string;
+  status: number;
+  contentType: string;
+  body: Buffer;
+}
+
+const PAGE_ACCEPT = 'text/html,application/xhtml+xml,application/ld+json;q=0.9,*/*;q=0.5';
+
+export async function safeFetchBytes(
+  rawUrl: string,
+  options: SafeFetchOptions = {},
+  accept = '*/*',
+): Promise<FetchedFile> {
   const {
     timeoutMs = 8000,
     maxBytes = 3 * 1024 * 1024,
@@ -121,7 +140,7 @@ export async function safeFetch(
   const deadline = Date.now() + timeoutMs;
   let url = checkUrl(rawUrl, anyPort);
   for (let hop = 0; ; hop++) {
-    const res = await get(url, { deadline, maxBytes, isAllowed });
+    const res = await get(url, { deadline, maxBytes, isAllowed, accept });
     if (res.status >= 300 && res.status < 400 && res.location) {
       if (hop >= maxRedirects) throw new SafeFetchError('too_many_redirects', 'Too many redirects');
       url = checkUrl(new URL(res.location, url).href, anyPort);
@@ -160,7 +179,7 @@ interface RawResponse {
   status: number;
   location?: string;
   contentType: string;
-  body: string;
+  body: Buffer;
 }
 
 function get(
@@ -169,7 +188,8 @@ function get(
     deadline,
     maxBytes,
     isAllowed,
-  }: { deadline: number; maxBytes: number; isAllowed: (a: string) => boolean },
+    accept,
+  }: { deadline: number; maxBytes: number; isAllowed: (a: string) => boolean; accept: string },
 ): Promise<RawResponse> {
   return new Promise((settle, fail) => {
     // The socket timeout below only catches a silent connection; a server that drips its
@@ -228,7 +248,7 @@ function get(
         method: 'GET',
         headers: {
           'User-Agent': USER_AGENT,
-          Accept: 'text/html,application/xhtml+xml,application/ld+json;q=0.9,*/*;q=0.5',
+          Accept: accept,
           'Accept-Encoding': 'gzip, deflate, br',
           'Accept-Language': 'en',
         },
@@ -241,7 +261,12 @@ function get(
         const contentType = String(res.headers['content-type'] ?? '');
         if (status >= 300 && status < 400) {
           res.resume();
-          return resolve({ status, location: res.headers.location, contentType, body: '' });
+          return resolve({
+            status,
+            location: res.headers.location,
+            contentType,
+            body: Buffer.alloc(0),
+          });
         }
         readBody(res, maxBytes, deadline).then(
           (body) => resolve({ status, contentType, body }),
@@ -269,7 +294,7 @@ function get(
   });
 }
 
-function readBody(res: IncomingMessage, maxBytes: number, deadline: number): Promise<string> {
+function readBody(res: IncomingMessage, maxBytes: number, deadline: number): Promise<Buffer> {
   const declared = Number(res.headers['content-length']);
   if (declared > maxBytes) {
     res.destroy();
@@ -303,7 +328,7 @@ function readBody(res: IncomingMessage, maxBytes: number, deadline: number): Pro
     });
     stream.on('end', () => {
       clearTimeout(timer);
-      resolve(Buffer.concat(chunks).toString('utf8'));
+      resolve(Buffer.concat(chunks));
     });
     stream.on('error', (err) =>
       fail(

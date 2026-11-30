@@ -207,3 +207,84 @@ function decodeEntities(value: string): string {
     return ENTITIES[code.toLowerCase()] ?? whole;
   });
 }
+
+/**
+ * The page's main photo, as an absolute http(s) URL: the Recipe's own `image` first (the
+ * one AnyList and search engines show), then the page's `og:image` or `twitter:image`.
+ * Null when the page names none. The importer copies it into storage; it is never hotlinked.
+ */
+export function extractPhotoUrl(html: string, pageUrl: string): string | null {
+  const byId = new Map<string, Json>();
+  const recipes: Json[] = [];
+  for (const match of html.matchAll(SCRIPT)) {
+    const data = parseJson(match[1].trim());
+    if (data === undefined) continue;
+    for (const node of nodes(data)) {
+      if (typeof node['@id'] === 'string') byId.set(node['@id'], node);
+      if (isRecipe(node)) recipes.push(node);
+    }
+  }
+  for (const recipe of recipes) {
+    const found = bestImage(recipe['image'], byId);
+    const url = found && absolute(found, pageUrl);
+    if (url) return url;
+  }
+  for (const name of ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src']) {
+    const content = metaContent(html, name);
+    const url = content && absolute(content, pageUrl);
+    if (url) return url;
+  }
+  return null;
+}
+
+/**
+ * One URL from a schema.org `image`: a URL, an `ImageObject`, a reference to one by `@id`,
+ * or a list of any of these. From a list it takes the widest `ImageObject`, or else the
+ * first URL without a WordPress size suffix ("-300x200"), which is the full-size upload.
+ */
+function bestImage(value: unknown, byId: ReadonlyMap<string, Json>): string | null {
+  const candidates: { url: string; width: number }[] = [];
+  for (const item of list(value).slice(0, 20)) {
+    let entry: unknown = item;
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+      const ref = (entry as Json)['@id'];
+      if (typeof ref === 'string' && !('url' in entry) && !('contentUrl' in entry))
+        entry = byId.get(ref) ?? entry;
+    }
+    if (typeof entry === 'string') {
+      candidates.push({ url: entry.trim(), width: 0 });
+    } else if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+      const obj = entry as Json;
+      const url = obj['url'] ?? obj['contentUrl'];
+      if (typeof url === 'string')
+        candidates.push({ url: url.trim(), width: Number(obj['width']) || 0 });
+    }
+  }
+  const usable = candidates.filter((c) => c.url);
+  if (usable.length === 0) return null;
+  const widest = usable.reduce((a, b) => (b.width > a.width ? b : a));
+  if (widest.width > 0) return widest.url;
+  return usable.find((c) => !/-\d{2,4}x\d{2,4}\.\w+(\?|$)/.test(c.url))?.url ?? usable[0].url;
+}
+
+/** A `<meta property|name="...">` tag's content, whichever order its attributes come in. */
+function metaContent(html: string, name: string): string | null {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    const key = tag.match(/\b(?:property|name)\s*=\s*["']([^"']*)["']/i)?.[1];
+    if (!key || !new RegExp(`^${escaped}$`, 'i').test(key.trim())) continue;
+    const content = tag.match(/\bcontent\s*=\s*["']([^"']*)["']/i)?.[1];
+    if (content?.trim()) return decodeEntities(content.trim());
+  }
+  return null;
+}
+
+/** An http(s) URL resolved against the page, or null. */
+function absolute(raw: string, base: string): string | null {
+  try {
+    const url = new URL(decodeEntities(raw), base);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+  } catch {
+    return null;
+  }
+}
