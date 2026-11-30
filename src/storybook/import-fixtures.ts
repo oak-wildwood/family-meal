@@ -101,7 +101,6 @@ export const lentilSaladRecipe: Recipe = {
     { qty: 1, unit: 'large handful', item: 'flat-leaf parsley', group: 'For the salad' },
     { qty: 2, unit: 'cups', item: 'cherry tomatoes, halved', group: 'For the salad' },
     { qty: 3, unit: 'tbsp', item: 'extra-virgin olive oil', group: 'For the dressing' },
-    { qty: 1, unit: 'tbsp', item: 'red wine vinegar', group: 'For the dressing' },
     { qty: 1, unit: 'tsp', item: 'Dijon mustard', group: 'For the dressing' },
   ],
   steps: [
@@ -110,7 +109,7 @@ export const lentilSaladRecipe: Recipe = {
       text: 'Simmer the lentils in plenty of water until tender but still holding their shape, about 20 minutes. Drain well.',
     },
     { text: "Soak the onion in cold water while the lentils cook, so it's less sharp. Drain." },
-    { text: 'Shake the oil, vinegar and mustard in a jar with a big pinch of salt.' },
+    { text: 'Shake the oil and mustard in a jar with a big pinch of salt.' },
   ],
   basedOn: 'https://example.com/recipes/herby-lentil-salad',
 };
