@@ -9,8 +9,9 @@
 // whose name is the cell's label ("4b · Publish: link already taken"), and measures:
 //
 // - similarity: share of the non-background pixels (in either image) that match the board,
-//   after a light blur so a 1px shift doesn't count as a miss. 0 to 1; a missing story is 0.
-//   This is what the climb raises.
+//   after a light blur, with each 40px band of the board matched where it fits best within
+//   24px (see similarity()), so the board's device chrome and ordinary design drift don't count
+//   as misses. 0 to 1; a missing story is 0. This is what the climb raises.
 // - gates, each a count that must never exceed the board's own count for that cell:
 //   axe violations, horizontal overflow at 360px, targets under 44px, inputs under 16px.
 
@@ -99,39 +100,113 @@ async function gates(page, rootSelector) {
 }
 
 /**
- * Share of matching pixels between the board (a) and the story (b), measured at two blurs so a
- * small shift isn't a total miss. Only pixels that aren't page background in either image count;
- * otherwise an almost empty story would score high on background alone.
+ * Share of matching pixels between the board (a) and the story (b), measured at two blurs.
+ * Only pixels that aren't page background in either image count; otherwise an almost empty
+ * story would score high on background alone.
+ *
+ * The comparison tolerates the ordinary drift between a design and its build. The boards draw a
+ * 28px status bar and a 30px home bar (fm.css) that the app leaves to env(safe-area-inset-*),
+ * so a screen that is right can still sit 16px higher than its board, and its bottom bar 10px
+ * lower. Pixel for pixel that reads as a near-total miss. So the board is cut into horizontal
+ * bands, and each band is matched where it fits best in the story within a small window
+ * (ALIGN_Y, ALIGN_X). A missing, extra, resized or restyled element still costs what it did; a
+ * block that is only nudged doesn't.
  */
+const BAND = 40;
+const ALIGN_Y = 24;
+const ALIGN_X = 4;
+
 async function similarity(aPng, bPng) {
+  const { width, height } = await sharp(aPng).metadata();
+  const raw = (png, sigma) =>
+    sharp(png).resize(width, height, { fit: 'fill' }).blur(sigma).removeAlpha().raw().toBuffer();
+  const [a1, b1, a8, b8] = await Promise.all([
+    raw(aPng, 1),
+    raw(bPng, 1),
+    raw(aPng, 8),
+    raw(bPng, 8),
+  ]);
+  const img = (buf) => ({ buf, width, height });
+  // Offsets come from the fine pass and are reused for the coarse one, so both compare the
+  // same placement.
+  const fine = img(a1);
+  const bg = background(fine);
+  const offsets = align(fine, img(b1), bg);
   // Half fine detail, half layout: the coarse pass still rewards a block that is in roughly the
   // right place, so the climb has a slope to follow before the details line up.
-  return (await match(aPng, bPng, 1)) / 2 + (await match(aPng, bPng, 8)) / 2;
+  return (
+    match(fine, img(b1), bg, offsets) / 2 +
+    match(img(a8), img(b8), background(img(a8)), offsets) / 2
+  );
 }
 
-async function match(aPng, bPng, sigma) {
-  const a = sharp(aPng);
-  const { width, height } = await a.metadata();
-  const raw = (img) =>
-    img.resize(width, height, { fit: 'fill' }).blur(sigma).removeAlpha().raw().toBuffer();
-  const [x, y] = await Promise.all([raw(a), raw(sharp(bPng))]);
-  // The board's background: its most common color.
+/** The board's background: its most common color. */
+function background({ buf }) {
   const counts = new Map();
-  for (let i = 0; i < x.length; i += 3) {
-    const key = (x[i] << 16) | (x[i + 1] << 8) | x[i + 2];
+  for (let i = 0; i < buf.length; i += 3) {
+    const key = (buf[i] << 16) | (buf[i + 1] << 8) | buf[i + 2];
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const bgKey = [...counts.entries()].sort((p, q) => q[1] - p[1])[0][0];
-  const bg = [bgKey >> 16, (bgKey >> 8) & 255, bgKey & 255];
-  const far = (buf, i, c) =>
-    Math.max(Math.abs(buf[i] - c[0]), Math.abs(buf[i + 1] - c[1]), Math.abs(buf[i + 2] - c[2])) >
-    24;
+  return [bgKey >> 16, (bgKey >> 8) & 255, bgKey & 255];
+}
+
+const far = (buf, i, c) =>
+  Math.max(Math.abs(buf[i] - c[0]), Math.abs(buf[i + 1] - c[1]), Math.abs(buf[i + 2] - c[2])) > 24;
+
+/**
+ * Counts content and matching pixels for the board rows [y0, y1) against the story moved by
+ * (dx, dy). A story pixel outside the image counts as background. `step` samples every nth
+ * pixel, for the alignment search.
+ */
+function band(a, b, bg, y0, y1, dx, dy, step = 1) {
+  const { width, height } = a;
   let content = 0;
   let same = 0;
-  for (let i = 0; i < x.length; i += 3) {
-    if (!far(x, i, bg) && !far(y, i, bg)) continue;
-    content++;
-    if (!far(x, i, [y[i], y[i + 1], y[i + 2]])) same++;
+  for (let y = y0; y < y1; y += step) {
+    const by = y + dy;
+    for (let x = 0; x < width; x += step) {
+      const i = (y * width + x) * 3;
+      const bx = x + dx;
+      const inside = by >= 0 && by < height && bx >= 0 && bx < width;
+      const j = inside ? (by * width + bx) * 3 : -1;
+      const boardContent = far(a.buf, i, bg);
+      const storyContent = inside && far(b.buf, j, bg);
+      if (!boardContent && !storyContent) continue;
+      content++;
+      if (inside ? !far(a.buf, i, [b.buf[j], b.buf[j + 1], b.buf[j + 2]]) : !boardContent) same++;
+    }
+  }
+  return { content, same };
+}
+
+/** For each board band, the story offset that matches it best (nearest to zero on a tie). */
+function align(a, b, bg) {
+  const offsets = [];
+  for (let y0 = 0; y0 < a.height; y0 += BAND) {
+    const y1 = Math.min(y0 + BAND, a.height);
+    let best = { dx: 0, dy: 0, score: -Infinity, cost: Infinity };
+    for (let dy = -ALIGN_Y; dy <= ALIGN_Y; dy++) {
+      for (let dx = -ALIGN_X; dx <= ALIGN_X; dx += 2) {
+        const { content, same } = band(a, b, bg, y0, y1, dx, dy, 2);
+        const score = same - (content - same);
+        const cost = Math.abs(dy) + Math.abs(dx);
+        if (score > best.score || (score === best.score && cost < best.cost))
+          best = { dx, dy, score, cost };
+      }
+    }
+    offsets.push({ y0, y1, dx: best.dx, dy: best.dy });
+  }
+  return offsets;
+}
+
+function match(a, b, bg, offsets) {
+  let content = 0;
+  let same = 0;
+  for (const { y0, y1, dx, dy } of offsets) {
+    const r = band(a, b, bg, y0, y1, dx, dy);
+    content += r.content;
+    same += r.same;
   }
   return content ? same / content : 1;
 }
