@@ -12,6 +12,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { photoUrl } from '../recipes/recipe-store';
+import { SUPABASE_CONFIG } from '../supabase-config';
+import { PhotoFileError, preparePhoto } from '../drafts/photo-file';
 import { progressOf } from '../drafts/draft-progress';
 import { Autosave, DraftStore } from '../drafts/draft-store';
 import { Draft, DraftContent } from '../drafts/draft.model';
@@ -47,14 +50,22 @@ const SECTIONS: readonly DraftSection[] = ['top', 'ingredients', 'steps', 'detai
         (preview)="leave(false)"
         (publish)="leave(true)"
         (addTag)="ask.set({ kind: 'tag' })"
-        (addPhoto)="
-          problem.set('Adding a photo isn’t ready yet. A recipe can be published without one.')
-        "
+        [photoUrl]="photoUrl()"
+        [photoBusy]="photoBusy()"
+        (addPhoto)="photoPicker.click()"
+        (removePhoto)="setPhoto(null)"
         (renameGroup)="ask.set({ kind: 'group', group: $event })"
       />
     } @else if (!problem()) {
       <p class="loading" role="status">Loading the draft…</p>
     }
+    <input
+      #photoPicker
+      type="file"
+      accept="image/jpeg,image/png,image/webp,image/*"
+      hidden
+      (change)="addPhoto(photoPicker)"
+    />
     <dialog #sheet class="menu" aria-labelledby="ask-title" (close)="ask.set(null)">
       @if (ask(); as a) {
         <form (submit)="$event.preventDefault(); answer(a, field.value)">
@@ -84,6 +95,7 @@ export class DraftPage implements OnInit {
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly config = inject(SUPABASE_CONFIG);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   /** The draft id, from the route. */
@@ -100,6 +112,11 @@ export class DraftPage implements OnInit {
   protected readonly pantryNames = signal<PantryName[]>([]);
   protected readonly knownTags = signal<string[]>([]);
   protected readonly ask = signal<Ask | null>(null);
+  protected readonly photoBusy = signal(false);
+  protected readonly photoUrl = computed(() => {
+    const path = this.draft()?.content.imagePath;
+    return path ? photoUrl(this.config.url, path) : null;
+  });
   protected readonly opening = computed(() => {
     const s = this.section() as DraftSection | undefined;
     return s && SECTIONS.includes(s) ? s : 'top';
@@ -151,6 +168,32 @@ export class DraftPage implements OnInit {
     await this.router.navigate(['/admin/drafts', this.id(), 'preview'], {
       ...(publish && { queryParams: { publish: 1 } }),
     });
+  }
+
+  /** The owner picked a photo: shrink it, store it, and point the draft at it. */
+  protected async addPhoto(picker: HTMLInputElement): Promise<void> {
+    const file = picker.files?.[0];
+    picker.value = '';
+    if (!file) return;
+    this.photoBusy.set(true);
+    try {
+      const path = await this.store.uploadPhoto(await preparePhoto(file));
+      this.setPhoto(path);
+      this.problem.set(null);
+    } catch (e) {
+      this.problem.set(
+        e instanceof PhotoFileError
+          ? e.message
+          : 'The photo couldn’t be added. Check your connection and try again.',
+      );
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
+
+  protected setPhoto(imagePath: string | null): void {
+    const d = this.draft();
+    if (d) this.edit({ ...d.content, imagePath });
   }
 
   protected answer(ask: Ask, raw: string): void {

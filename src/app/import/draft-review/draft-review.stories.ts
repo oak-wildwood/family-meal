@@ -55,3 +55,17 @@ export const Ready: Story = {
   name: 'F · Everything done: ready to publish',
   args: { draft: readyDraft, progress: readyProgress },
 };
+
+/** Not on a board: the photo the import copied from the recipe's page. */
+export const PhotoFromSite: Story = {
+  name: 'Details: photo copied from the recipe page',
+  args: {
+    section: 'details',
+    draft: { ...reviewDraft, content: { ...reviewDraft.content, imagePath: 'imports/test.jpg' } },
+    photoUrl:
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="#c8a165"/><circle cx="2" cy="2" r="1.2" fill="#7a4b2a"/></svg>',
+      ),
+  },
+};

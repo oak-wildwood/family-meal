@@ -3,6 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import { DraftStore } from '../drafts/draft-store';
 import { Draft, DraftContent } from '../drafts/draft.model';
 import { SITE_ORIGIN } from '../site-origin';
+import { SUPABASE_CONFIG } from '../supabase-config';
 import { DraftPage } from './draft-page';
 
 const DRAFT: Draft = {
@@ -57,6 +58,10 @@ describe('DraftPage', () => {
         provideRouter([]),
         { provide: SITE_ORIGIN, useValue: 'https://family.example.test' },
         {
+          provide: SUPABASE_CONFIG,
+          useValue: { url: 'https://project.example.test', anonKey: 'k' },
+        },
+        {
           provide: DraftStore,
           useValue: {
             get: async () => structuredClone(draft),
@@ -78,6 +83,8 @@ describe('DraftPage', () => {
       leave(publish: boolean): Promise<void>;
       answer(ask: { kind: 'tag' } | { kind: 'group'; group: string }, raw: string): void;
       draft(): Draft | null;
+      setPhoto(path: string | null): void;
+      photoUrl(): string | null;
     };
     return { fixture, page, navigate, save };
   }
@@ -126,6 +133,25 @@ describe('DraftPage', () => {
     page.answer({ kind: 'group', group: 'For the rice' }, 'Rice');
     expect(page.draft()!.content.tags).toEqual(['weeknight']);
     expect(page.draft()!.content.ingredients[0].group).toBe('Rice');
+  });
+
+  it('shows the photo, and removes it', async () => {
+    const { fixture, page, save } = await render({
+      ...DRAFT,
+      content: { ...DRAFT.content, imagePath: 'imports/test-pilaf.jpg' },
+    });
+    expect(page.photoUrl()).toBe(
+      'https://project.example.test/storage/v1/object/public/recipe-photos/imports/test-pilaf.jpg',
+    );
+    const img = fixture.nativeElement.querySelector('.photo-thumb') as HTMLImageElement;
+    expect(img.src).toBe(page.photoUrl());
+    expect(fixture.nativeElement.querySelector('.photo-drop')?.textContent).toContain(
+      'From recipes.example.test',
+    );
+    page.setPhoto(null);
+    expect(page.draft()!.content.imagePath).toBeNull();
+    await page.leave(false);
+    expect(save).toHaveBeenCalledWith('draft-1', expect.objectContaining({ imagePath: null }));
   });
 
   it('sends a published draft to where it went', async () => {

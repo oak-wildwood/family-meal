@@ -4,7 +4,8 @@ import { ownRecipePath } from '../../app/share/shared-link';
 import { guessIngredientName } from './ingredient-name';
 import { splitIngredientLine } from './ingredient-line';
 import { parsePastedRecipe } from './pasted-text';
-import { ImportedRecipe, extractRecipe } from './recipe-ld';
+import { PhotoFile, copyPhoto, removePhoto } from './photo';
+import { ImportedRecipe, extractPhotoUrl, extractRecipe } from './recipe-ld';
 import { FetchedPage, SafeFetchError } from './safe-fetch';
 
 /**
@@ -26,6 +27,8 @@ export interface ImportDeps {
   /** Origins whose /recipes/<slug> links are this site's own recipes. */
   siteOrigins: readonly string[];
   fetchPage: (url: string) => Promise<FetchedPage>;
+  /** For the recipe's photo, with the same guards as `fetchPage`. */
+  fetchFile: (url: string) => Promise<PhotoFile>;
   /** For Supabase. `fetch` in production, a fake in tests. */
   fetch: typeof fetch;
 }
@@ -65,6 +68,7 @@ export async function handleImport(
     const kind: SourceKind = url ? (isClaudeCard(url.fetch) ? 'claude-card' : 'site') : 'pasted';
 
     let recipe: ImportedRecipe | null;
+    let photoUrl: string | null = null;
     if (input.text !== undefined) {
       recipe = parsePastedRecipe(input.text);
       if (!recipe) return ok({ result: 'unreadable_text' });
@@ -86,10 +90,14 @@ export async function handleImport(
       }
       recipe = extractRecipe(page.body);
       if (!recipe) return ok({ result: 'no_recipe' });
+      // A Claude card's page image is the card's, not a photo of the dish.
+      if (kind === 'site') photoUrl = extractPhotoUrl(page.body, page.url);
     }
 
     const names = await db.ingredientNames(user.id);
     const draft = toDraft(recipe, names);
+    const imagePath = photoUrl && (await copyPhoto(photoUrl, token, deps));
+    if (imagePath) draft.content.imagePath = imagePath;
     const basedOn = kind === 'claude-card' ? 'Claude' : kind === 'site' ? url!.key : null;
     const created = await db.insertDraft({
       source_kind: kind,
@@ -98,6 +106,7 @@ export async function handleImport(
       original: draft.original,
       content: draft.content,
     });
+    if (created === 'conflict' && imagePath) await removePhoto(imagePath, token, deps);
     if (created === 'conflict') {
       // Imported by another tab a moment ago.
       return ok(

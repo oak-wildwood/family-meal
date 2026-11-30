@@ -9,7 +9,8 @@ import { join } from 'node:path';
 import { supabaseConfigFromEnv } from './app/supabase-config';
 import { DEFAULT_SITE_ORIGIN } from './app/site-origin';
 import { handleImport } from './server/import/import-recipe';
-import { safeFetch } from './server/import/safe-fetch';
+import { MAX_PHOTO_BYTES } from './server/import/photo';
+import { safeFetch, safeFetchBytes } from './server/import/safe-fetch';
 
 /**
  * The Node server (ADR 0002). Static files come from the browser build; every page is
@@ -71,6 +72,12 @@ app.post('/api/import', express.json({ limit: '100kb' }), async (req, res) => {
     anonKey: config.anonKey,
     siteOrigins: [DEFAULT_SITE_ORIGIN, `${req.protocol}://${req.get('host')}`],
     fetchPage: (url) => safeFetch(url),
+    fetchFile: (url) =>
+      safeFetchBytes(
+        url,
+        { maxBytes: MAX_PHOTO_BYTES, timeoutMs: 6000 },
+        'image/webp,image/jpeg,image/png;q=0.9,image/*;q=0.5',
+      ),
     fetch,
   });
   res.status(answer.status).json(answer.body);

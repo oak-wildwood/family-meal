@@ -38,3 +38,10 @@ recipe, not for a person editing a draft over several sittings.
 - The service worker never caches a request that carries a token, or anything under `/api/`.
 - 0004's `submit-recipe` function is still the plan for the skill; it can call `publish_draft`'s
   logic instead of repeating it.
+- **The recipe's photo is copied, never hotlinked.** The import takes the Recipe's `image` (or the
+  page's `og:image`), fetches it through the same SSRF guard, keeps it only if its bytes are a
+  JPEG, PNG or WebP under the bucket's 5 MB limit, and stores it under `imports/` in
+  `recipe-photos` as the owner. Any failure just leaves the draft without a photo. A source photo
+  is someone else's work and can't be rewritten like the text, so the draft says where it came
+  from and invites replacing it; photos the owner adds go under `uploads/`, resized in the
+  browser to 1600px JPEG.

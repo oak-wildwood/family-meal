@@ -326,14 +326,21 @@
     </div>
 
     <div class="photo-drop">
-      <span class="favicon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 8" /></svg>
-      </span>
+      @if (photoUrl(); as src) {
+        <img class="photo-thumb" [src]="src" alt="" width="56" height="56" />
+      } @else {
+        <span class="favicon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 8" /></svg>
+        </span>
+      }
       <div class="grow">
         <p class="photo-title">Photo</p>
-        <p class="hint">{{ c.imagePath ? 'Added.' : 'Optional. Fine to leave empty.' }}</p>
+        <p class="hint">{{ photoHint() }}</p>
       </div>
-      <button type="button" class="chip" (click)="addPhoto.emit()">{{ c.imagePath ? 'Change' : 'Add' }}</button>
+      @if (c.imagePath) {
+        <button type="button" class="chip" aria-label="Remove the photo" (click)="removePhoto.emit()">Remove</button>
+      }
+      <button type="button" class="chip" [disabled]="photoBusy()" (click)="addPhoto.emit()">{{ photoBusy() ? 'Adding…' : c.imagePath ? 'Change' : 'Add' }}</button>
     </div>
 
     @if (draft().basedOn; as credit) {

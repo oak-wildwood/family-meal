@@ -22,6 +22,7 @@ interface Fake {
   deps: ImportDeps;
   calls: { url: string; init?: RequestInit }[];
   inserted: Record<string, unknown>[];
+  photoFetches: string[];
 }
 
 /** Supabase as a few canned answers, keyed by what the handler asks for. */
@@ -33,10 +34,14 @@ function fake(
     names?: string[];
     page?: string | Error;
     insertStatus?: number;
+    /** The photo the site serves; none by default (the fetch fails). */
+    photo?: Uint8Array;
+    uploadStatus?: number;
   } = {},
 ): Fake {
   const calls: Fake['calls'] = [];
   const inserted: Record<string, unknown>[] = [];
+  const photoFetches: string[] = [];
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const fetchFake = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -55,11 +60,16 @@ function fake(
         ? json({}, options.insertStatus)
         : json([{ id: 'new-draft' }], 201);
     }
+    if (url.includes('/storage/v1/object/recipe-photos/imports/')) {
+      if (init?.method === 'DELETE') return json({});
+      return json({ Key: 'x' }, options.uploadStatus ?? 200);
+    }
     return json({ message: 'unexpected' }, 500);
   }) as typeof fetch;
   return {
     calls,
     inserted,
+    photoFetches,
     deps: {
       supabaseUrl: SUPABASE,
       anonKey: 'anon-key',
@@ -68,6 +78,11 @@ function fake(
       fetchPage: async (url) => {
         if (options.page instanceof Error) throw options.page;
         return { url, status: 200, contentType: 'text/html', body: options.page ?? RECIPE_PAGE };
+      },
+      fetchFile: async (url) => {
+        photoFetches.push(url);
+        if (!options.photo) throw new SafeFetchError('http_error', 'The site answered 404', 404);
+        return { contentType: 'image/jpeg', body: options.photo };
       },
     },
   };
@@ -219,6 +234,62 @@ describe('handleImport', () => {
     expect(
       (await handleImport({ url: 'https://recipes.example.test/stew' }, AUTH, f.deps)).status,
     ).toBe(502);
+  });
+});
+
+describe('handleImport photos', () => {
+  const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+  const WITH_PHOTO = RECIPE_PAGE.replace(
+    '"@type":"Recipe",',
+    '"@type":"Recipe","image":["/img/stew-300x200.jpg","/img/stew.jpg"],',
+  );
+  const STEW = 'https://recipes.example.test/stew';
+  const content = (f: Fake) => f.inserted[0]['content'] as { imagePath: string | null };
+  const uploads = (f: Fake) =>
+    f.calls.filter((c) => c.url.includes('/storage/v1/') && c.init?.method === 'POST');
+
+  it('copies the recipe photo into storage, as the owner', async () => {
+    const f = fake({ page: WITH_PHOTO, photo: JPEG });
+    await handleImport({ url: STEW }, AUTH, f.deps);
+    expect(f.photoFetches).toEqual(['https://recipes.example.test/img/stew.jpg']);
+    expect(content(f).imagePath).toMatch(/^imports\/[0-9a-f-]{36}\.jpg$/);
+    const [upload] = uploads(f);
+    expect(upload.url).toBe(`${SUPABASE}/storage/v1/object/recipe-photos/${content(f).imagePath}`);
+    const headers = new Headers(upload.init?.headers);
+    expect(headers.get('Authorization')).toBe(AUTH);
+    expect(headers.get('Content-Type')).toBe('image/jpeg');
+  });
+
+  it('starts without a photo when it is missing, not an image, or fails to store', async () => {
+    for (const options of [
+      { page: WITH_PHOTO },
+      { page: WITH_PHOTO, photo: new TextEncoder().encode('<html>not found</html>') },
+      { page: WITH_PHOTO, photo: JPEG, uploadStatus: 403 },
+      { photo: JPEG },
+    ]) {
+      const f = fake(options);
+      const answer = await handleImport({ url: STEW }, AUTH, f.deps);
+      expect(answer.body).toEqual({ result: 'created', draftId: 'new-draft' });
+      expect(content(f).imagePath).toBeNull();
+    }
+  });
+
+  it('removes the photo when another tab imported the link first', async () => {
+    const f = fake({ page: WITH_PHOTO, photo: JPEG, insertStatus: 409 });
+    await handleImport({ url: STEW }, AUTH, f.deps);
+    const removed = f.calls.filter((c) => c.init?.method === 'DELETE');
+    expect(removed.map((c) => c.url)).toEqual([uploads(f)[0].url]);
+  });
+
+  it('takes no photo for pasted text or a Claude card', async () => {
+    const f = fake({ page: WITH_PHOTO, photo: JPEG });
+    await handleImport({ url: 'https://claude.ai/public/artifacts/abc' }, AUTH, f.deps);
+    await handleImport(
+      { text: 'Test Rice\nIngredients\n1 cup rice\nSteps\nCook it.' },
+      AUTH,
+      f.deps,
+    );
+    expect(f.photoFetches).toEqual([]);
   });
 });
 

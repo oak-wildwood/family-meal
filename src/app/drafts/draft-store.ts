@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { PHOTO_BUCKET } from '../recipes/recipe-store';
 import { SUPABASE_CONFIG } from '../supabase-config';
 import { progressOf } from './draft-progress';
 import { Draft, DraftContent, DraftOriginal, DraftSummary, SourceKind } from './draft.model';
@@ -111,6 +112,25 @@ export class DraftStore {
         { headers: { ...(await this.auth.headers()), Prefer: 'return=minimal' } },
       ),
     );
+  }
+
+  /**
+   * Stores a photo the owner chose (a JPEG from preparePhoto) in the `recipe-photos` bucket
+   * and hands back its path, for the draft's `imagePath`.
+   */
+  async uploadPhoto(photo: Blob): Promise<string> {
+    const path = `uploads/${crypto.randomUUID()}.jpg`;
+    await firstValueFrom(
+      this.http.post(`${this.config.url}/storage/v1/object/${PHOTO_BUCKET}/${path}`, photo, {
+        headers: {
+          ...(await this.auth.headers()),
+          'Content-Type': 'image/jpeg',
+          'Cache-Control': 'max-age=31536000',
+          'x-upsert': 'false',
+        },
+      }),
+    );
+    return path;
   }
 
   /** Deletes the draft and hands back the row, so the undo toast can put it back. */

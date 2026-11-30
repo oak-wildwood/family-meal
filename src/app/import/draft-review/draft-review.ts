@@ -65,12 +65,17 @@ export class DraftReview {
   /** The site's existing tags, offered first. */
   readonly knownTags = input<readonly string[]>([]);
   readonly draftsPath = input('/admin');
+  /** Where the draft's photo can be seen, once it has one. */
+  readonly photoUrl = input<string | null>(null);
+  /** While a chosen photo is uploading. */
+  readonly photoBusy = input(false);
 
   readonly contentChange = output<DraftContent>();
   readonly preview = output<void>();
   readonly publish = output<void>();
   readonly addTag = output<void>();
   readonly addPhoto = output<void>();
+  readonly removePhoto = output<void>();
   readonly renameGroup = output<string>();
 
   private readonly doc = inject(DOCUMENT);
@@ -89,6 +94,15 @@ export class DraftReview {
     } catch {
       return credit;
     }
+  });
+
+  /** Imported photos are stored under `imports/` (src/server/import/photo.ts). */
+  protected readonly photoHint = computed(() => {
+    const path = this.content().imagePath;
+    if (!path) return 'Optional. Fine to leave empty.';
+    if (!path.startsWith('imports/')) return 'Your photo.';
+    const host = this.creditHost();
+    return host ? `From ${host}. Swap in your own when you can.` : 'From the recipe’s page.';
   });
 
   protected readonly groups = computed<IngredientGroupView[]>(() => {

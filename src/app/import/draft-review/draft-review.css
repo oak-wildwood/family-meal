@@ -457,6 +457,15 @@ button.summary-row {
   color: var(--muted);
 }
 
+.photo-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--chip);
+}
+
 .photo-title,
 .credit {
   font-weight: 600;
