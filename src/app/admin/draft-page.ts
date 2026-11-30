@@ -146,6 +146,8 @@ export class DraftPage implements OnInit {
   }
 
   private saveFailed = false;
+  /** The message the last failed photo left, so a later success clears only that. */
+  private photoProblem: string | null = null;
 
   ngOnInit(): void {
     this.autosave.set(new Autosave(this.store, this.id()).bindTo(this.destroyRef));
@@ -179,13 +181,15 @@ export class DraftPage implements OnInit {
     try {
       const path = await this.store.uploadPhoto(await preparePhoto(file));
       this.setPhoto(path);
-      this.problem.set(null);
+      // Only the photo's own problem: a save error showing meanwhile still holds.
+      if (this.problem() === this.photoProblem) this.problem.set(null);
+      this.photoProblem = null;
     } catch (e) {
-      this.problem.set(
+      this.photoProblem =
         e instanceof PhotoFileError
           ? e.message
-          : 'The photo couldn’t be added. Check your connection and try again.',
-      );
+          : 'The photo couldn’t be added. Check your connection and try again.';
+      this.problem.set(this.photoProblem);
     } finally {
       this.photoBusy.set(false);
     }

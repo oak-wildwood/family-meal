@@ -61,6 +61,24 @@ function setup() {
 }
 
 describe('DraftStore', () => {
+  it('stores a chosen photo under uploads/ as the owner', async () => {
+    const { store, http } = setup();
+    const photo = new Blob(['x'], { type: 'image/jpeg' });
+    const stored = store.uploadPhoto(photo);
+    await tick();
+    const req = http.expectOne((r) =>
+      r.url.startsWith(`${SUPABASE}/storage/v1/object/recipe-photos/uploads/`),
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.url).toMatch(/\/uploads\/[0-9a-f-]{36}\.jpg$/);
+    expect(req.request.body).toBe(photo);
+    expect(req.request.headers.get('Authorization')).toBe('Bearer owner-token');
+    expect(req.request.headers.get('Content-Type')).toBe('image/jpeg');
+    expect(req.request.headers.get('x-upsert')).toBe('false');
+    req.flush({ Key: 'x' });
+    expect(await stored).toBe(req.request.url.split('/recipe-photos/')[1]);
+  });
+
   it('lists unpublished drafts, newest first, with what is left on each', async () => {
     const { store, http } = setup();
     const list = store.list();
