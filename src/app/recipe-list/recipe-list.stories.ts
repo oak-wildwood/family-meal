@@ -38,7 +38,7 @@ export const Loading: Story = { decorators: [withHttp(neverRespond)] };
 /** The database is unreachable. */
 export const LoadFailed: Story = { decorators: [withHttp(failWith(503))] };
 
-/** The owner is signed in, so the header links to the import screen. */
+/** The owner is signed in, so an Add recipe button links to the import screen. */
 export const SignedIn: Story = {
   decorators: [
     withHttp(respondWith(summaryRows)),

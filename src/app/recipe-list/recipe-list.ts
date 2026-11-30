@@ -36,15 +36,18 @@ export class RecipeList {
   private readonly store = inject(RecipeStore);
   private readonly auth = inject(AuthService);
 
+  /** Set after the first render in the browser, so hydration matches the server's HTML. */
+  private readonly hydrated = signal(false);
+
   /**
-   * True once the browser shows the owner is signed in, for the Add recipe link. The
-   * server has no session, so it renders without the link; setting this after the first
-   * render keeps hydration matching the server's HTML.
+   * Whether to show the Add recipe button. The server has no session, so it renders
+   * without the button; it appears once hydrated if the owner is signed in, and goes
+   * away if the session ends.
    */
-  protected readonly owner = signal(false);
+  protected readonly owner = computed(() => this.hydrated() && this.auth.signedIn());
 
   constructor() {
-    afterNextRender(() => this.owner.set(this.auth.signedIn()));
+    afterNextRender(() => this.hydrated.set(true));
   }
 
   protected readonly recipes = httpResource<RecipeSummary[]>(() => this.store.listRequest(), {
