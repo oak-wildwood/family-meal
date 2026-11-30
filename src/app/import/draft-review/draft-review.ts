@@ -123,6 +123,9 @@ export class DraftReview {
   protected readonly stepsToRewrite = computed(
     () => this.progress().copied.filter((t) => t.kind === 'step').length,
   );
+  protected readonly emptySteps = computed(
+    () => this.progress().empty.filter((t) => t.kind === 'step').length,
+  );
   protected readonly guessCount = computed(() => this.progress().toConfirm.length);
   protected readonly descriptionCopied = computed(() =>
     [...this.progress().copied, ...this.progress().empty].some((t) => t.kind === 'description'),

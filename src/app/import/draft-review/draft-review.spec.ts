@@ -100,4 +100,15 @@ describe('DraftReview', () => {
     expect(pills).toContain('Needs your words');
     expect(pills).toContain('Empty');
   });
+
+  it('counts an empty step in the Steps header instead of "All in your words"', () => {
+    const steps = reviewDraft.content.steps.map((s, i) => ({
+      ...s,
+      text: i === 0 ? '' : `My step ${i}`,
+    }));
+    const { el } = render({ ...reviewDraft, content: { ...reviewDraft.content, steps } });
+    const head = el.querySelector('#draft-steps .section-head')?.textContent ?? '';
+    expect(head).toContain('1 empty');
+    expect(head).not.toContain('All in your words');
+  });
 });

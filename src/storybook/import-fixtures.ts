@@ -35,7 +35,7 @@ Simmer the lentils until tender…`;
 export const storyToday = new Date(2026, 10, 24, 18, 0);
 
 /** Progress with `left` ingredient lines still to confirm, for the drafts list rows. */
-function stepsLeft(left: number): DraftProgress {
+function ingredientsLeft(left: number): DraftProgress {
   return {
     copied: [],
     empty: [],
@@ -54,7 +54,7 @@ export const draftList: DraftSummary[] = [
     sourceKind: 'site',
     sourceUrl: 'https://example.com/recipes/herby-lentil-salad',
     createdAt: new Date(2026, 10, 24, 9, 0).toISOString(),
-    progress: stepsLeft(6),
+    progress: ingredientsLeft(6),
   },
   {
     id: 'draft-miso-noodles',
@@ -62,7 +62,7 @@ export const draftList: DraftSummary[] = [
     sourceKind: 'claude-card',
     sourceUrl: 'https://claude.ai/public/artifacts/example',
     createdAt: new Date(2026, 10, 22, 12, 0).toISOString(),
-    progress: stepsLeft(0),
+    progress: ingredientsLeft(0),
   },
   {
     id: 'draft-gnocchi',
@@ -70,7 +70,7 @@ export const draftList: DraftSummary[] = [
     sourceKind: 'site',
     sourceUrl: 'https://example.org/sheet-pan-gnocchi',
     createdAt: new Date(2026, 10, 20, 12, 0).toISOString(),
-    progress: stepsLeft(2),
+    progress: ingredientsLeft(2),
   },
   {
     id: 'draft-oats',
@@ -78,7 +78,7 @@ export const draftList: DraftSummary[] = [
     sourceKind: 'pasted',
     sourceUrl: null,
     createdAt: new Date(2026, 10, 14, 12, 0).toISOString(),
-    progress: stepsLeft(1),
+    progress: ingredientsLeft(1),
   },
 ];
 
@@ -118,5 +118,5 @@ export const lentilSaladRecipe: Recipe = {
 export const lentilSaladDraft: DraftSummary = {
   ...draftList[0],
   createdAt: new Date(2026, 10, 22, 12, 0).toISOString(),
-  progress: stepsLeft(3),
+  progress: ingredientsLeft(3),
 };
