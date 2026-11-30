@@ -39,11 +39,14 @@ const STAGE_MS = 1200;
         (back)="leavePasting()"
       />
     } @else {
+      @if (problem(); as message) {
+        <p class="notice" role="alert">{{ message }}</p>
+      }
       <app-import-link
         [state]="state()"
         (importLink)="importLink($event)"
         (pasteText)="startPasting()"
-        (changeLink)="state.set({ kind: 'empty' })"
+        (changeLink)="problem.set(null); state.set({ kind: 'empty' })"
         (retry)="retry()"
         (cancel)="cancel()"
         (openDraft)="openDraft($event)"
@@ -77,7 +80,11 @@ export class ImportPage {
     return text && !shared.url ? { text, source: '' } : null;
   });
 
-  /** Why the pasted text didn't make a draft. */
+  /**
+   * Why the pasted text didn't make a draft, or why a link import failed on our side
+   * (drafts unavailable, offline). A site that refused the fetch is the blocked state
+   * instead, so the owner isn't told a site turned us away when it never got asked.
+   */
   protected readonly problem = signal<string | null>(null);
 
   /** Bumped on every import and on Cancel, so an answer that arrives late is dropped. */
@@ -94,6 +101,7 @@ export class ImportPage {
     const title = current.kind === 'shared' && current.url === url ? current.title : null;
     this.lastUrl = { url, title };
     const attempt = ++this.attempt;
+    this.problem.set(null);
     this.state.set({ kind: 'importing', url, title, stage: 0 });
     this.startTicker();
     let result: ImportResult;
@@ -103,8 +111,10 @@ export class ImportPage {
       if (attempt !== this.attempt) return;
       this.stopTicker();
       const failed = await this.stateForError(error);
-      if (failed && attempt === this.attempt)
-        this.state.set({ kind: 'blocked', url, detail: failed });
+      if (failed && attempt === this.attempt) {
+        this.problem.set(failed);
+        this.state.set({ kind: 'shared', url, title });
+      }
       return;
     }
     // Cancel was tapped while the server worked: drop the answer, and don't navigate.
@@ -161,6 +171,7 @@ export class ImportPage {
 
   protected cancel(): void {
     this.attempt++;
+    this.problem.set(null);
     this.stopTicker();
     const last = this.lastUrl;
     this.state.set(last ? { kind: 'shared', url: last.url, title: last.title } : { kind: 'empty' });

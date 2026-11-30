@@ -114,6 +114,20 @@ describe('ImportPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/admin/sign-in'], expect.anything());
   });
 
+  it('says drafts are unavailable instead of blaming the site, and keeps the link', async () => {
+    const { el, importer, tapImport } = render(async () => {
+      throw new ImportError(
+        'unavailable',
+        'Drafts are unavailable right now. Try again in a minute.',
+      );
+    }, shared);
+    await tapImport();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Drafts are unavailable');
+    expect(el.textContent).not.toContain("didn't let us in");
+    await tapImport();
+    expect(importer.fromLink).toHaveBeenCalledTimes(2);
+  });
+
   it('drops an answer that arrives after Cancel', async () => {
     let answer!: (r: ImportResult) => void;
     const { fixture, el, navigate } = render(() => new Promise((r) => (answer = r)), shared);
