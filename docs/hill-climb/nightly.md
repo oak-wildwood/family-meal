@@ -79,7 +79,9 @@ Then:
    `cp node_modules/.cache/hill/score.json /tmp/hill-base.json`. Record the score.
 3. Try, keep or revert, again and again:
    1. Pick a target: a state with broken gates first, then a state with no story (board order),
-      then the lowest similarity. Look at its board image and story image in
+      then the lowest similarity. Skip the states in `docs/hill-climb/accepted.json` unless a
+      gate broke on them: Oak has accepted those as close enough to the design, and the scorer
+      leaves them out of its list of worst states. Never edit that file; it is Oak's. Look at its board image and story image in
       `node_modules/.cache/hill/refs/` and `shots/`, and decide one focused change.
    2. Make the change. `npx ng test --watch=false` for any spec you touched.
    3. `npm run build-storybook && node $T/scripts/hill/score.mjs --compare /tmp/hill-base.json`.
@@ -92,7 +94,8 @@ src/storybook`) and note what you tried so you don't repeat it.
 4. Stop trying when any of these happens:
    - 60 tries tonight, or 6 hours since you started;
    - 8 rejects in a row;
-   - every state at similarity 0.9 or above with no gate broken;
+   - every state not in `accepted.json` at similarity 0.85 or above, with no gate broken
+     anywhere (a correct match tops out near 0.88);
    - the guard said the PR is full (step 3.4), or its `left` figure is under 5k, since few
      changes are that small;
    - a usage or rate limit error. Then don't open or merge anything new; push the branch as it
@@ -117,8 +120,13 @@ src/storybook`) and note what you tried so you don't repeat it.
   go over, push the fixes that fit, leave the PR open, comment why, and stop. Request a second
   review only if the fixes changed behavior or structure, not for wording or small cleanups.
   Reply on each finding you decline, saying why.
-- Squash-merge when `check`, `secrets`, `conventional` and `storybook` are green and Flytrap has
-  nothing actionable left. Oak authorized merging hill-climb PRs on these terms.
+- Squash-merge when `check`, `secrets`, `conventional` and `storybook` are green, Chromatic's
+  `UI Tests` status is green, and Flytrap has nothing actionable left. Oak authorized merging
+  hill-climb PRs on these terms. `UI Tests` stays pending until Oak accepts the night's visual
+  changes in Chromatic: that is his review of how the screens look, story by story. While it is
+  pending, leave the PR open and say in the PR (one comment) that it waits on his Chromatic
+  review, with the link. If he denies a change, it's out: revert the commits behind the denied
+  stories, rescore, and push, then wait for his review again.
 - A red `secrets` check: stop at once, don't push a fix over it, and leave the PR for Oak.
 - Anything else you can't get green in three tries: leave the PR open, comment why, and stop.
 
