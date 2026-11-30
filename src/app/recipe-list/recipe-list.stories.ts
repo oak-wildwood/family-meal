@@ -3,6 +3,7 @@ import { storyRouter } from '../../storybook/router';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { summaryRows } from '../../storybook/fixtures';
 import { failWith, neverRespond, respondWith, storySupabaseConfig } from '../../storybook/http';
+import { AuthService } from '../auth/auth.service';
 import { RecipeList } from './recipe-list';
 
 const meta: Meta<RecipeList> = {
@@ -36,3 +37,13 @@ export const Loading: Story = { decorators: [withHttp(neverRespond)] };
 
 /** The database is unreachable. */
 export const LoadFailed: Story = { decorators: [withHttp(failWith(503))] };
+
+/** The owner is signed in, so an Add recipe button links to the import screen. */
+export const SignedIn: Story = {
+  decorators: [
+    withHttp(respondWith(summaryRows)),
+    applicationConfig({
+      providers: [{ provide: AuthService, useValue: { signedIn: () => true } }],
+    }),
+  ],
+};

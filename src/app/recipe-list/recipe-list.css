@@ -7,6 +7,27 @@
   padding: max(28px, env(safe-area-inset-top)) 0 12px;
 }
 
+/*
+ * The owner's way into import where there's no share sheet (iPhone, or not installed).
+ * Fixed bottom right, clear of the theme toggle top right; the host's bottom padding
+ * keeps the last row from hiding under it.
+ */
+:host:has(.add) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.add {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 5;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+
 .wordmark {
   display: flex;
   align-items: center;

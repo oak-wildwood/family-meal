@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { RecipeSummaryRow } from '../recipes/recipe-store';
 import { SUPABASE_CONFIG } from '../supabase-config';
 import { RecipeList } from './recipe-list';
@@ -57,6 +58,7 @@ describe('RecipeList', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
+        { provide: AuthService, useValue: { signedIn: () => false } },
       ],
     });
     fixture = TestBed.createComponent(RecipeList);
@@ -112,5 +114,33 @@ describe('RecipeList', () => {
     el.querySelector<HTMLButtonElement>('.empty button')!.click();
     await fixture.whenStable();
     expect(names().length).toBe(3);
+  });
+
+  it('hides the Add recipe link from visitors', () => {
+    expect(el.querySelector('a.add')).toBeNull();
+  });
+});
+
+describe('RecipeList, signed in as the owner', () => {
+  it('links to the import screen', async () => {
+    TestBed.configureTestingModule({
+      imports: [RecipeList],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
+        { provide: AuthService, useValue: { signedIn: () => true } },
+      ],
+    });
+    const fixture = TestBed.createComponent(RecipeList);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.url.startsWith('https://p.example.test/rest/v1/recipes?'))
+      .flush(ROWS);
+    await fixture.whenStable();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a.add');
+    expect(link?.textContent?.trim()).toBe('Add recipe');
+    expect(link?.getAttribute('href')).toBe('/admin/import');
   });
 });
