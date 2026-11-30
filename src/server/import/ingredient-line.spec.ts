@@ -25,13 +25,13 @@ describe('splitIngredientLine', () => {
     ['2 garlic cloves (, minced)', { qty: 2, item: 'garlic cloves, minced', sure: true }],
     [
       '30 g / 2 tbsp unsalted butter (, melted)',
-      { qty: 30, unit: 'g (2 tbsp)', item: 'unsalted butter, melted', sure: true },
+      { qty: 30, unit: 'g', item: 'unsalted butter, melted', sure: true },
     ],
     [
       '1 1/4 kg / 2.5 lb starchy potatoes (, Russet, Sebago, Maris Piper (Note 2))',
       {
         qty: 1.25,
-        unit: 'kg (2.5 lb)',
+        unit: 'kg',
         item: 'starchy potatoes, Russet, Sebago, Maris Piper',
         sure: true,
       },

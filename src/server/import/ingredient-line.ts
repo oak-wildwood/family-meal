@@ -201,13 +201,13 @@ export function splitIngredientLine(line: string): SplitLine {
     if (u) {
       unit = (u[1] + (u[2] ?? '')).replace(/\s+/g, ' ').trim();
       rest = rest.slice(u[0].length);
-      // A second measure after a slash ("30 g / 2 tbsp butter") goes in brackets after the
-      // first, the way "1 can (14 oz)" reads, so the item starts with the ingredient.
+      // A second measure after a slash ("30 g / 2 tbsp butter") is the same amount written
+      // another way. It is dropped: kept in the unit or the item it wouldn't change when the
+      // quantity does ("60 g (2 tbsp)"). The draft keeps the source line as `original`.
       const alt = !u[2] && rest.match(ALT_MEASURE);
       if (alt) {
         const altUnit = rest.slice(alt[0].length).match(UNIT);
         if (altUnit && !altUnit[2]) {
-          unit += ` (${alt[1].trim()} ${altUnit[1]})`;
           rest = rest.slice(alt[0].length + altUnit[0].length);
         }
       }
