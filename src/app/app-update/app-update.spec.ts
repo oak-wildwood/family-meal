@@ -87,6 +87,17 @@ describe('AppUpdate', () => {
     expect(app.visible()).toBe(true);
   });
 
+  it('offers a version that was already installing when the page loaded', async () => {
+    const container = new FakeContainer();
+    const worker = new FakeWorker();
+    worker.state = 'installing';
+    container.registration.installing = worker;
+    const { app } = setup(container);
+    await settle();
+    worker.becomes('installed');
+    expect(app.visible()).toBe(true);
+  });
+
   it('offers nothing on the first install, when no worker controls the page yet', async () => {
     const container = new FakeContainer();
     container.controller = null;
@@ -162,6 +173,17 @@ describe('AppUpdate', () => {
     expect(app.reloading()).toBe(true);
     vi.advanceTimersByTime(1);
     expect(app.reloading()).toBe(false);
+  });
+
+  it('still reloads when the takeover comes after the button is given back', async () => {
+    const { app, container, reload } = setup();
+    await settle();
+    await newVersion(container);
+    vi.useFakeTimers();
+    app.update();
+    vi.advanceTimersByTime(RELOAD_GIVE_UP_MS);
+    container.dispatchEvent(new Event('controllerchange'));
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the spinner up briefly when the worker is gone', async () => {

@@ -41,6 +41,8 @@ export class AppUpdate {
   private readonly doc = inject(DOCUMENT);
 
   private readonly waiting = signal<ServiceWorker | null>(null);
+  /** The reader tapped Update: reload whenever the new version takes over, even late. */
+  private requested = false;
   /** "Later" hides the toast until the app is opened again. */
   private readonly dismissed = signal(false);
 
@@ -59,6 +61,7 @@ export class AppUpdate {
     const worker = this.waiting();
     if (!worker || this.reloading()) return;
     this.reloading.set(true);
+    this.requested = true;
     // Another tab already let it take over: this page only needs the reload.
     if (worker.state === 'activated' || worker.state === 'redundant') {
       this.reloadPage();
@@ -69,6 +72,7 @@ export class AppUpdate {
       worker.postMessage({ type: 'skip-waiting' });
       setTimeout(() => this.reloading.set(false), RELOAD_GIVE_UP_MS);
     } catch {
+      this.requested = false;
       const left = Math.max(0, MIN_SPINNER_MS - (Date.now() - startedAt));
       setTimeout(() => this.reloading.set(false), left);
     }
@@ -82,17 +86,19 @@ export class AppUpdate {
     const offer = (worker: ServiceWorker | null) => {
       if (worker && container.controller) this.waiting.set(worker);
     };
-    offer(registration.waiting);
-    registration.addEventListener('updatefound', () => {
-      const worker = registration.installing;
+    const track = (worker: ServiceWorker | null) =>
       worker?.addEventListener('statechange', () => {
         if (worker.state === 'installed') offer(worker);
       });
-    });
+    offer(registration.waiting);
+    // The browser checks for a new worker as the page loads, so one may already be installing.
+    track(registration.installing);
+    registration.addEventListener('updatefound', () => track(registration.installing));
 
-    // Only the tab that asked reloads; another tab's Update leaves this one alone.
+    // Only the tab that asked reloads; another tab's Update leaves this one alone. The
+    // give-up timer only returns the button, so a takeover that comes late still reloads.
     container.addEventListener('controllerchange', () => {
-      if (this.reloading()) this.reloadPage();
+      if (this.requested) this.reloadPage();
     });
 
     // An installed app can stay open for days, so look again each time it comes back.
