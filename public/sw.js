@@ -13,8 +13,15 @@
  * (main.ts, RecipeStore.offlineSync); the worker can't work them out itself.
  *
  * AnyList is unaffected: it fetches pages server-side, where no worker runs.
+ *
+ * Updates: each deploy stamps BUILD (scripts/stamp-sw.mjs), so the browser sees a
+ * changed worker. The new one installs and then waits; the page shows an "Update
+ * ready" toast (src/app/app-update) and sends 'skip-waiting' when the reader taps
+ * Update. The very first install has nothing to wait for and takes over at once.
  */
 const VERSION = 'v4';
+// Replaced with the deploy's build id after `ng build`. Changing it is what makes an update.
+const BUILD = '__BUILD__';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL = ['/', '/share', '/offline.html', '/manifest.webmanifest'];
@@ -26,7 +33,6 @@ self.addEventListener('install', (event) => {
     (async () => {
       const pages = await caches.open(PAGES);
       await pages.addAll(SHELL);
-      await self.skipWaiting();
     })(),
   );
 });
@@ -43,9 +49,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// The page asks for this on every load, so recipes added since are saved too.
 self.addEventListener('message', (event) => {
+  // The page asks for this on every load, so recipes added since are saved too.
   if (event.data?.type === 'save-recipes') event.waitUntil(saveAllRecipes(event.data));
+  // The reader tapped Update: take over now, and the page reloads on controllerchange.
+  if (event.data?.type === 'skip-waiting') event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('fetch', (event) => {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "ng build && rm dist/family-meal/browser/index.csr.html",
+  "buildCommand": "npm run build && rm dist/family-meal/browser/index.csr.html",
   "outputDirectory": "dist/family-meal/browser",
   "functions": {
     "api/ssr.mjs": {
