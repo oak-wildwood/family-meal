@@ -34,17 +34,15 @@ Simmer the lentils until tender…`;
 /** "Today" in the stories, so relative dates don't change from day to day. */
 export const storyToday = new Date(2026, 10, 24, 18, 0);
 
-/** Progress with `left` steps still to rewrite, for the drafts list rows. */
+/** Progress with `left` ingredient lines still to confirm, for the drafts list rows. */
 function stepsLeft(left: number): DraftProgress {
   return {
-    mustChange: Array.from({ length: left }, (_, index) => ({ kind: 'step' as const, index })),
-    toConfirm: [],
+    copied: [],
+    toConfirm: Array.from({ length: left }, (_, index) => ({ kind: 'ingredient' as const, index })),
     gaps: [],
     left,
     canPublish: left === 0,
-    blockedReason: left
-      ? `Rewrite ${left} ${left === 1 ? 'step' : 'steps'} in your own words`
-      : null,
+    blockedReason: left ? `Confirm ${left} ${left === 1 ? 'ingredient' : 'ingredients'}` : null,
   };
 }
 

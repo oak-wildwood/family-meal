@@ -114,13 +114,13 @@ describe('PreviewPage', () => {
     const { el, tap } = await render({
       slugAvailable: async () => true,
       publish: async () => {
-        throw new PublishError('copied_text', 'Rewrite the description in your own words.');
+        throw new PublishError('unconfirmed_ingredient', 'Confirm 1 ingredient.');
       },
     });
     await tap('app-draft-preview button', 'Publish');
     await tap('app-publish-sheet button', 'Publish');
     expect(el.querySelector('app-publish-sheet')).toBeNull();
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('own words');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Confirm 1 ingredient');
   });
 
   it('opens with the publish sheet up when Publish was tapped on the review', async () => {

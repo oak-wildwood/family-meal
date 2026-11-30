@@ -2,7 +2,7 @@ import type { DraftProgress } from '../../drafts/draft.model';
 import { summaryLines } from './summary-text';
 
 const none: DraftProgress = {
-  mustChange: [],
+  copied: [],
   toConfirm: [],
   gaps: [],
   left: 0,
@@ -15,27 +15,40 @@ describe('summaryLines', () => {
     expect(summaryLines(none)).toEqual([]);
   });
 
-  it('names the description and counts the steps to rewrite', () => {
+  it('names the copied description and steps as optional', () => {
     const [line] = summaryLines({
       ...none,
-      mustChange: [{ kind: 'description' }, { kind: 'step', index: 2 }, { kind: 'step', index: 3 }],
+      copied: [{ kind: 'description' }, { kind: 'step', index: 2 }, { kind: 'step', index: 3 }],
     });
     expect(line).toEqual({
       kind: 'rewrite',
-      text: 'Description and 2 steps to rewrite',
-      sub: 'Required to publish',
+      text: "Description and 2 steps in the source's words",
+      sub: 'Optional. Rewrite if you like',
     });
   });
 
   it('counts one step without a plural', () => {
-    expect(summaryLines({ ...none, mustChange: [{ kind: 'step', index: 0 }] })[0].text).toBe(
-      '1 step to rewrite',
+    expect(summaryLines({ ...none, copied: [{ kind: 'step', index: 0 }] })[0].text).toBe(
+      "1 step in the source's words",
     );
   });
 
   it('counts the guesses to confirm', () => {
     const lines = summaryLines({ ...none, toConfirm: [{ kind: 'ingredient', index: 1 }] });
-    expect(lines[0].text).toBe('1 ingredient to confirm');
+    expect(lines[0]).toEqual({
+      kind: 'guess',
+      text: '1 ingredient to confirm',
+      sub: 'Required to publish',
+    });
+  });
+
+  it('puts the optional rewrite line last', () => {
+    const lines = summaryLines({
+      ...none,
+      copied: [{ kind: 'step', index: 0 }],
+      toConfirm: [{ kind: 'ingredient', index: 1 }],
+    });
+    expect(lines.map((l) => l.kind)).toEqual(['guess', 'rewrite']);
   });
 
   it('lists the missing details', () => {

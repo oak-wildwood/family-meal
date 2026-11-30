@@ -10,8 +10,8 @@ import {
 
 /**
  * How text is compared with the original: case, spacing and a trailing full stop
- * don't make a rewrite. `publish_draft` (supabase/migrations) compares the same way in the database,
- * so the button and the database agree on what is still copied.
+ * don't make a rewrite. Copied text no longer blocks Publish (Oak, 2026-11-30); the screen
+ * only marks it, so a rewrite stays an option.
  */
 export function normalizeText(text: string | null | undefined): string {
   return (text ?? '')
@@ -31,9 +31,10 @@ function isCopied(text: string, originals: readonly string[]): boolean {
 
 /**
  * Everything the summary, the drafts list and the Publish button say about a draft.
- * Publish waits for the rewrites, a standard name on every ingredient line, servings
- * and the three times (#61; AnyList shows the times, and recipe:check requires them).
- * Category, tags and unconfirmed-but-named guesses are counted, but don't block.
+ * Publish waits for every ingredient line to be confirmed, words in the description and
+ * every step, servings and the three times (#61; AnyList shows the times, and recipe:check
+ * requires them). `publish_draft` (supabase/migrations) checks the same things.
+ * Text still in the source's words, category and tags are counted, but don't block.
  */
 export function draftProgress(
   content: DraftContent,
@@ -44,17 +45,16 @@ export function draftProgress(
   const originalDescription = original.description ? [original.description] : [];
   const mayVouch = sourceKind === 'claude-card';
 
-  const mustChange: DraftTarget[] = [];
-  if (isCopied(content.description, originalDescription)) mustChange.push({ kind: 'description' });
+  const copied: DraftTarget[] = [];
+  if (isCopied(content.description, originalDescription)) copied.push({ kind: 'description' });
   content.steps.forEach((step, index) => {
     const vouched = mayVouch && step.writtenByOwner && normalizeText(step.text) !== '';
-    if (!vouched && isCopied(step.text, originalSteps)) mustChange.push({ kind: 'step', index });
+    if (!vouched && isCopied(step.text, originalSteps)) copied.push({ kind: 'step', index });
   });
+  const emptySteps = content.steps.filter((s) => normalizeText(s.text) === '').length;
 
-  const unnamed: DraftTarget[] = [];
   const toConfirm: DraftTarget[] = [];
   content.ingredients.forEach((line, index) => {
-    if (!line.ingredientName?.trim()) unnamed.push({ kind: 'ingredient', index });
     if (!line.ingredientName?.trim() || !line.confirmed)
       toConfirm.push({ kind: 'ingredient', index });
   });
@@ -75,17 +75,17 @@ export function draftProgress(
     !content.name.trim() && 'Add a name',
     content.ingredients.length === 0 && 'Add an ingredient',
     content.steps.length === 0 && 'Add a step',
-    mustChange.length > 0 && rewriteReason(mustChange),
-    unnamed.length > 0 &&
-      countOf(unnamed.length, 'ingredient needs', 'ingredients need') + ' a name',
+    normalizeText(content.description) === '' && 'Add a description',
+    emptySteps > 0 && `Add words to ${countOf(emptySteps, 'empty step', 'empty steps')}`,
+    toConfirm.length > 0 && `Confirm ${countOf(toConfirm.length, 'ingredient', 'ingredients')}`,
     requiredGaps > 0 && missingReason(gaps),
   ].filter((r): r is string => !!r);
 
   return {
-    mustChange,
+    copied,
     toConfirm,
     gaps,
-    left: mustChange.length + toConfirm.length + gaps.length,
+    left: copied.length + toConfirm.length + gaps.length,
     canPublish: reasons.length === 0,
     blockedReason: reasons.length ? reasons.join(' · ') : null,
   };
@@ -96,16 +96,6 @@ export function progressOf(
   draft: Pick<Draft, 'content' | 'original' | 'sourceKind'>,
 ): DraftProgress {
   return draftProgress(draft.content, draft.original, draft.sourceKind);
-}
-
-function rewriteReason(mustChange: DraftTarget[]): string {
-  const steps = mustChange.filter((t) => t.kind === 'step').length;
-  const description = mustChange.some((t) => t.kind === 'description');
-  const parts = [
-    description && 'the description',
-    steps > 0 && countOf(steps, 'step', 'steps'),
-  ].filter(Boolean);
-  return `Rewrite ${parts.join(' and ')} in your own words`;
 }
 
 function missingReason(gaps: DraftProgress['gaps']): string {

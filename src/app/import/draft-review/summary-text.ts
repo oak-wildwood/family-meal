@@ -20,31 +20,18 @@ const TIMES: readonly DetailField[] = ['prepMinutes', 'cookMinutes', 'totalMinut
 
 /**
  * The summary's lines, one per field kind with anything left:
- * "Description and 3 steps to rewrite", "2 ingredients to confirm",
- * "Cook time and category missing".
+ * "2 ingredients to confirm", "Cook time and category missing",
+ * "Description and 3 steps in the source's words" (optional, so it comes last).
  */
 export function summaryLines(progress: DraftProgress): SummaryLine[] {
   const lines: SummaryLine[] = [];
-
-  const steps = progress.mustChange.filter((t) => t.kind === 'step').length;
-  const description = progress.mustChange.some((t) => t.kind === 'description');
-  if (description || steps) {
-    const parts = [description && 'description', steps && count(steps, 'step', 'steps')].filter(
-      (p): p is string => !!p,
-    );
-    lines.push({
-      kind: 'rewrite',
-      text: capitalize(`${parts.join(' and ')} to rewrite`),
-      sub: 'Required to publish',
-    });
-  }
 
   const guesses = progress.toConfirm.length;
   if (guesses) {
     lines.push({
       kind: 'guess',
       text: `${count(guesses, 'ingredient', 'ingredients')} to confirm`,
-      sub: 'Check the pantry names',
+      sub: 'Required to publish',
     });
   }
 
@@ -59,6 +46,19 @@ export function summaryLines(progress: DraftProgress): SummaryLine[] {
         : required
           ? 'Required to publish'
           : 'Optional',
+    });
+  }
+
+  const steps = progress.copied.filter((t) => t.kind === 'step').length;
+  const description = progress.copied.some((t) => t.kind === 'description');
+  if (description || steps) {
+    const parts = [description && 'description', steps && count(steps, 'step', 'steps')].filter(
+      (p): p is string => !!p,
+    );
+    lines.push({
+      kind: 'rewrite',
+      text: capitalize(`${parts.join(' and ')} in the source's words`),
+      sub: 'Optional. Rewrite if you like',
     });
   }
 

@@ -35,9 +35,10 @@ interface IngredientGroupView {
 }
 
 /**
- * Draft review, the heart of the import (#61, board "Draft review"): the owner rewrites the
- * copied description and steps, confirms the ingredient guesses and fills the gaps, with a
- * summary of what's left on top and Publish held back until nothing must change.
+ * Draft review, the heart of the import (#61, board "Draft review"): the owner confirms the
+ * ingredient guesses and fills the gaps, and may rewrite the copied description and steps,
+ * with a summary of what's left on top and Publish held back until the ingredients are
+ * confirmed and the required details are in.
  *
  * Controlled: every edit goes out through `contentChange`, and the feature work saves it and
  * passes the draft and its progress (draftProgress) back in.
@@ -117,11 +118,11 @@ export class DraftReview {
   });
 
   protected readonly stepsToRewrite = computed(
-    () => this.progress().mustChange.filter((t) => t.kind === 'step').length,
+    () => this.progress().copied.filter((t) => t.kind === 'step').length,
   );
   protected readonly guessCount = computed(() => this.progress().toConfirm.length);
   protected readonly descriptionCopied = computed(() =>
-    this.progress().mustChange.some((t) => t.kind === 'description'),
+    this.progress().copied.some((t) => t.kind === 'description'),
   );
   /** draftProgress counts an empty field as copied; the screen asks for words instead. */
   protected readonly descriptionEmpty = computed(() => !this.content().description.trim());
@@ -155,7 +156,7 @@ export class DraftReview {
   }
 
   protected isStepCopied(index: number): boolean {
-    return this.progress().mustChange.some((t) => t.kind === 'step' && t.index === index);
+    return this.progress().copied.some((t) => t.kind === 'step' && t.index === index);
   }
 
   protected isGuess(index: number): boolean {
@@ -166,7 +167,7 @@ export class DraftReview {
     return this.progress().gaps.some((g) => g.field === field);
   }
 
-  /** Same text as the source, compared the way draftProgress and publish_draft compare it. */
+  /** Same text as the source, compared the way draftProgress compares it. */
   protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
     return !!original && normalizeText(text) === normalizeText(original);
   }
@@ -181,7 +182,7 @@ export class DraftReview {
     const p = this.progress();
     const target: DraftTarget | undefined =
       kind === 'rewrite'
-        ? p.mustChange[0]
+        ? p.copied[0]
         : kind === 'guess'
           ? p.toConfirm[0]
           : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };

@@ -90,11 +90,9 @@ describe('DraftStore', () => {
     req.flush([ROW]);
     const [summary] = await list;
     expect(summary).toMatchObject({ id: 'draft-1', name: 'Test Soup', sourceKind: 'site' });
-    expect(summary.progress.mustChange).toEqual([
-      { kind: 'description' },
-      { kind: 'step', index: 0 },
-    ]);
-    expect(summary.progress.canPublish).toBe(false);
+    expect(summary.progress.copied).toEqual([{ kind: 'description' }, { kind: 'step', index: 0 }]);
+    // Copied text is only a reminder; it doesn't hold Publish back.
+    expect(summary.progress.canPublish).toBe(true);
   });
 
   it('gets one draft, with the slug once it is published', async () => {
