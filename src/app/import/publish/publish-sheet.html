@@ -1,6 +1,7 @@
 <dialog
   #dialog
   class="sheet"
+  closedby="any"
   aria-labelledby="publish-title"
   (cancel)="$event.preventDefault(); dismiss.emit()"
 >
@@ -68,6 +69,9 @@
     >
       Publish recipe
     </button>
-    <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
+    <!-- While the link is taken the way on is picking another; the scrim or Back still closes. -->
+    @if (!taken()) {
+      <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
+    }
   </div>
 </dialog>
