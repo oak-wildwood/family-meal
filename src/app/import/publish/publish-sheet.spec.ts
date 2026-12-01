@@ -60,12 +60,30 @@ describe('PublishSheet', () => {
     expect(shown).toContain('Use lentil-salad-herby');
   });
 
-  it('closes on a tap outside the sheet', () => {
+  function sheet() {
     TestBed.configureTestingModule({ imports: [PublishSheet] });
     const fixture = TestBed.createComponent(PublishSheet);
     fixture.componentRef.setInput('slug', 'lentil-salad');
     fixture.detectChanges();
+    let dismissed = 0;
+    fixture.componentInstance.dismiss.subscribe(() => dismissed++);
     const dialog = (fixture.nativeElement as HTMLElement).querySelector('dialog')!;
-    expect(dialog.getAttribute('closedby')).toBe('any');
+    dialog.getBoundingClientRect = () => new DOMRect(0, 300, 360, 460);
+    return { dialog, dismissed: () => dismissed };
+  }
+
+  it('dismisses on a tap on the scrim above the sheet', () => {
+    const { dialog, dismissed } = sheet();
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 180, clientY: 100 }));
+    expect(dismissed()).toBe(1);
+  });
+
+  it('stays open on a tap inside the sheet', () => {
+    const { dialog, dismissed } = sheet();
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 180, clientY: 400 }));
+    dialog
+      .querySelector('h2')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 180, clientY: 100 }));
+    expect(dismissed()).toBe(0);
   });
 });

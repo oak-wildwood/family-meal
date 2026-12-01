@@ -1,9 +1,9 @@
 <dialog
   #dialog
   class="sheet"
-  closedby="any"
   aria-labelledby="publish-title"
   (cancel)="$event.preventDefault(); dismiss.emit()"
+  (click)="onSheetClick($event)"
 >
   <span class="grabber" aria-hidden="true"></span>
   <!-- Focus lands on the title, not the field, so the keyboard stays down until asked for. -->
@@ -69,7 +69,7 @@
     >
       Publish recipe
     </button>
-    <!-- While the link is taken the way on is picking another; the scrim or Back still closes. -->
+    <!-- While the link is taken the way on is picking another; a tap on the scrim or Back still closes. -->
     @if (!taken()) {
       <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
     }
