@@ -60,6 +60,12 @@ describe('PublishSheet', () => {
     expect(shown).toContain('Use lentil-salad-herby');
   });
 
+  function tap(target: Element, clientX: number, clientY: number) {
+    for (const type of ['pointerdown', 'click']) {
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY }));
+    }
+  }
+
   function sheet() {
     TestBed.configureTestingModule({ imports: [PublishSheet] });
     const fixture = TestBed.createComponent(PublishSheet);
@@ -74,8 +80,17 @@ describe('PublishSheet', () => {
 
   it('dismisses on a tap on the scrim above the sheet', () => {
     const { dialog, dismissed } = sheet();
-    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 180, clientY: 100 }));
+    tap(dialog, 180, 100);
     expect(dismissed()).toBe(1);
+  });
+
+  it('stays open when a press inside the sheet is released over the scrim', () => {
+    const { dialog, dismissed } = sheet();
+    dialog
+      .querySelector('input')!
+      .dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 180, clientY: 400 }));
+    dialog.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 180, clientY: 100 }));
+    expect(dismissed()).toBe(0);
   });
 
   it('stays open on a tap inside the sheet', () => {

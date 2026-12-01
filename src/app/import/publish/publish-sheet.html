@@ -3,6 +3,7 @@
   class="sheet"
   aria-labelledby="publish-title"
   (cancel)="$event.preventDefault(); dismiss.emit()"
+  (pointerdown)="pressedOnScrim = onScrim($event)"
   (click)="onSheetClick($event)"
 >
   <span class="grabber" aria-hidden="true"></span>
