@@ -114,6 +114,21 @@ describe('shortenIngredientLines', () => {
   it('leaves a step alone when it names no whole ingredient line', () => {
     expect(shortenIngredientLines('Melt the butter.', ['1 cup butter'])).toBe('Melt the butter.');
   });
+
+  it('skips a match inside a longer amount', () => {
+    expect(shortenIngredientLines('Add 1 1/2 cup sugar.', ['1/2 cup sugar'])).toBe(
+      'Add 1 1/2 cup sugar.',
+    );
+  });
+
+  it('keeps a sentence capitalized and never doubles "the"', () => {
+    expect(shortenIngredientLines('1/3 cup honey goes in last.', ['1/3 cup honey'])).toBe(
+      'The honey goes in last.',
+    );
+    expect(shortenIngredientLines('Stir. The 1/3 cup honey goes in.', ['1/3 cup honey'])).toBe(
+      'Stir. The honey goes in.',
+    );
+  });
 });
 
 describe('readMinutes', () => {

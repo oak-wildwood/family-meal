@@ -170,10 +170,21 @@ export function shortenIngredientLines(step: string, ingredients: readonly strin
   let text = step;
   for (const line of [...ingredients].sort((a, b) => b.length - a.length)) {
     const name = ingredientCore(line);
-    if (!name || line.length < 8 || !text.includes(line)) continue;
-    text = text.split(line).join(`the ${name}`);
+    if (!name || line.length < 8) continue;
+    // Not inside a longer amount: "1/2 cup sugar" is no match in "1 1/2 cup sugar".
+    const pattern = new RegExp(`(?<![\\w/.])(?<!\\d )${escapeRegExp(line)}`, 'g');
+    text = text.replace(pattern, (_match, offset: number, whole: string) => {
+      const before = whole.slice(0, offset);
+      if (/\bthe\s*$/i.test(before)) return name;
+      const startsSentence = /(^|[.!?]\s+)$/.test(before);
+      return `${startsSentence ? 'The' : 'the'} ${name}`;
+    });
   }
-  return text.replace(/\bthe the\b/gi, 'the');
+  return text;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** "1 3/4 cups brown sugar, firmly packed (~375 g)" → "brown sugar". */
