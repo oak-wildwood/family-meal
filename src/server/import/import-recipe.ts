@@ -197,7 +197,10 @@ export function cleanUrl(raw: string): { fetch: string; key: string } | null {
   return { fetch, key: url.href };
 }
 
-/** A card's canonical link (no /embed, query or fragment), or null for any other Claude link. */
+/**
+ * A card's canonical link (no /embed, query or fragment), or null for any other Claude link.
+ * api/claude-card.mjs accepts only this form; keep its CARD pattern in step.
+ */
 export function claudeCardUrl(url: string): string | null {
   const id = url.match(
     /^https:\/\/claude\.ai\/public\/artifacts\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/embed)?\/?(?:[?#].*)?$/i,

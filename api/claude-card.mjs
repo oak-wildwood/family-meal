@@ -12,10 +12,11 @@
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 
+// Keep in step with claudeCardUrl in src/server/import/import-recipe.ts, which builds the links.
 const CARD =
   /^https:\/\/claude\.ai\/public\/artifacts\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-/** How long to wait for the card to render, inside the function's 60 s. */
-const RENDER_MS = 25_000;
+/** The whole budget for loading the card and waiting for it to render, inside the function's 60 s. */
+const RENDER_MS = 28_000;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -45,8 +46,9 @@ export default async function handler(req, res) {
 /** True when the bearer token belongs to a signed-in Supabase user (the owner). */
 async function signedIn(authorization) {
   const token = /^Bearer\s+(\S+)$/i.exec(authorization ?? '')?.[1];
-  const base = process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
+  // Trimmed and without a trailing slash, as supabaseConfigFromEnv reads them for the SSR server.
+  const base = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const anonKey = process.env.SUPABASE_ANON_KEY?.trim();
   if (!token || !base || !anonKey) return false;
   try {
     const answer = await fetch(`${base}/auth/v1/user`, {
@@ -74,6 +76,7 @@ async function readCard(url) {
       if (['image', 'media', 'font'].includes(request.resourceType())) void request.abort();
       else void request.continue();
     });
+    const deadline = Date.now() + RENDER_MS;
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: RENDER_MS });
     const rendered = await page
       .waitForFunction(
@@ -81,7 +84,7 @@ async function readCard(url) {
           const text = document.querySelector('main')?.innerText ?? '';
           return /\nIngredients\n/.test(text) && /\nSteps\n/.test(text);
         },
-        { timeout: RENDER_MS, polling: 250 },
+        { timeout: Math.max(1, deadline - Date.now()), polling: 250 },
       )
       .then(() => true)
       .catch(() => false);

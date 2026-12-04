@@ -100,7 +100,9 @@ function cardReader(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: authorization },
       body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(55_000),
+      // The card function stops at about 35 s (Chromium start plus 28 s); this leaves the SSR function's 60 s room
+      // for the fallback (fetching the page) and saving the draft.
+      signal: AbortSignal.timeout(40_000),
     });
     if (!answer.ok) return null;
     const { text } = (await answer.json()) as { text?: unknown };
