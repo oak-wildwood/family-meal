@@ -8,7 +8,6 @@ import {
   input,
   linkedSignal,
   output,
-  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { normalizeText } from '../../drafts/draft-progress';
@@ -91,8 +90,13 @@ export class DraftReview {
       this.progress().copied.length === 0,
   );
   protected readonly editingLine = linkedSignal(() => this.editing());
-  /** The line last removed and where it was, so a mis-tap can be undone. */
-  protected readonly removed = signal<{ line: DraftIngredient; index: number } | null>(null);
+  /** Which draft this is: a computed, so a saved edit of the same draft doesn't count as a new one. */
+  private readonly draftId = computed(() => this.draft().id);
+  /** The line last removed and where it was, so a mis-tap can be undone. Cleared on another draft. */
+  protected readonly removed = linkedSignal<
+    string,
+    { line: DraftIngredient; index: number } | null
+  >({ source: this.draftId, computation: () => null });
   protected readonly creditHost = computed(() => {
     const credit = this.draft().basedOn;
     if (!credit) return null;

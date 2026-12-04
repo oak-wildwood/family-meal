@@ -55,6 +55,18 @@ describe('DraftReview', () => {
     expect(emitted[1].ingredients).toEqual(before);
   });
 
+  it('forgets a removed line when another draft opens', () => {
+    const { fixture, button, el } = render();
+    button('Remove').click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Removed');
+    const other = { ...reviewDraft, id: 'another-draft' };
+    fixture.componentRef.setInput('draft', other);
+    fixture.componentRef.setInput('progress', progressOf(other));
+    fixture.detectChanges();
+    expect(el.textContent).not.toContain('Removed');
+  });
+
   it('reads minutes as a whole number and anything else as a gap', () => {
     const { el, emitted } = render();
     const cook = el.querySelector<HTMLInputElement>('#draft-cookMinutes')!;
