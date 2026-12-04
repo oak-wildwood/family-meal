@@ -3,6 +3,8 @@
   class="sheet"
   aria-labelledby="publish-title"
   (cancel)="$event.preventDefault(); dismiss.emit()"
+  (pointerdown)="pressedOnScrim = onScrim($event)"
+  (click)="onSheetClick($event)"
 >
   <span class="grabber" aria-hidden="true"></span>
   <!-- Focus lands on the title, not the field, so the keyboard stays down until asked for. -->
@@ -68,6 +70,9 @@
     >
       Publish recipe
     </button>
-    <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
+    <!-- While the link is taken the way on is picking another; a tap on the scrim or Back still closes. -->
+    @if (!taken()) {
+      <button type="button" class="btn btn-ghost btn-block" (click)="dismiss.emit()">Not yet</button>
+    }
   </div>
 </dialog>

@@ -77,6 +77,32 @@ export class PublishSheet {
     this.slugChange.emit(slug);
   }
 
+  /** Whether the current press started on the scrim; a drag out of the sheet doesn't count. */
+  protected pressedOnScrim = false;
+
+  /**
+   * A tap on the scrim closes the sheet. Clicks on the backdrop land on the dialog itself, so
+   * one there outside the sheet's box is on the scrim. Handled here rather than with
+   * `closedby`, which older iOS Safari lacks.
+   */
+  protected onScrim(event: MouseEvent): boolean {
+    const dialog = this.dialog().nativeElement;
+    if (event.target !== dialog) return false;
+    const box = dialog.getBoundingClientRect();
+    return (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    );
+  }
+
+  protected onSheetClick(event: MouseEvent): void {
+    const scrim = this.pressedOnScrim && this.onScrim(event);
+    this.pressedOnScrim = false;
+    if (scrim) this.dismiss.emit();
+  }
+
   protected submit(): void {
     if (!this.blockedReason()) this.publish.emit(this.typed());
   }
