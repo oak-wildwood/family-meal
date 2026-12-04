@@ -17,3 +17,13 @@ export const Preview: Story = {
   name: '3 · Preview',
   args: { recipe: lentilSaladRecipe },
 };
+
+/** Not a board state: Publish is off, and the bar says what is still missing. */
+export const PreviewBlocked: Story = {
+  name: 'Preview · Publish off',
+  args: {
+    recipe: lentilSaladRecipe,
+    canPublish: false,
+    blockedReason: 'Confirm 1 ingredient · Add total time',
+  },
+};

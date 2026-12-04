@@ -33,3 +33,13 @@
 .preview-page {
   flex: 1;
 }
+
+.why {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.why svg {
+  flex: none;
+}
