@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { normalizeText } from '../../drafts/draft-progress';
+import { splitStepTitle } from '../../drafts/step-title';
 import { tagLabel } from '../../recipes/display';
 import { formatQuantity } from '../../recipes/recipe-json-ld';
 import type {
@@ -183,8 +184,10 @@ export class DraftReview {
   }
 
   /** Same text as the source, compared the way draftProgress compares it. */
-  protected sameAsOriginal(text: string, original: string | null | undefined): boolean {
-    return !!original && normalizeText(text) === normalizeText(original);
+  protected sameAsOriginal(step: DraftStep, original: string | null | undefined): boolean {
+    if (!original) return false;
+    const versions = [step.text, ...(step.title ? [`${step.title}: ${step.text}`] : [])];
+    return versions.some((v) => normalizeText(v) === normalizeText(original));
   }
 
   /** A new standard name for a line with no match: the item without its prep notes. */
@@ -227,6 +230,17 @@ export class DraftReview {
     this.update({
       steps: this.content().steps.map((s, i) => (i === index ? { ...s, ...patch } : s)),
     });
+  }
+
+  /**
+   * When the owner leaves a step whose title is empty and whose text leads with one
+   * ("Make the sauce: Whisk…"), the lead-in moves into the title, as it does on import.
+   */
+  protected titleFromLeadIn(index: number, text: string): void {
+    const step = this.content().steps[index];
+    if (!step || step.title?.trim()) return;
+    const split = splitStepTitle(text);
+    if (split.title) this.updateStep(index, { title: split.title, text: split.text });
   }
 
   protected updateIngredient(index: number, line: DraftIngredient): void {

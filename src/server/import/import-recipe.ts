@@ -1,6 +1,7 @@
 import type { ImportResult } from '../../app/drafts/draft-import';
 import type { DraftContent, DraftOriginal, SourceKind } from '../../app/drafts/draft.model';
 import { ownRecipePath } from '../../app/share/shared-link';
+import { splitStepTitle } from '../../app/drafts/step-title';
 import { guessIngredientName } from './ingredient-name';
 import { isPageControl, splitIngredientLine } from './ingredient-line';
 import { parsePastedRecipe } from './pasted-text';
@@ -140,12 +141,15 @@ export function toDraft(
   recipe: ImportedRecipe,
   names: readonly string[],
 ): { content: DraftContent; original: DraftOriginal } {
-  const steps = recipe.steps.map((s) => ({
-    ...(s.title && { title: s.title }),
-    text: s.text,
-    original: s.text,
-    writtenByOwner: false,
-  }));
+  // A step with no title of its own may lead with one ("Make the sauce: Whisk…").
+  const steps = recipe.steps
+    .map((s) => (s.title ? s : splitStepTitle(s.text)))
+    .map((s) => ({
+      ...(s.title && { title: s.title }),
+      text: s.text,
+      original: s.text,
+      writtenByOwner: false,
+    }));
   return {
     original: { description: recipe.description, steps: steps.map((s) => s.text) },
     content: {

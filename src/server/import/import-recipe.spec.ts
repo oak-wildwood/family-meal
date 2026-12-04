@@ -385,4 +385,31 @@ describe('toDraft', () => {
     expect(content.ingredients.map((l) => l.original)).toEqual(['1/4 cup creamy peanut butter']);
     expect(content.ingredients[0].ingredientName).toBe('creamy peanut butter');
   });
+
+  it('moves a step’s short lead-in into its title, whatever the source', () => {
+    const { content, original } = toDraft(
+      {
+        name: 'Test Noodles',
+        description: null,
+        ingredients: ['1/4 cup chopped peanuts'],
+        steps: [
+          { text: 'Make the peanut crisp: Stir the chopped peanuts into the oil.' },
+          { title: 'Boil', text: 'Prep: cook the noodles.' },
+          { text: 'Serve.' },
+        ],
+        servings: 2,
+        prepMinutes: 5,
+        cookMinutes: 10,
+        totalMinutes: 15,
+        category: null,
+      },
+      [],
+    );
+    expect(content.steps.map(({ title, text }) => ({ title, text }))).toEqual([
+      { title: 'Make the peanut crisp', text: 'Stir the chopped peanuts into the oil.' },
+      { title: 'Boil', text: 'Prep: cook the noodles.' },
+      { title: undefined, text: 'Serve.' },
+    ]);
+    expect(original.steps![0]).toBe('Stir the chopped peanuts into the oil.');
+  });
 });
