@@ -43,6 +43,8 @@ describe('parsePastedRecipe', () => {
 const CARD = `Test Oat Bars
 Content is user-generated and unverified.
 
+1
+
 
 example.com
 recipes.example.org

@@ -1,4 +1,4 @@
-import { ImportDeps, cleanUrl, handleImport, isClaudeCard } from './import-recipe';
+import { ImportDeps, claudeCardUrl, cleanUrl, handleImport, isClaudeCard } from './import-recipe';
 import { SafeFetchError } from './safe-fetch';
 
 const SUPABASE = 'https://project.example.test';
@@ -211,6 +211,43 @@ describe('handleImport', () => {
     expect(f.inserted[0]).toMatchObject({ source_kind: 'claude-card', based_on: 'Claude' });
   });
 
+  describe('a Claude card link', () => {
+    const CARD = 'https://claude.ai/public/artifacts/0a1b2c3d-0000-4000-8000-123456789abc';
+    const CARD_TEXT = 'Test Rice\n4\nservings\nIngredients\n1 cup rice\nSteps\n1\nCook: Cook it.';
+
+    it('reads the rendered card and credits it to Claude', async () => {
+      const f = fake({ page: '<main></main>' });
+      const read: string[] = [];
+      f.deps.readClaudeCard = async (url) => (read.push(url), CARD_TEXT);
+      const answer = await handleImport({ url: `${CARD}/embed?x=1` }, AUTH, f.deps);
+      expect(answer.body).toEqual({ result: 'created', draftId: 'new-draft' });
+      expect(read).toEqual([CARD]);
+      expect(f.inserted[0]).toMatchObject({
+        source_kind: 'claude-card',
+        based_on: 'Claude',
+        content: { name: 'Test Rice', servings: 4, steps: [{ title: 'Cook', text: 'Cook it.' }] },
+      });
+    });
+
+    it('falls back to the page, and so to pasting, when the card can’t be read', async () => {
+      for (const reader of [async () => null, async () => Promise.reject(new Error('down'))]) {
+        const f = fake({ page: '<main></main>' });
+        f.deps.readClaudeCard = reader;
+        expect((await handleImport({ url: CARD }, AUTH, f.deps)).body).toEqual({
+          result: 'no_recipe',
+        });
+      }
+    });
+
+    it('checks for an earlier import before opening the card', async () => {
+      const f = fake({ drafts: [{ id: 'old-draft', published: null }] });
+      let opened = false;
+      f.deps.readClaudeCard = async () => ((opened = true), CARD_TEXT);
+      await handleImport({ url: CARD }, AUTH, f.deps);
+      expect(opened).toBe(false);
+    });
+  });
+
   it('creates a draft from pasted text, crediting nothing', async () => {
     const f = fake();
     const answer = await handleImport(
@@ -290,6 +327,18 @@ describe('handleImport photos', () => {
       f.deps,
     );
     expect(f.photoFetches).toEqual([]);
+  });
+});
+
+describe('claudeCardUrl', () => {
+  it('keeps only a card link, in its plain form', () => {
+    const id = '0a1b2c3d-0000-4000-8000-123456789abc';
+    expect(claudeCardUrl(`https://claude.ai/public/artifacts/${id.toUpperCase()}/embed?a=1`)).toBe(
+      `https://claude.ai/public/artifacts/${id}`,
+    );
+    expect(claudeCardUrl('https://claude.ai/public/artifacts/abc')).toBeNull();
+    expect(claudeCardUrl(`https://claude.ai/chat/${id}`)).toBeNull();
+    expect(claudeCardUrl(`https://evil.example/public/artifacts/${id}`)).toBeNull();
   });
 });
 

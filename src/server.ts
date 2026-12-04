@@ -78,10 +78,35 @@ app.post('/api/import', express.json({ limit: '100kb' }), async (req, res) => {
         { maxBytes: MAX_PHOTO_BYTES, timeoutMs: 6000 },
         'image/webp,image/jpeg,image/png;q=0.9,image/*;q=0.5',
       ),
+    readClaudeCard: cardReader(req.get('authorization')),
     fetch,
   });
   res.status(answer.status).json(answer.body);
 });
+
+/**
+ * Reads a Claude card through api/claude-card.mjs, a separate Vercel Function that runs
+ * headless Chromium. It is called on the production domain, which Vercel's deployment
+ * protection leaves open, with the owner's own token. Off Vercel there is no such
+ * function, so a card link falls back to asking the owner to paste the card.
+ */
+function cardReader(
+  authorization: string | undefined,
+): ((url: string) => Promise<string | null>) | undefined {
+  const host = process.env['VERCEL_PROJECT_PRODUCTION_URL'];
+  if (!host || !authorization) return undefined;
+  return async (url) => {
+    const answer = await fetch(`https://${host}/api/claude-card`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: authorization },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(55_000),
+    });
+    if (!answer.ok) return null;
+    const { text } = (await answer.json()) as { text?: unknown };
+    return typeof text === 'string' ? text : null;
+  };
+}
 
 app.use(
   express.static(browserDistFolder, {

@@ -5,7 +5,12 @@
   "outputDirectory": "dist/family-meal/browser",
   "functions": {
     "api/ssr.mjs": {
-      "includeFiles": "dist/family-meal/server/**"
+      "includeFiles": "dist/family-meal/server/**",
+      "maxDuration": 60
+    },
+    "api/claude-card.mjs": {
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**",
+      "maxDuration": 60
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/ssr" }],
