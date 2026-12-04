@@ -105,6 +105,16 @@ describe('draftProgress', () => {
     });
   });
 
+  it('still counts a step as copied when its lead-in became the title', () => {
+    const { content, original } = imported();
+    original.steps![0] = 'Start: Soften the onion in oil.';
+    content.steps[0] = { ...content.steps[0], title: 'Start', text: 'Soften the onion in oil.' };
+    expect(draftProgress(content, original, 'site').copied).toContainEqual({
+      kind: 'step',
+      index: 0,
+    });
+  });
+
   it('catches a step moved to another position', () => {
     const { content, original } = imported();
     content.steps.reverse();

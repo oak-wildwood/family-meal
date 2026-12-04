@@ -393,19 +393,17 @@
             "
           />
         </div>
-        @if (copied || step.title) {
-          <label class="sr-only" [for]="'draft-step-title-' + i"
-            >Step {{ i + 1 }} title, optional</label
-          >
-          <input
-            class="input step-title-input"
-            type="text"
-            placeholder="Add a short title (optional)"
-            [id]="'draft-step-title-' + i"
-            [value]="step.title ?? ''"
-            (change)="updateStep(i, { title: $any($event.target).value || undefined })"
-          />
-        }
+        <label class="sr-only" [for]="'draft-step-title-' + i"
+          >Step {{ i + 1 }} title, optional</label
+        >
+        <input
+          class="input step-title-input"
+          type="text"
+          placeholder="Add a short title (optional)"
+          [id]="'draft-step-title-' + i"
+          [value]="step.title ?? ''"
+          (change)="updateStep(i, { title: $any($event.target).value || undefined })"
+        />
         <label class="sr-only" [for]="'draft-step-' + i"
           >Step {{ i + 1 }}{{ copied ? ', in your words' : '' }}</label
         >
@@ -415,8 +413,9 @@
           [rows]="copied ? 3 : 2"
           [value]="step.text"
           (input)="updateStep(i, { text: $any($event.target).value })"
+          (change)="titleFromLeadIn(i, $any($event.target).value)"
         ></textarea>
-        @if (copied && sameAsOriginal(step.text, step.original)) {
+        @if (copied && sameAsOriginal(step, step.original)) {
           <p class="hint">Same as the original. Fine to publish.</p>
         }
         @if (step.original) {

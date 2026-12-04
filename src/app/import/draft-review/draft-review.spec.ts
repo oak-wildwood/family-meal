@@ -141,4 +141,26 @@ describe('DraftReview', () => {
     expect(head).toContain('1 empty');
     expect(head).not.toContain('All in your words');
   });
+
+  it('keeps the title field on a step that is no longer copied', () => {
+    const steps = reviewDraft.content.steps.map((s) => ({
+      text: `My step about ${s.text.slice(0, 10)}`,
+      original: s.original,
+      writtenByOwner: false,
+    }));
+    const { el } = render({ ...reviewDraft, content: { ...reviewDraft.content, steps } });
+    expect(el.querySelectorAll('.step-title-input').length).toBe(steps.length);
+  });
+
+  it('moves a step’s lead-in into its empty title when the text is changed', () => {
+    const { el, emitted } = render();
+    const area = el.querySelector<HTMLTextAreaElement>('#draft-step-1')!;
+    area.value = 'Soak the onion: Cover it with cold water.';
+    area.dispatchEvent(new Event('input'));
+    area.dispatchEvent(new Event('change'));
+    expect(emitted.at(-1)!.steps[1]).toMatchObject({
+      title: 'Soak the onion',
+      text: 'Cover it with cold water.',
+    });
+  });
 });

@@ -52,7 +52,10 @@ export function draftProgress(
   content.steps.forEach((step, index) => {
     if (normalizeText(step.text) === '') return void empty.push({ kind: 'step', index });
     const vouched = mayVouch && step.writtenByOwner;
-    if (!vouched && isCopied(step.text, originalSteps)) copied.push({ kind: 'step', index });
+    // A lead-in moved into the title ("Make the sauce: Whisk…") is still the source's words.
+    const asImported = step.title ? `${step.title}: ${step.text}` : step.text;
+    const stillCopied = isCopied(step.text, originalSteps) || isCopied(asImported, originalSteps);
+    if (!vouched && stillCopied) copied.push({ kind: 'step', index });
   });
   const emptySteps = empty.filter((t) => t.kind === 'step').length;
 

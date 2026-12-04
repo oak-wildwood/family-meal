@@ -1,3 +1,4 @@
+import { splitStepTitle } from '../../app/drafts/step-title';
 import { splitIngredientLine } from './ingredient-line';
 import { ImportedRecipe } from './recipe-ld';
 
@@ -124,7 +125,7 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       .filter((s) => s)
       .map((s) => {
         const text = shortenIngredientLines(s, ingredients);
-        return numberedSteps ? titled(text) : { text };
+        return numberedSteps ? splitStepTitle(text) : { text };
       }),
     servings,
     prepMinutes: times.prep,
@@ -152,12 +153,6 @@ function nextLine(lines: readonly string[], i: number): string {
 function joinLines(before: string, line: string): string {
   if (!before) return line;
   return /^[),.;:]/.test(line) || /\($/.test(before) ? before + line : `${before} ${line}`;
-}
-
-/** "Prep the pan: Heat the oven" → a title and its text. Only a short lead-in is a title. */
-function titled(step: string): { title?: string; text: string } {
-  const m = step.match(/^([^:.]{2,60}):\s+(\S.*)$/);
-  return m && m[1].split(' ').length <= 8 ? { title: m[1], text: m[2] } : { text: step };
 }
 
 /**
