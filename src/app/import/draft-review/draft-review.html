@@ -3,14 +3,38 @@
 
 <header class="top sticky">
   <a class="backlink" [routerLink]="draftsPath()">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
     Drafts
   </a>
   <span class="saved" aria-live="polite">
     @if (saving()) {
       Saving…
     } @else {
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12.5 10 17 19 7" />
+      </svg>
       Saved
     }
   </span>
@@ -33,14 +57,20 @@
 
     @if (ready()) {
       <div class="summary">
-        <div class="summary-head"><strong>Ready to publish</strong><span class="small">All set</span></div>
-        <div class="summary-row">
-          <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
-          <span class="txt">Description and {{ count(c.steps.length, 'step', 'steps') }} in your words</span>
+        <div class="summary-head">
+          <strong>Ready to publish</strong><span class="small">All set</span>
         </div>
         <div class="summary-row">
           <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
-          <span class="txt">{{ count(c.ingredients.length, 'ingredient', 'ingredients') }} matched</span>
+          <span class="txt"
+            >Description and {{ count(c.steps.length, 'step', 'steps') }} in your words</span
+          >
+        </div>
+        <div class="summary-row">
+          <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
+          <span class="txt"
+            >{{ count(c.ingredients.length, 'ingredient', 'ingredients') }} matched</span
+          >
         </div>
         <div class="summary-row">
           <span class="ico ico-done"><ng-container *ngTemplateOutlet="tick" /></span>
@@ -57,18 +87,69 @@
             <span class="ico" [class]="'ico-' + (line.kind === 'empty' ? 'gap' : line.kind)">
               @switch (line.kind) {
                 @case ('rewrite') {
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+                  </svg>
                 }
                 @case ('guess') {
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" /><path d="M12 18h.01" /></svg>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" />
+                    <path d="M12 18h.01" />
+                  </svg>
                 }
                 @default {
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 6v12M6 12h12" />
+                  </svg>
                 }
               }
             </span>
-            <span class="txt">{{ line.text }}<span class="sub">{{ line.sub }}</span></span>
-            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            <span class="txt"
+              >{{ line.text }}<span class="sub">{{ line.sub }}</span></span
+            >
+            <svg
+              class="chev"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
           </button>
         }
       </nav>
@@ -77,7 +158,12 @@
     <div class="rewrite" [class.is-done]="!descriptionCopied()">
       <div class="rewrite-head">
         <span class="grow">Description</span>
-        <ng-container *ngTemplateOutlet="state; context: { $implicit: descriptionCopied(), short: false, empty: descriptionEmpty() }" />
+        <ng-container
+          *ngTemplateOutlet="
+            state;
+            context: { $implicit: descriptionCopied(), short: false, empty: descriptionEmpty() }
+          "
+        />
       </div>
       <label class="sr-only" for="draft-description-text">Description, in your words</label>
       <textarea
@@ -106,7 +192,20 @@
       <h2 class="h">Ingredients</h2>
       @if (guessCount()) {
         <span class="pill pill-guess">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" /><path d="M12 18h.01" /></svg>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" />
+            <path d="M12 18h.01" />
+          </svg>
           {{ guessCount() }} to confirm
         </span>
       } @else {
@@ -114,13 +213,36 @@
       }
     </div>
     <p class="hint">Lines stay as imported. Pantry names feed the shopping list.</p>
+    @if (removed(); as r) {
+      <p class="removed" role="status">
+        <span class="grow">Removed “{{ r.line.original }}”</span>
+        <button type="button" class="chip" (click)="undoRemove()">Undo</button>
+      </p>
+    }
     <div class="ing-list">
       @for (group of groups(); track $index) {
         @if (group.name) {
           <div class="ing-group">
             <h3 class="r-group">{{ group.name }}</h3>
-            <button type="button" class="iconbtn plain" [attr.aria-label]="'Rename ' + group.name" (click)="renameGroup.emit(group.name)">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+            <button
+              type="button"
+              class="iconbtn plain"
+              [attr.aria-label]="'Rename ' + group.name"
+              (click)="renameGroup.emit(group.name)"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+              </svg>
             </button>
           </div>
         }
@@ -129,7 +251,9 @@
           @if (isGuess(entry.index)) {
             <div class="ing-row is-guess" [id]="'draft-ing-' + entry.index" tabindex="-1">
               <div class="ing-main">
-                <span class="pill pill-guess">{{ line.ingredientName ? 'Unsure of the split' : 'No pantry match' }}</span>
+                <span class="pill pill-guess">{{
+                  line.ingredientName ? 'Unsure of the split' : 'No pantry match'
+                }}</span>
                 <span class="ing-line">
                   @if (line.ingredientName) {
                     <!-- Each guessed part underlined on its own, so a wrong split shows. -->
@@ -156,11 +280,30 @@
                     @if (line.ingredientName) {
                       <ng-container *ngTemplateOutlet="tick" />Looks right
                     } @else {
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>Add name
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.8"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 6v12M6 12h12" /></svg
+                      >Add name
                     }
                   </button>
                   <button type="button" class="chip" (click)="editingLine.set(entry.index)">
                     {{ line.ingredientName ? 'Change' : 'Pick existing' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-label]="'Remove ' + line.original"
+                    (click)="removeLine(entry.index)"
+                  >
+                    Remove
                   </button>
                 </div>
               </div>
@@ -168,11 +311,32 @@
           } @else {
             <div class="ing-row" [id]="'draft-ing-' + entry.index" tabindex="-1">
               <div class="ing-main">
-                <span class="ing-line"><span class="qty">{{ qty(line) }}</span> {{ line.item }}</span>
-                <span class="match">Pantry <b>{{ line.ingredientName }}</b></span>
+                <span class="ing-line"
+                  ><span class="qty">{{ qty(line) }}</span> {{ line.item }}</span
+                >
+                <span class="match"
+                  >Pantry <b>{{ line.ingredientName }}</b></span
+                >
               </div>
-              <button type="button" class="iconbtn plain ing-edit" [attr.aria-label]="'Edit ' + line.item" (click)="editingLine.set(entry.index)">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              <button
+                type="button"
+                class="iconbtn plain ing-edit"
+                [attr.aria-label]="'Edit ' + line.item"
+                (click)="editingLine.set(entry.index)"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
               </button>
             </div>
           }
@@ -189,11 +353,25 @@
         <span class="pill pill-gap">{{ emptySteps() }} empty</span>
       } @else if (stepsToRewrite()) {
         <span class="pill pill-rewrite">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+          </svg>
           {{ stepsToRewrite() }} of {{ c.steps.length }} copied
         </span>
       } @else {
-        <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />All in your words</span>
+        <span class="pill pill-done"
+          ><ng-container *ngTemplateOutlet="tick" />All in your words</span
+        >
       }
     </div>
     @for (step of c.steps; track $index; let i = $index) {
@@ -208,10 +386,17 @@
             }
           </span>
           <span class="grow">Step {{ i + 1 }}</span>
-          <ng-container *ngTemplateOutlet="state; context: { $implicit: copied, short: true, empty: !step.text.trim() }" />
+          <ng-container
+            *ngTemplateOutlet="
+              state;
+              context: { $implicit: copied, short: true, empty: !step.text.trim() }
+            "
+          />
         </div>
         @if (copied || step.title) {
-          <label class="sr-only" [for]="'draft-step-title-' + i">Step {{ i + 1 }} title, optional</label>
+          <label class="sr-only" [for]="'draft-step-title-' + i"
+            >Step {{ i + 1 }} title, optional</label
+          >
           <input
             class="input step-title-input"
             type="text"
@@ -221,7 +406,9 @@
             (change)="updateStep(i, { title: $any($event.target).value || undefined })"
           />
         }
-        <label class="sr-only" [for]="'draft-step-' + i">Step {{ i + 1 }}{{ copied ? ', in your words' : '' }}</label>
+        <label class="sr-only" [for]="'draft-step-' + i"
+          >Step {{ i + 1 }}{{ copied ? ', in your words' : '' }}</label
+        >
         <textarea
           class="textarea"
           [id]="'draft-step-' + i"
@@ -242,7 +429,12 @@
           </details>
         }
         @if (mayVouch() && copied) {
-          <button type="button" class="mine" [attr.aria-pressed]="step.writtenByOwner" (click)="updateStep(i, { writtenByOwner: !step.writtenByOwner })">
+          <button
+            type="button"
+            class="mine"
+            [attr.aria-pressed]="step.writtenByOwner"
+            (click)="updateStep(i, { writtenByOwner: !step.writtenByOwner })"
+          >
             <span class="sq"><ng-container *ngTemplateOutlet="tick" /></span>
             I wrote this myself
           </button>
@@ -258,7 +450,18 @@
         <h2 class="h">Times</h2>
         @if (timesGapLabel()) {
           <span class="pill pill-gap">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 6v12M6 12h12" />
+            </svg>
             {{ timesGapLabel() }}
           </span>
         }
@@ -286,13 +489,46 @@
 
     <div class="section-head">
       <span class="label" id="draft-servings-label">Servings</span>
-      <div class="stepper" role="group" aria-labelledby="draft-servings-label" id="draft-servings" tabindex="-1">
-        <button type="button" aria-label="Fewer servings" [disabled]="(c.servings ?? 0) <= 1" (click)="stepServings(-1)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12" /></svg>
+      <div
+        class="stepper"
+        role="group"
+        aria-labelledby="draft-servings-label"
+        id="draft-servings"
+        tabindex="-1"
+      >
+        <button
+          type="button"
+          aria-label="Fewer servings"
+          [disabled]="(c.servings ?? 0) <= 1"
+          (click)="stepServings(-1)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 12h12" />
+          </svg>
         </button>
         <output aria-live="polite">{{ c.servings ?? '–' }}</output>
         <button type="button" aria-label="More servings" (click)="stepServings(1)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 6v12M6 12h12" />
+          </svg>
         </button>
       </div>
     </div>
@@ -304,21 +540,60 @@
           <span class="pill pill-gap">Pick one</span>
         }
       </div>
-      <div class="chips" role="group" aria-labelledby="draft-category-label" id="draft-category" tabindex="-1">
+      <div
+        class="chips"
+        role="group"
+        aria-labelledby="draft-category-label"
+        id="draft-category"
+        tabindex="-1"
+      >
         @for (cat of categories(); track cat) {
-          <button type="button" class="chip" [attr.aria-pressed]="c.category === cat" (click)="toggleCategory(cat)">{{ cat }}</button>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="c.category === cat"
+            (click)="toggleCategory(cat)"
+          >
+            {{ cat }}
+          </button>
         }
       </div>
     </div>
 
     <div class="section tight">
-      <span class="label" id="draft-tags-label">Tags <span class="small light">· your existing tags first</span></span>
-      <div class="chips" role="group" aria-labelledby="draft-tags-label" id="draft-tags" tabindex="-1">
+      <span class="label" id="draft-tags-label"
+        >Tags <span class="small light">· your existing tags first</span></span
+      >
+      <div
+        class="chips"
+        role="group"
+        aria-labelledby="draft-tags-label"
+        id="draft-tags"
+        tabindex="-1"
+      >
         @for (tag of tagOptions(); track tag) {
-          <button type="button" class="chip" [attr.aria-pressed]="c.tags.includes(tag)" (click)="toggleTag(tag)">{{ tagLabel(tag) }}</button>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="c.tags.includes(tag)"
+            (click)="toggleTag(tag)"
+          >
+            {{ tagLabel(tag) }}
+          </button>
         }
         <button type="button" class="chip add" (click)="addTag.emit()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 6v12M6 12h12" />
+          </svg>
           New tag
         </button>
       </div>
@@ -329,7 +604,21 @@
         <img class="photo-thumb" [src]="src" alt="" width="56" height="56" />
       } @else {
         <span class="favicon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 8" /></svg>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="m21 16-5-5-9 8" />
+          </svg>
         </span>
       }
       <div class="grow">
@@ -337,14 +626,36 @@
         <p class="hint">{{ photoHint() }}</p>
       </div>
       @if (c.imagePath) {
-        <button type="button" class="chip" aria-label="Remove the photo" (click)="removePhoto.emit()">Remove</button>
+        <button
+          type="button"
+          class="chip"
+          aria-label="Remove the photo"
+          (click)="removePhoto.emit()"
+        >
+          Remove
+        </button>
       }
-      <button type="button" class="chip" [disabled]="photoBusy()" (click)="addPhoto.emit()">{{ photoBusy() ? 'Adding…' : c.imagePath ? 'Change' : 'Add' }}</button>
+      <button type="button" class="chip" [disabled]="photoBusy()" (click)="addPhoto.emit()">
+        {{ photoBusy() ? 'Adding…' : c.imagePath ? 'Change' : 'Add' }}
+      </button>
     </div>
 
     @if (draft().basedOn; as credit) {
       <div class="fixed-row">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
         <div class="grow">
           <p class="credit">
             Based on
@@ -367,13 +678,39 @@
       <ng-container *ngTemplateOutlet="tick" />
       {{ p.left ? 'Ready to publish. ' + p.left + ' optional left.' : 'Nothing left to fix.' }}
     } @else {
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
       {{ p.blockedReason }}
     }
   </p>
   <div class="bar-row">
     <button type="button" class="btn btn-ghost preview" (click)="preview.emit()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
       Preview
     </button>
     <button
@@ -395,25 +732,76 @@
     [line]="c.ingredients[index]"
     [pantryNames]="pantryNames()"
     (save)="saveLine(index, $event)"
+    (remove)="removeLine(index)"
     (dismiss)="editingLine.set(null)"
   />
 }
 
 <ng-template #tick>
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12.5 10 17 19 7" />
+  </svg>
 </ng-template>
 <ng-template #caret>
-  <svg class="caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+  <svg
+    class="caret"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m9 6 6 6-6 6" />
+  </svg>
 </ng-template>
 <ng-template #warn>
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5h.01" /></svg>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16.5h.01" />
+  </svg>
 </ng-template>
 <ng-template #state let-copied let-short="short" let-empty="empty">
   @if (empty) {
     <span class="pill pill-gap">{{ short ? 'Empty' : 'Needs your words' }}</span>
   } @else if (copied) {
     <span class="pill pill-rewrite">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /></svg>
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+      </svg>
       {{ short ? 'Copied' : 'Copied from source' }}
     </span>
   } @else {

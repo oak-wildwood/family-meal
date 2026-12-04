@@ -1,4 +1,11 @@
-import { ImportDeps, claudeCardUrl, cleanUrl, handleImport, isClaudeCard } from './import-recipe';
+import {
+  ImportDeps,
+  claudeCardUrl,
+  cleanUrl,
+  handleImport,
+  isClaudeCard,
+  toDraft,
+} from './import-recipe';
 import { SafeFetchError } from './safe-fetch';
 
 const SUPABASE = 'https://project.example.test';
@@ -356,5 +363,26 @@ describe('isClaudeCard', () => {
   it('knows Claude links', () => {
     expect(isClaudeCard('https://claude.ai/public/artifacts/abc')).toBe(true);
     expect(isClaudeCard('https://notclaude.ai/x')).toBe(false);
+  });
+});
+
+describe('toDraft', () => {
+  it('drops the page’s own buttons from the ingredient lines', () => {
+    const { content } = toDraft(
+      {
+        name: 'Test Noodles',
+        description: null,
+        ingredients: ['Deselect All', '1/4 cup creamy peanut butter'],
+        steps: [{ text: 'Mix.' }],
+        servings: 2,
+        prepMinutes: 5,
+        cookMinutes: 10,
+        totalMinutes: 15,
+        category: null,
+      },
+      ['butter'],
+    );
+    expect(content.ingredients.map((l) => l.original)).toEqual(['1/4 cup creamy peanut butter']);
+    expect(content.ingredients[0].ingredientName).toBe('creamy peanut butter');
   });
 });

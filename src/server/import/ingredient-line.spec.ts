@@ -1,4 +1,9 @@
-import { parseQuantity, splitIngredientLine, tidyIngredientLine } from './ingredient-line';
+import {
+  isPageControl,
+  parseQuantity,
+  splitIngredientLine,
+  tidyIngredientLine,
+} from './ingredient-line';
 
 describe('splitIngredientLine', () => {
   const cases: [string, ReturnType<typeof splitIngredientLine>][] = [
@@ -68,5 +73,17 @@ describe('parseQuantity', () => {
     expect(parseQuantity('1 1/3')).toBeCloseTo(1.333, 3);
     expect(parseQuantity('⅔')).toBeCloseTo(0.667, 3);
     expect(parseQuantity('1/0')).toBeUndefined();
+  });
+});
+
+describe('isPageControl', () => {
+  it('spots the page’s own buttons', () => {
+    expect(isPageControl('Deselect All')).toBe(true);
+    expect(isPageControl('  add to  shopping list ')).toBe(true);
+  });
+
+  it('leaves real ingredients alone', () => {
+    expect(isPageControl('1/4 cup creamy peanut butter')).toBe(false);
+    expect(isPageControl('Salt, to taste')).toBe(false);
   });
 });

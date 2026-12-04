@@ -2,7 +2,7 @@ import type { ImportResult } from '../../app/drafts/draft-import';
 import type { DraftContent, DraftOriginal, SourceKind } from '../../app/drafts/draft.model';
 import { ownRecipePath } from '../../app/share/shared-link';
 import { guessIngredientName } from './ingredient-name';
-import { splitIngredientLine } from './ingredient-line';
+import { isPageControl, splitIngredientLine } from './ingredient-line';
 import { parsePastedRecipe } from './pasted-text';
 import { PhotoFile, copyPhoto, removePhoto } from './photo';
 import { ImportedRecipe, extractPhotoUrl, extractRecipe } from './recipe-ld';
@@ -157,18 +157,20 @@ export function toDraft(
       totalMinutes: recipe.totalMinutes,
       category: recipe.category,
       tags: [],
-      ingredients: recipe.ingredients.map((line) => {
-        const split = splitIngredientLine(line);
-        const guess = guessIngredientName(split.item, names);
-        return {
-          ...(split.qty !== undefined && { qty: split.qty }),
-          ...(split.unit && { unit: split.unit }),
-          item: split.item,
-          original: line,
-          ingredientName: guess.name,
-          confirmed: split.sure && guess.sure,
-        };
-      }),
+      ingredients: recipe.ingredients
+        .filter((line) => !isPageControl(line))
+        .map((line) => {
+          const split = splitIngredientLine(line);
+          const guess = guessIngredientName(split.item, names);
+          return {
+            ...(split.qty !== undefined && { qty: split.qty }),
+            ...(split.unit && { unit: split.unit }),
+            item: split.item,
+            original: line,
+            ingredientName: guess.name,
+            confirmed: split.sure && guess.sure,
+          };
+        }),
       steps,
       imagePath: null,
       notes: [],

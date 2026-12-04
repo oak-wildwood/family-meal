@@ -220,3 +220,42 @@ export function splitIngredientLine(line: string): SplitLine {
   if (/^\(?\d/.test(rest) || /^x\s*\d/i.test(rest)) sure = false;
   return { ...(qty !== undefined && { qty }), ...(unit && { unit }), item: rest, sure };
 }
+
+/**
+ * Text from the source page's own controls that a scrape or a paste can pick up as an
+ * ingredient line ("Deselect All" from a shopping-list checklist). Matched against the
+ * whole line only, so a real ingredient that contains one of these words stays.
+ */
+const PAGE_CONTROLS = new Set([
+  'select all',
+  'deselect all',
+  'unselect all',
+  'check all',
+  'uncheck all',
+  'clear all',
+  'add to list',
+  'add to shopping list',
+  'add all to list',
+  'add all to shopping list',
+  'add all to cart',
+  'add to cart',
+  'shop ingredients',
+  'jump to recipe',
+  'print recipe',
+  'save recipe',
+  'advertisement',
+  'us customary',
+  'metric',
+  '1x 2x 3x',
+  '½x 1x 2x',
+]);
+
+/** True for a line that is the page's interface, not an ingredient. */
+export function isPageControl(line: string): boolean {
+  const t = line
+    .toLowerCase()
+    .replace(/[.:!]+$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return PAGE_CONTROLS.has(t);
+}

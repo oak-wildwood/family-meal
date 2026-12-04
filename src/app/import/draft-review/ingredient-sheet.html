@@ -8,7 +8,18 @@
   <div class="sheet-head">
     <h2 class="h" id="ing-sheet-title" tabindex="-1" autofocus>Edit ingredient</h2>
     <button type="button" class="iconbtn" aria-label="Close" (click)="dismiss.emit()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
     </button>
   </div>
   <p class="hint imported">Imported as “{{ line().original }}”</p>
@@ -17,19 +28,45 @@
     <div class="split">
       <div class="field">
         <label class="label" for="ing-qty">Qty</label>
-        <input class="input" id="ing-qty" type="text" inputmode="decimal" autocomplete="off" [value]="qty()" [attr.aria-invalid]="qtyInvalid() || null" [attr.aria-describedby]="qtyInvalid() ? 'ing-qty-hint' : null" (input)="qty.set($any($event.target).value)" />
+        <input
+          class="input"
+          id="ing-qty"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          [value]="qty()"
+          [attr.aria-invalid]="qtyInvalid() || null"
+          [attr.aria-describedby]="qtyInvalid() ? 'ing-qty-hint' : null"
+          (input)="qty.set($any($event.target).value)"
+        />
       </div>
       <div class="field">
         <label class="label" for="ing-unit">Unit</label>
-        <input class="input" id="ing-unit" type="text" autocomplete="off" [value]="unit()" (input)="unit.set($any($event.target).value)" />
+        <input
+          class="input"
+          id="ing-unit"
+          type="text"
+          autocomplete="off"
+          [value]="unit()"
+          (input)="unit.set($any($event.target).value)"
+        />
       </div>
       <div class="field">
         <label class="label" for="ing-item">Item</label>
-        <input class="input" id="ing-item" type="text" autocomplete="off" [value]="item()" (input)="item.set($any($event.target).value)" />
+        <input
+          class="input"
+          id="ing-item"
+          type="text"
+          autocomplete="off"
+          [value]="item()"
+          (input)="item.set($any($event.target).value)"
+        />
       </div>
     </div>
     @if (qtyInvalid()) {
-      <p class="hint" id="ing-qty-hint">Use a number for Qty, like 2, 1/2 or 1 1/2. Put words like “a pinch” in Item.</p>
+      <p class="hint" id="ing-qty-hint">
+        Use a number for Qty, like 2, 1/2 or 1 1/2. Put words like “a pinch” in Item.
+      </p>
     }
 
     <div class="field">
@@ -58,10 +95,24 @@
             (click)="pick(s.name)"
           >
             @if (chosen() === s.name) {
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7" /></svg>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12.5 10 17 19 7" />
+              </svg>
             }
             {{ s.name }}
-            <span class="meta">in {{ s.recipes }} {{ s.recipes === 1 ? 'recipe' : 'recipes' }}</span>
+            <span class="meta"
+              >in {{ s.recipes }} {{ s.recipes === 1 ? 'recipe' : 'recipes' }}</span
+            >
           </li>
         }
         @if (newName(); as name) {
@@ -72,13 +123,33 @@
             [attr.aria-selected]="chosen() === name"
             (click)="pick(name)"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 6v12M6 12h12" />
+            </svg>
             Create “{{ name }}”
           </li>
         }
       </ul>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block" [disabled]="!chosen() || !item().trim() || qtyInvalid()">Save</button>
+    <button
+      type="submit"
+      class="btn btn-primary btn-block"
+      [disabled]="!chosen() || !item().trim() || qtyInvalid()"
+    >
+      Save
+    </button>
+    <button type="button" class="btn btn-ghost btn-block" (click)="remove.emit()">
+      Remove this line
+    </button>
   </form>
 </dialog>
