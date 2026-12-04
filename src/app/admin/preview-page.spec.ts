@@ -123,6 +123,17 @@ describe('PreviewPage', () => {
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Confirm 1 ingredient');
   });
 
+  it('says why Publish is off when the draft still needs something', async () => {
+    const draft = { ...READY, content: { ...READY.content, totalMinutes: null } };
+    const { el } = await render({ get: async () => draft });
+    const publish = [...el.querySelectorAll<HTMLButtonElement>('app-draft-preview button')].find(
+      (b) => b.textContent?.includes('Publish'),
+    )!;
+    expect(publish.disabled).toBe(true);
+    expect(el.querySelector('#preview-why')?.textContent).toContain('Add total time');
+    expect(publish.getAttribute('aria-describedby')).toBe('preview-why');
+  });
+
   it('opens with the publish sheet up when Publish was tapped on the review', async () => {
     const { el } = await render({ slugAvailable: async () => true }, { publish: '1' });
     expect(el.querySelector('app-publish-sheet')).not.toBeNull();

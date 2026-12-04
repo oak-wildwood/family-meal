@@ -38,6 +38,7 @@ const CHECK_MS = 300;
       <app-draft-preview
         [recipe]="r"
         [canPublish]="canPublish()"
+        [blockedReason]="progress()?.blockedReason ?? null"
         (edit)="edit()"
         (publish)="openSheet()"
       />
@@ -79,10 +80,11 @@ export class PreviewPage implements OnInit {
     const d = this.draft();
     return d ? draftToRecipe(d, slugify(d.content.name), this.config.url) : null;
   });
-  protected readonly canPublish = computed(() => {
+  protected readonly progress = computed(() => {
     const d = this.draft();
-    return !!d && progressOf(d).canPublish;
+    return d ? progressOf(d) : null;
   });
+  protected readonly canPublish = computed(() => !!this.progress()?.canPublish);
 
   private checkTimer: ReturnType<typeof setTimeout> | null = null;
   /** Bumped per check, so an older answer can't overwrite a newer one. */

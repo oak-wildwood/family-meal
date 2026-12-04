@@ -43,7 +43,8 @@ describe('DraftReview', () => {
     const cook = el.querySelector<HTMLInputElement>('#draft-cookMinutes')!;
     for (const value of ['20', '', 'soon', '-5']) {
       cook.value = value;
-      cook.dispatchEvent(new Event('change'));
+      // Read as typed, not on blur: tapping the still-disabled Publish doesn't blur on Android.
+      cook.dispatchEvent(new Event('input'));
     }
     expect(emitted.map((c) => c.cookMinutes)).toEqual([20, null, null, null]);
   });

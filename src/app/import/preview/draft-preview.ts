@@ -20,6 +20,8 @@ export class DraftPreview {
   readonly recipe = input.required<Recipe>();
   /** False while something must still change; Publish then stays off. */
   readonly canPublish = input(true);
+  /** What still has to change, shown above the buttons while Publish is off. */
+  readonly blockedReason = input<string | null>(null);
 
   readonly edit = output<void>();
   readonly publish = output<void>();

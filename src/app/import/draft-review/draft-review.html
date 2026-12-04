@@ -27,7 +27,7 @@
         id="draft-name"
         type="text"
         [value]="c.name"
-        (change)="update({ name: $any($event.target).value })"
+        (input)="update({ name: $any($event.target).value })"
       />
     </div>
 
@@ -85,7 +85,7 @@
         id="draft-description-text"
         [rows]="descriptionCopied() ? 4 : 3"
         [value]="c.description"
-        (change)="update({ description: $any($event.target).value })"
+        (input)="update({ description: $any($event.target).value })"
       ></textarea>
       @if (descriptionEmpty()) {
         <p class="same-note"><ng-container *ngTemplateOutlet="warn" />Add a description.</p>
@@ -227,7 +227,7 @@
           [id]="'draft-step-' + i"
           [rows]="copied ? 3 : 2"
           [value]="step.text"
-          (change)="updateStep(i, { text: $any($event.target).value })"
+          (input)="updateStep(i, { text: $any($event.target).value })"
         ></textarea>
         @if (copied && sameAsOriginal(step.text, step.original)) {
           <p class="hint">Same as the original. Fine to publish.</p>
@@ -275,7 +275,7 @@
                 placeholder="–"
                 [id]="'draft-' + t.field"
                 [value]="c[t.field] ?? ''"
-                (change)="setMinutes(t.field, $any($event.target).value)"
+                (input)="setMinutes(t.field, $any($event.target).value)"
               />
               <span>min</span>
             </div>
