@@ -73,3 +73,12 @@ export function importProgress(stage: number, total: number): number {
   const done = Math.min(Math.max(stage, 0), total);
   return Math.round(Math.min(100, ((done + 0.75) / total) * 100));
 }
+
+/**
+ * A Claude recipe card link. Its page builds the card in the browser, so the server
+ * can't read the recipe from the link and the owner pastes the card's text instead.
+ */
+export function isClaudeLink(url: string): boolean {
+  const host = domainOf(url);
+  return host === 'claude.ai' || host.endsWith('.claude.ai');
+}

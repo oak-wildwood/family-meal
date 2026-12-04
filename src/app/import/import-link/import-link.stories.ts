@@ -38,6 +38,11 @@ export const NoRecipe: Story = {
   args: { state: { kind: 'no-recipe', url: 'https://example.com/blog/summer-salads' } },
 };
 
+export const NoRecipeClaudeCard: Story = {
+  name: '4 · Failed: a Claude card link',
+  args: { state: { kind: 'no-recipe', url: 'https://claude.ai/public/artifacts/abc' } },
+};
+
 export const Blocked: Story = {
   name: "5 · Failed: blocked or didn't load",
   args: {

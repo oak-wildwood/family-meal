@@ -1,3 +1,4 @@
+import { splitIngredientLine } from './ingredient-line';
 import { ImportedRecipe } from './recipe-ld';
 
 /**
@@ -5,6 +6,11 @@ import { ImportedRecipe } from './recipe-ld';
  * "Ingredients" and "Steps" (or "Method", "Directions", "Instructions") sections.
  * Whatever it can't place is left for the owner to fill in on the draft; it returns
  * null only when it can't find ingredients and steps at all.
+ *
+ * It also reads the text copied from a Claude recipe card, whose page builds the card
+ * in the browser, so the server can't read it from the link. The card puts each step
+ * number and each timer on a line of its own, splits "12" from "servings", and repeats
+ * whole ingredient lines inside the steps.
  */
 
 const INGREDIENTS = /^(ingredients?|you(?:'|’)ll need|what you need)\s*:?$/i;
@@ -12,6 +18,17 @@ const STEPS = /^(steps?|method|directions?|instructions?|preparation|how to make
 const NOTES = /^(notes?|tips?)\s*:?$/i;
 const SERVES = /^(?:serves|servings|yield|makes)\s*:?\s*(\d+)/i;
 const TIME = /^(prep(?:aration)?|cook(?:ing)?|total)(?:\s+time)?\s*:?\s*(.+)$/i;
+/** "12 servings", or "12" with "servings" on the next line, as a Claude card shows it. */
+const COUNT_SERVINGS = /^(\d+)\s*(?:servings?|portions?)$/i;
+const SERVINGS_WORD = /^(?:servings?|portions?)$/i;
+/** A step number on a line of its own. */
+const STEP_NUMBER = /^\d{1,2}$/;
+/** A timer's countdown ("07:00"). */
+const TIMER = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+/** Card chrome around the recipe, and the bare domains of the sources Claude searched. */
+const CHROME = /^(content is user-generated and unverified\.?|start cooking)$/i;
+const DOMAIN = /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i;
+const END = /^results from the web$/i;
 
 export function parsePastedRecipe(text: string): ImportedRecipe | null {
   const lines = text
@@ -31,8 +48,11 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
   };
   let servings: number | null = null;
 
-  for (const line of lines) {
+  let numberedSteps = false;
+  for (const [i, line] of lines.entries()) {
     if (!line) continue;
+    if (END.test(line)) break;
+    if (CHROME.test(line) || TIMER.test(line)) continue;
     if (INGREDIENTS.test(line)) {
       section = 'ingredients';
       continue;
@@ -46,10 +66,17 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       continue;
     }
 
-    const serves = line.match(SERVES);
-    if (serves && section !== 'steps') {
-      servings = Number(serves[1]);
-      continue;
+    if (section !== 'steps') {
+      const serves = line.match(SERVES) ?? line.match(COUNT_SERVINGS);
+      if (serves) {
+        servings = Number(serves[1]);
+        continue;
+      }
+      if (/^\d+$/.test(line) && SERVINGS_WORD.test(nextLine(lines, i))) {
+        servings = Number(line);
+        continue;
+      }
+      if (SERVINGS_WORD.test(line) && servings != null) continue;
     }
     const time = line.match(TIME);
     if (time && section !== 'steps') {
@@ -67,12 +94,22 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
 
     if (section === 'intro') {
       if (!name) name = line.replace(/^#+\s*/, '');
-      else intro.push(line);
+      else if (line !== name && !DOMAIN.test(line)) intro.push(line);
     } else if (section === 'ingredients') {
       // A sub-heading ("For the dressing:") isn't a line to buy.
       if (/:$/.test(line) && !/\d/.test(line)) continue;
       ingredients.push(line.replace(/^[-•*▢□]\s*/, ''));
     } else if (section === 'steps') {
+      if (STEP_NUMBER.test(line)) {
+        // A card's step: its number, then its text over one or more lines.
+        numberedSteps = true;
+        steps.push('');
+        continue;
+      }
+      if (numberedSteps && steps.length > 0) {
+        steps[steps.length - 1] = joinLines(steps[steps.length - 1], line);
+        continue;
+      }
       const step = line.replace(/^(?:\d+[.)]|step \d+[:.]?|[-•*])\s*/i, '').trim();
       if (step) steps.push(step);
     }
@@ -83,7 +120,12 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
     name,
     description: intro.join(' ') || null,
     ingredients,
-    steps: steps.map((s) => ({ text: s })),
+    steps: steps
+      .filter((s) => s)
+      .map((s) => {
+        const text = shortenIngredientLines(s, ingredients);
+        return numberedSteps ? titled(text) : { text };
+      }),
     servings,
     prepMinutes: times.prep,
     cookMinutes: times.cook,
@@ -99,4 +141,56 @@ export function readMinutes(value: string): number | null {
   const m = value.match(/(\d+)\s*(?:m|min|mins|minute|minutes)\b/i);
   if (!h && !m) return null;
   return Math.round(Number(h?.[1] ?? 0) * 60 + Number(m?.[1] ?? 0));
+}
+
+function nextLine(lines: readonly string[], i: number): string {
+  for (let j = i + 1; j < lines.length; j++) if (lines[j]) return lines[j];
+  return '';
+}
+
+/** Joins a step's lines, closing up the gaps a timer leaves ("(7 minutes" and ")"). */
+function joinLines(before: string, line: string): string {
+  if (!before) return line;
+  return /^[),.;:]/.test(line) || /\($/.test(before) ? before + line : `${before} ${line}`;
+}
+
+/** "Prep the pan: Heat the oven" → a title and its text. Only a short lead-in is a title. */
+function titled(step: string): { title?: string; text: string } {
+  const m = step.match(/^([^:.]{2,60}):\s+(\S.*)$/);
+  return m && m[1].split(' ').length <= 8 ? { title: m[1], text: m[2] } : { text: step };
+}
+
+/**
+ * A Claude card repeats each whole ingredient line inside the steps ("Melt 7/8 cup butter,
+ * melted and cooled (14 Tbsp, ~200 g) and let it cool"). Each repeat becomes the
+ * ingredient's name ("Melt the butter and let it cool"), so the step's amounts can't
+ * disagree with the ingredient list.
+ */
+export function shortenIngredientLines(step: string, ingredients: readonly string[]): string {
+  let text = step;
+  for (const line of [...ingredients].sort((a, b) => b.length - a.length)) {
+    const name = ingredientCore(line);
+    if (!name || line.length < 8) continue;
+    // Not inside a longer amount: "1/2 cup sugar" is no match in "1 1/2 cup sugar".
+    const pattern = new RegExp(`(?<![\\w/.])(?<!\\d )${escapeRegExp(line)}`, 'g');
+    text = text.replace(pattern, (_match, offset: number, whole: string) => {
+      const before = whole.slice(0, offset);
+      if (/\bthe\s*$/i.test(before)) return name;
+      const startsSentence = /(^|[.!?]\s+)$/.test(before);
+      return `${startsSentence ? 'The' : 'the'} ${name}`;
+    });
+  }
+  return text;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** "1 3/4 cups brown sugar, firmly packed (~375 g)" → "brown sugar". */
+function ingredientCore(line: string): string | null {
+  const split = splitIngredientLine(line);
+  if (split.qty === undefined) return null;
+  const core = split.item.split(/[,(]/)[0].trim();
+  return core || null;
 }

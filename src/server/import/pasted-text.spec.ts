@@ -1,4 +1,4 @@
-import { parsePastedRecipe, readMinutes } from './pasted-text';
+import { parsePastedRecipe, readMinutes, shortenIngredientLines } from './pasted-text';
 
 const TEXT = `Test Tomato Rice
 A quick invented rice dish.
@@ -36,6 +36,98 @@ describe('parsePastedRecipe', () => {
   it('answers null when there are no sections to read', () => {
     expect(parsePastedRecipe('Just a sentence about soup.')).toBeNull();
     expect(parsePastedRecipe('Soup\nIngredients\n1 cup water')).toBeNull();
+  });
+});
+
+/** The shape of the text copied from a Claude recipe card (invented recipe). */
+const CARD = `Test Oat Bars
+Content is user-generated and unverified.
+
+
+example.com
+recipes.example.org
+Test Oat Bars
+
+Chewy invented oat bars for a 9x13 pan.
+
+
+16
+
+servings
+
+
+
+Start cooking
+Ingredients
+3/4 cup butter, melted (12 Tbsp, ~170 g)
+1 1/2 cups rolled oats (~135 g)
+1/3 cup honey
+Steps
+1
+Prep the pan: Heat the oven to 350°F. Melt 3/4 cup butter, melted (12 Tbsp, ~170 g). (5 minutes
+
+05:00
+)
+2
+Mix: Stir 1 1/2 cups rolled oats (~135 g) and 1/3 cup honey into the butter.
+3
+Bake until golden 20-25 minutes
+
+25:00
+, then cool in the pan.
+Notes
+
+Keeps for three days.
+
+Results from the web
+example.com
+`;
+
+describe('parsePastedRecipe on a Claude card', () => {
+  it('reads servings, numbered steps, titles and timers', () => {
+    expect(parsePastedRecipe(CARD)).toEqual({
+      name: 'Test Oat Bars',
+      description: 'Chewy invented oat bars for a 9x13 pan.',
+      ingredients: [
+        '3/4 cup butter, melted (12 Tbsp, ~170 g)',
+        '1 1/2 cups rolled oats (~135 g)',
+        '1/3 cup honey',
+      ],
+      steps: [
+        {
+          title: 'Prep the pan',
+          text: 'Heat the oven to 350°F. Melt the butter. (5 minutes)',
+        },
+        { title: 'Mix', text: 'Stir the rolled oats and the honey into the butter.' },
+        { text: 'Bake until golden 20-25 minutes, then cool in the pan.' },
+      ],
+      servings: 16,
+      prepMinutes: null,
+      cookMinutes: null,
+      totalMinutes: null,
+      category: null,
+    });
+  });
+});
+
+describe('shortenIngredientLines', () => {
+  it('leaves a step alone when it names no whole ingredient line', () => {
+    expect(shortenIngredientLines('Melt the butter.', ['1 cup butter'])).toBe('Melt the butter.');
+  });
+
+  it('skips a match inside a longer amount', () => {
+    expect(shortenIngredientLines('Add 1 1/2 cup sugar.', ['1/2 cup sugar'])).toBe(
+      'Add 1 1/2 cup sugar.',
+    );
+  });
+
+  it('keeps a sentence capitalized and never doubles "the"', () => {
+    expect(shortenIngredientLines('1/3 cup honey goes in last.', ['1/3 cup honey'])).toBe(
+      'The honey goes in last.',
+    );
+    expect(shortenIngredientLines('Stir. The 1/3 cup honey goes in.', ['1/3 cup honey'])).toBe(
+      'Stir. The honey goes in.',
+    );
   });
 });
 
