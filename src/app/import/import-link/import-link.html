@@ -140,11 +140,20 @@
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
       </span>
       <div class="stack">
-        <h1 class="h">No recipe on this page</h1>
-        <p class="lede">
-          The page doesn't include recipe details Family Meal can read. Paste the recipe text and
-          it'll be sorted into a draft for you.
-        </p>
+        @if (isClaudeLink(s.url)) {
+          <h1 class="h">Paste this Claude card</h1>
+          <p class="lede">
+            Claude recipe cards load in the browser, so Family Meal can't read them from the link.
+            Open the card, select all its text, copy it and paste it here. It'll be sorted into a
+            draft for you.
+          </p>
+        } @else {
+          <h1 class="h">No recipe on this page</h1>
+          <p class="lede">
+            The page doesn't include recipe details Family Meal can read. Paste the recipe text and
+            it'll be sorted into a draft for you.
+          </p>
+        }
       </div>
       <div class="fixed-row">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9Z" /></svg>

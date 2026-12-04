@@ -1,4 +1,4 @@
-import { displayUrl, domainOf, importProgress, isHttpUrl } from './import-link.model';
+import { displayUrl, domainOf, importProgress, isClaudeLink, isHttpUrl } from './import-link.model';
 
 describe('isHttpUrl', () => {
   it('accepts absolute http and https links', () => {
@@ -37,5 +37,13 @@ describe('importProgress', () => {
     expect(importProgress(-1, 3)).toBe(25);
     expect(importProgress(3, 3)).toBe(100);
     expect(importProgress(9, 3)).toBe(100);
+  });
+});
+
+describe('isClaudeLink', () => {
+  it('knows Claude card links', () => {
+    expect(isClaudeLink('https://claude.ai/public/artifacts/abc')).toBe(true);
+    expect(isClaudeLink('https://notclaude.ai/x')).toBe(false);
+    expect(isClaudeLink('https://example.com')).toBe(false);
   });
 });

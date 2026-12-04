@@ -15,6 +15,7 @@ import {
   displayUrl,
   domainOf,
   importProgress,
+  isClaudeLink,
   isHttpUrl,
 } from './import-link.model';
 
@@ -49,6 +50,7 @@ export class ImportLink {
   protected readonly sourceLabel = sourceLabel;
   protected readonly domainOf = domainOf;
   protected readonly displayUrl = displayUrl;
+  protected readonly isClaudeLink = isClaudeLink;
 
   /** The link typed or pasted in state 2. */
   protected readonly typed = linkedSignal({ source: this.state, computation: () => '' });
