@@ -94,7 +94,7 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
 
     if (section === 'intro') {
       if (!name) name = line.replace(/^#+\s*/, '');
-      else if (line !== name && !DOMAIN.test(line)) intro.push(line);
+      else if (line !== name && !DOMAIN.test(line) && !/^\d+$/.test(line)) intro.push(line);
     } else if (section === 'ingredients') {
       // A sub-heading ("For the dressing:") isn't a line to buy.
       if (/:$/.test(line) && !/\d/.test(line)) continue;

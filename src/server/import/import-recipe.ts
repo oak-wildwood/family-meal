@@ -29,6 +29,11 @@ export interface ImportDeps {
   fetchPage: (url: string) => Promise<FetchedPage>;
   /** For the recipe's photo, with the same guards as `fetchPage`. */
   fetchFile: (url: string) => Promise<PhotoFile>;
+  /**
+   * A Claude card's rendered text, read by headless Chromium (api/claude-card.mjs), or
+   * null when it can't be read. Absent where that function doesn't run, such as `ng serve`.
+   */
+  readClaudeCard?: (url: string) => Promise<string | null>;
   /** For Supabase. `fetch` in production, a fake in tests. */
   fetch: typeof fetch;
 }
@@ -73,6 +78,12 @@ export async function handleImport(
       recipe = parsePastedRecipe(input.text);
       if (!recipe) return ok({ result: 'unreadable_text' });
     } else {
+      // A card renders in the browser, so a plain fetch finds no recipe on its page.
+      const card = kind === 'claude-card' ? claudeCardUrl(url!.fetch) : null;
+      const cardText = card && deps.readClaudeCard && (await readCard(card, deps.readClaudeCard));
+      recipe = cardText ? parsePastedRecipe(cardText) : null;
+    }
+    if (!recipe) {
       let page: FetchedPage;
       try {
         page = await deps.fetchPage(url!.fetch);
@@ -184,6 +195,29 @@ export function cleanUrl(raw: string): { fetch: string; key: string } | null {
   const fetch = url.href;
   if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
   return { fetch, key: url.href };
+}
+
+/**
+ * A card's canonical link (no /embed, query or fragment), or null for any other Claude link.
+ * api/claude-card.mjs accepts only this form; keep its CARD pattern in step.
+ */
+export function claudeCardUrl(url: string): string | null {
+  const id = url.match(
+    /^https:\/\/claude\.ai\/public\/artifacts\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/embed)?\/?(?:[?#].*)?$/i,
+  )?.[1];
+  return id ? `https://claude.ai/public/artifacts/${id.toLowerCase()}` : null;
+}
+
+async function readCard(
+  url: string,
+  read: (url: string) => Promise<string | null>,
+): Promise<string | null> {
+  try {
+    return await read(url);
+  } catch (e) {
+    console.error('reading a Claude card failed', e);
+    return null;
+  }
 }
 
 /** A Claude recipe card share link. Credited as "Claude", never by its link. */
