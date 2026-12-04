@@ -35,4 +35,10 @@ describe('splitStepTitle', () => {
   it('does not make "Step 2" a title', () => {
     expect(splitStepTitle('Step 2: Add the stock.')).toEqual({ text: 'Step 2: Add the stock.' });
   });
+
+  it('keeps a label like "Note" or "Optional" in the step text', () => {
+    for (const step of ['Note: don’t overmix the batter.', 'Optional: top with chives.']) {
+      expect(splitStepTitle(step)).toEqual({ text: step });
+    }
+  });
 });
