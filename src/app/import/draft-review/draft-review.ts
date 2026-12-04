@@ -8,6 +8,7 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { normalizeText } from '../../drafts/draft-progress';
@@ -90,6 +91,8 @@ export class DraftReview {
       this.progress().copied.length === 0,
   );
   protected readonly editingLine = linkedSignal(() => this.editing());
+  /** The line last removed and where it was, so a mis-tap can be undone. */
+  protected readonly removed = signal<{ line: DraftIngredient; index: number } | null>(null);
   protected readonly creditHost = computed(() => {
     const credit = this.draft().basedOn;
     if (!credit) return null;
@@ -240,6 +243,28 @@ export class DraftReview {
   protected saveLine(index: number, line: DraftIngredient): void {
     this.updateIngredient(index, { ...line, confirmed: true });
     this.editingLine.set(null);
+  }
+
+  /**
+   * Drops a line that isn't an ingredient at all ("Deselect All" scraped from the source
+   * page), so it no longer waits to be confirmed or reaches the recipe.
+   */
+  protected removeLine(index: number): void {
+    const ingredients = this.content().ingredients;
+    const line = ingredients[index];
+    if (!line) return;
+    this.removed.set({ line, index });
+    this.editingLine.set(null);
+    this.update({ ingredients: ingredients.filter((_, i) => i !== index) });
+  }
+
+  protected undoRemove(): void {
+    const r = this.removed();
+    if (!r) return;
+    const ingredients = [...this.content().ingredients];
+    ingredients.splice(Math.min(r.index, ingredients.length), 0, r.line);
+    this.removed.set(null);
+    this.update({ ingredients });
   }
 
   protected setMinutes(field: 'prepMinutes' | 'cookMinutes' | 'totalMinutes', raw: string): void {

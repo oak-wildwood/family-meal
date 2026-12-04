@@ -1,6 +1,14 @@
 import { candidateName, guessIngredientName } from './ingredient-name';
 
-const EXISTING = ['brown lentils', 'carrot', 'olive oil', 'sweet paprika', 'tomato'];
+const EXISTING = [
+  'brown lentils',
+  'butter',
+  'carrot',
+  'chicken',
+  'olive oil',
+  'sweet paprika',
+  'tomato',
+];
 
 describe('guessIngredientName', () => {
   it('is sure of an exact match, prep notes aside', () => {
@@ -24,6 +32,25 @@ describe('guessIngredientName', () => {
       name: 'sweet paprika',
       sure: false,
     });
+  });
+
+  it('never matches a different ingredient that ends or starts the same way', () => {
+    expect(guessIngredientName('creamy peanut butter', EXISTING)).toEqual({
+      name: 'creamy peanut butter',
+      sure: false,
+    });
+    expect(guessIngredientName('chicken stock', EXISTING)).toEqual({
+      name: 'chicken stock',
+      sure: false,
+    });
+    expect(guessIngredientName('unsalted butter, softened', EXISTING)).toEqual({
+      name: 'butter',
+      sure: false,
+    });
+  });
+
+  it('drops counts and containers', () => {
+    expect(candidateName('Two 10-ounce packages fresh ramen noodles')).toBe('ramen noodles');
   });
 
   it('proposes a new name when none fits', () => {

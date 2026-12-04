@@ -73,6 +73,66 @@ const DESCRIPTORS = new Set([
   'inch',
   'cm',
   'whole',
+  // Counts and containers: "Two 10-ounce packages fresh ramen noodles" is ramen noodles.
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'package',
+  'packages',
+  'can',
+  'cans',
+  'jar',
+  'jars',
+  'bag',
+  'bags',
+  'box',
+  'boxes',
+]);
+
+/**
+ * Words that say which kind of an ingredient, not which ingredient: "creamy", "ripe",
+ * "smoked". Only these may be dropped in front of a shorter existing name, so "ripe
+ * tomatoes" can match "tomato" while "peanut butter" never matches "butter".
+ */
+const MODIFIERS = new Set([
+  'creamy',
+  'crunchy',
+  'smooth',
+  'ripe',
+  'smoked',
+  'sweet',
+  'hot',
+  'mild',
+  'dried',
+  'ground',
+  'raw',
+  'cooked',
+  'roasted',
+  'frozen',
+  'canned',
+  'unsalted',
+  'salted',
+  'unsweetened',
+  'plain',
+  'kosher',
+  'sea',
+  'flaky',
+  'baby',
+  'red',
+  'green',
+  'yellow',
+  'white',
+  'black',
+  'dark',
+  'light',
+  'boneless',
+  'skinless',
+  'organic',
+  'good',
+  'quality',
 ]);
 
 /** The ingredient words of an item: before the first comma, without notes in brackets or prep words. */
@@ -97,6 +157,13 @@ function singular(word: string): string {
 
 const singularPhrase = (phrase: string) => phrase.split(' ').map(singular).join(' ');
 
+function endsWithName(candidate: string, name: string): boolean {
+  if (!candidate.endsWith(` ${name}`)) return false;
+  if (name.includes(' ')) return true;
+  const dropped = candidate.slice(0, -name.length - 1).split(' ');
+  return dropped.every((w) => MODIFIERS.has(w));
+}
+
 export function guessIngredientName(item: string, existing: readonly string[]): NameGuess {
   const candidate = candidateName(item);
   if (!candidate) return { name: null, sure: false };
@@ -108,11 +175,12 @@ export function guessIngredientName(item: string, existing: readonly string[]): 
   const plural = existing.find((n) => singularPhrase(n) === single);
   if (plural) return { name: plural, sure: true };
 
-  // The longest existing name that appears as whole words in the candidate
-  // ("smoked sweet paprika" → "sweet paprika").
-  const words = ` ${single} `;
+  // The longest existing name the candidate ends with, when only words that describe it
+  // come before ("smoked sweet paprika" → "sweet paprika"). English puts the ingredient
+  // last, so "chicken stock" is never "chicken", and a one-word name needs every dropped
+  // word to be a modifier, so "creamy peanut butter" is never "butter".
   const contained = existing
-    .filter((n) => words.includes(` ${singularPhrase(n)} `))
+    .filter((n) => endsWithName(single, singularPhrase(n)))
     .sort((a, b) => b.length - a.length)[0];
   if (contained) return { name: contained, sure: false };
 

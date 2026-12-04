@@ -17,6 +17,20 @@ const names: PantryName[] = [
 ];
 
 describe('IngredientSheet', () => {
+  it('asks to remove the line', () => {
+    TestBed.configureTestingModule({ imports: [IngredientSheet] });
+    const fixture = TestBed.createComponent(IngredientSheet);
+    fixture.componentRef.setInput('line', parsley);
+    let removed = 0;
+    fixture.componentInstance.remove.subscribe(() => removed++);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    [...el.querySelectorAll('button')]
+      .find((b) => b.textContent?.trim() === 'Remove this line')!
+      .click();
+    expect(removed).toBe(1);
+  });
+
   beforeAll(() => {
     // jsdom has no modal dialogs; opening one is the browser's job, not this spec's.
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

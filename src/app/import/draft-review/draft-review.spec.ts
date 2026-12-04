@@ -38,6 +38,23 @@ describe('DraftReview', () => {
     expect(emitted[0].ingredients[2]).toMatchObject({ ingredientName: 'parsley', confirmed: true });
   });
 
+  it('removes a line that is not an ingredient, and puts it back on Undo', () => {
+    const { fixture, emitted, button } = render();
+    const before = reviewDraft.content.ingredients;
+    const first = before.findIndex((l) => !l.confirmed);
+    button('Remove').click();
+    expect(emitted[0].ingredients).toEqual(before.filter((_, i) => i !== first));
+
+    // Controlled: the page passes the saved draft back in.
+    const after = { ...reviewDraft, content: emitted[0] };
+    fixture.componentRef.setInput('draft', after);
+    fixture.componentRef.setInput('progress', progressOf(after));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(`Removed “${before[first].original}”`);
+    button('Undo').click();
+    expect(emitted[1].ingredients).toEqual(before);
+  });
+
   it('reads minutes as a whole number and anything else as a gap', () => {
     const { el, emitted } = render();
     const cook = el.querySelector<HTMLInputElement>('#draft-cookMinutes')!;

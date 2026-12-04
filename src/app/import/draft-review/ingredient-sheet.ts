@@ -35,6 +35,8 @@ export class IngredientSheet {
 
   readonly save = output<DraftIngredient>();
   readonly dismiss = output<void>();
+  /** Drop the line from the draft: it isn't an ingredient. */
+  readonly remove = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
