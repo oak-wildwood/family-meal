@@ -456,6 +456,7 @@ button.summary-row {
 
 .photo-drop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding: 14px;
@@ -481,6 +482,18 @@ button.summary-row {
   border-radius: 12px;
   object-fit: cover;
   background: var(--chip);
+}
+
+/* The text takes the row; when Remove and Change don't fit beside it, they wrap below, right-aligned. */
+.photo-text {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.photo-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 
 .photo-title,
@@ -512,6 +525,11 @@ button.summary-row {
 .num.done {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* styles.css hides every .num svg (recipe steps show theirs only when pressed); a rewritten step shows its tick. */
+.num.done svg {
+  display: block;
 }
 
 /* Rewrites grow with their text, so nothing the owner wrote hides behind a scrollbar. */
