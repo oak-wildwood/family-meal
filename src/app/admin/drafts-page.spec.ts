@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '../drafts/draft.model';
 import { DraftsPage, UNDO_MS } from './drafts-page';
@@ -45,11 +46,18 @@ describe('DraftsPage', () => {
         drafts = [SUMMARY];
       }),
     };
+    const auth = { signOut: vi.fn(async () => undefined) };
     TestBed.configureTestingModule({
       imports: [DraftsPage],
-      providers: [provideRouter([]), { provide: DraftStore, useValue: store }],
+      providers: [
+        provideRouter([]),
+        { provide: DraftStore, useValue: store },
+        { provide: AuthService, useValue: auth },
+      ],
     });
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(DraftsPage);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -58,7 +66,7 @@ describe('DraftsPage', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     };
-    return { fixture, el, store, navigate, settle };
+    return { fixture, el, store, auth, navigate, navigateByUrl, settle };
   }
 
   it('opens a draft for review', async () => {
@@ -117,5 +125,16 @@ describe('DraftsPage', () => {
     await settle();
     expect(store.list).toHaveBeenCalledTimes(2);
     expect(el.querySelector('[role="alert"]')?.textContent).toContain("couldn't be put back");
+  });
+
+  it('signs out and leaves for the recipe list', async () => {
+    const { el, auth, navigateByUrl, settle } = await render();
+    const button = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Sign out',
+    )!;
+    button.click();
+    await settle();
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
   });
 });

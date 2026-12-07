@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '../drafts/draft.model';
 import { DraftsList } from '../import/drafts-list/drafts-list';
@@ -20,11 +21,17 @@ export const UNDO_MS = 8000;
 /**
  * `/admin`: the owner's drafts (#68). Opens a draft for review, deletes one from its ⋯ menu
  * with an undo, and starts an import. The list itself is the import folder's screen.
+ *
+ * The design has no place for signing out, so the page adds a small chip beside the theme
+ * toggle, in the header's clear corner, outside the import screen itself.
  */
 @Component({
   selector: 'app-drafts-page',
   imports: [DraftsList],
   template: `
+    <button type="button" class="chip signout" [disabled]="signingOut()" (click)="signOut()">
+      Sign out
+    </button>
     @if (failed()) {
       <p class="notice" role="alert">The drafts couldn't load. Check your connection and reload.</p>
     } @else if (actionProblem(); as message) {
@@ -57,6 +64,7 @@ export const UNDO_MS = 8000;
 export class DraftsPage {
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
 
   protected readonly now = new Date();
@@ -73,6 +81,7 @@ export class DraftsPage {
   /** The draft just deleted, while its undo lasts. */
   protected readonly deleted = signal<{ name: string; row: DraftRow } | null>(null);
   private undoTimer: ReturnType<typeof setTimeout> | null = null;
+  protected readonly signingOut = signal(false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clearUndo());
@@ -92,6 +101,18 @@ export class DraftsPage {
 
   protected startImport(): void {
     void this.router.navigateByUrl('/admin/import');
+  }
+
+  /** Signs out (locally even when offline) and leaves for the public recipe list. */
+  protected async signOut(): Promise<void> {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    try {
+      await this.auth.signOut();
+      await this.router.navigateByUrl('/', { replaceUrl: true });
+    } finally {
+      this.signingOut.set(false);
+    }
   }
 
   protected async remove(draft: DraftSummary): Promise<void> {

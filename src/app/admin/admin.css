@@ -1,7 +1,33 @@
 /* What the owner pages (#68) add around the import screens: a notice and the row menu. */
 
 :host {
-  display: block;
+  position: relative;
+  /* flow-root keeps a notice's top margin inside the page, so the chip stays put above it. */
+  display: flow-root;
+}
+
+/*
+ * Sign out sits in the header's clear right-hand corner, just left of the app's fixed theme
+ * toggle (app.html), level with it. It scrolls away with the header.
+ */
+.signout {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  z-index: 1;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+}
+
+/* A notice on the drafts page starts below the chip, so the chip never covers it. */
+.signout ~ .notice {
+  margin-top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+}
+
+.signout:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .notice {
