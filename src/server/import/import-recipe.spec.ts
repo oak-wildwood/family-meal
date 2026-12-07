@@ -39,6 +39,8 @@ function fake(
     drafts?: unknown[];
     recipes?: unknown[];
     names?: string[];
+    /** What my_household_id() answers; 'household-1' by default. */
+    household?: string | null;
     page?: string | Error;
     insertStatus?: number;
     /** The photo the site serves; none by default (the fetch fails). */
@@ -59,6 +61,8 @@ function fake(
     if (url.includes('/rest/v1/recipe_drafts?select=id,published'))
       return json(options.drafts ?? []);
     if (url.includes('/rest/v1/recipes?')) return json(options.recipes ?? []);
+    if (url.endsWith('/rest/v1/rpc/my_household_id'))
+      return json(options.household === undefined ? 'household-1' : options.household);
     if (url.includes('/rest/v1/ingredients?'))
       return json((options.names ?? ['white beans', 'carrot']).map((name) => ({ name })));
     if (url.includes('/rest/v1/recipe_drafts?select=id') && init?.method === 'POST') {
@@ -96,6 +100,22 @@ function fake(
 }
 
 describe('handleImport', () => {
+  it('matches lines against the household’s ingredient names', async () => {
+    const f = fake();
+    await handleImport({ url: 'https://recipes.example.test/stew' }, AUTH, f.deps);
+    const urls = f.calls.map((c) => c.url);
+    expect(urls.some((u) => u.endsWith('/rest/v1/rpc/my_household_id'))).toBe(true);
+    expect(
+      urls.some((u) => u.includes('ingredients?select=name&household_id=eq.household-1')),
+    ).toBe(true);
+  });
+
+  it('matches nothing for someone in no household', async () => {
+    const f = fake({ household: null });
+    await handleImport({ url: 'https://recipes.example.test/stew' }, AUTH, f.deps);
+    expect(f.calls.some((c) => c.url.includes('/rest/v1/ingredients?'))).toBe(false);
+  });
+
   it('creates a draft from a recipe page, as the owner', async () => {
     const f = fake();
     const answer = await handleImport(

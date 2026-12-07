@@ -269,6 +269,7 @@ const REFUSALS = [
   'no_steps',
   'invalid_value',
   'not_owner',
+  'not_admin',
 ] as const;
 
 /** A database refusal, or `unavailable` when publishing failed for another reason. */

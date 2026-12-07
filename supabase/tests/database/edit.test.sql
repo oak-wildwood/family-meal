@@ -6,17 +6,25 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'other-test@example.test');
 
-insert into public.ingredients (id, owner_id, name) values
-  ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'test lentils');
+-- The admin's household (ADR 0007); the other account is the admin of a second one.
+insert into public.households (id, name) values
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'Test household'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'Other household');
+insert into public.household_members (household_id, user_id, role) values
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'admin'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'admin');
 
-insert into public.recipes (id, owner_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes, tags, based_on) values
-  ('22222222-2222-4222-8222-222222222222', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'test-soup',
+insert into public.ingredients (id, household_id, name) values
+  ('11111111-1111-4111-8111-111111111111', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'test lentils');
+
+insert into public.recipes (id, household_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes, tags, based_on) values
+  ('22222222-2222-4222-8222-222222222222', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'test-soup',
    'Test Soup', 'A soup.', 2, 5, 20, 25, '{soup}', 'https://recipes.example.test/soup');
 insert into public.recipe_ingredients (recipe_id, position, qty, unit, item, group_name, ingredient_id) values
   ('22222222-2222-4222-8222-222222222222', 1, 1.5, 'cups', 'test lentils, rinsed', null, '11111111-1111-4111-8111-111111111111');
@@ -33,7 +41,7 @@ select throws_ok($$select public.edit_recipe('test-soup')$$, '42501', null, 'ano
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "role": "authenticated"}', true);
-select throws_like($$select public.edit_recipe('test-soup')$$, '%owner%', 'another account cannot edit the recipe');
+select throws_like($$select public.edit_recipe('test-soup')$$, '%admin%', 'another household''s admin cannot edit the recipe');
 
 -- A draft forged to point at the owner's recipe can't publish over it.
 insert into public.recipe_drafts (id, source_kind, edits_recipe_id, content) values
@@ -44,7 +52,7 @@ insert into public.recipe_drafts (id, source_kind, edits_recipe_id, content) val
      "steps": [{"text": "x", "original": null, "writtenByOwner": false}]}');
 select throws_like(
   $$select public.publish_draft('d0000000-0000-4000-8000-0000000000ff', 'test-soup')$$,
-  '%owner%', 'another account cannot publish a forged edit over the recipe');
+  '%admin%', 'another household''s admin cannot publish a forged edit over the recipe');
 reset role;
 select is(
   (select name || ' ' || (select count(*) from public.recipe_steps where recipe_id = r.id)
@@ -103,6 +111,13 @@ select is(
   (select count(*)::int from public.recipe_ingredients where recipe_id = '22222222-2222-4222-8222-222222222222'),
   1, 'the ingredient lines are written again, not doubled');
 select isnt(public.edit_recipe('test-soup'), (select id from edit_draft), 'after publishing, Edit starts a fresh draft');
+
+-- Signed in but in no household: neither opens nor publishes anything.
+select set_config('request.jwt.claims', '{"sub": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "role": "authenticated"}', true);
+select throws_like($$select public.edit_recipe('test-soup')$$, '%admin%', 'a non-member cannot edit a recipe');
+select throws_like(
+  $$select public.publish_draft((select id from edit_draft), 'test-soup')$$,
+  'Only an admin can publish', 'a non-member cannot publish');
 
 select * from finish();
 rollback;

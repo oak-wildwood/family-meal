@@ -27,10 +27,10 @@ describe('EditRecipePage', () => {
 
   it('says why when the recipe can’t be opened', async () => {
     const { el, navigate } = await render(async () => {
-      throw new HttpErrorResponse({ status: 400, error: { hint: 'not_owner' } });
+      throw new HttpErrorResponse({ status: 400, error: { hint: 'not_admin' } });
     });
     expect(navigate).not.toHaveBeenCalled();
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain('owner');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Only an admin');
     expect(el.querySelector('a')?.getAttribute('href')).toBe('/recipes/test-soup');
   });
 });
