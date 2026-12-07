@@ -52,7 +52,7 @@ and the meal plan are owner-only for both.
   billed.
 - **Free projects pause after about a week without activity.** A paused project breaks every
   recipe page and every AnyList import until it is restored. A scheduled job that reads the
-  database every few days prevents it (see [0003](0003-host-on-doks-with-opentofu-and-helm.md)).
+  database every few days prevents it: a daily Vercel cron (see [0006](0006-production-stays-on-vercel.md)).
 - **Ingredient matching needs standard names.** The display text stays as written; each line
   also points at an `ingredients` row, so the pantry and the shopping list can match
   "brown lentils, rinsed" to "brown lentils".

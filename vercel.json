@@ -13,6 +13,7 @@
       "maxDuration": 60
     }
   },
+  "crons": [{ "path": "/api/keep-awake", "schedule": "17 13 * * *" }],
   "rewrites": [{ "source": "/(.*)", "destination": "/api/ssr" }],
   "git": {
     "deploymentEnabled": {

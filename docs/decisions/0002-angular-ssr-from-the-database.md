@@ -35,7 +35,7 @@ Switch the app from `outputMode: "static"` to **Angular SSR** with a Node server
   server sends, set in the resolver, never only on the client.
 - **`recipe:check` checks a running server instead of build output** (curl the SSR server and
   check the JSON-LD), and it runs against every recipe in the database.
-- **The site now needs a server at runtime.** Where it runs is [0003](0003-host-on-doks-with-opentofu-and-helm.md).
+- **The site now needs a server at runtime.** Where it runs is [0006](0006-production-stays-on-vercel.md) (first [0003](0003-host-on-doks-with-opentofu-and-helm.md)).
 - **The service worker (`public/sw.js`) caches recipe JSON files today** and must learn the new
   URLs, so offline cook mode keeps working.
 - **A database outage now takes recipe pages down**, where static files did not care. The CDN

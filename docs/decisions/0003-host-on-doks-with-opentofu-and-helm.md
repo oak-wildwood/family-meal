@@ -1,6 +1,6 @@
 # 0003: Host on DigitalOcean Kubernetes, set up with OpenTofu and Helm
 
-- **Status:** Accepted
+- **Status:** Superseded by [0006](0006-production-stays-on-vercel.md) (production stays on Vercel; Kubernetes is local practice)
 - **Date:** 2026-11-26
 
 ## Context
