@@ -46,20 +46,19 @@ export class RecipePage {
   /** True for a moment after the link is copied, where there's no share sheet. */
   protected readonly copied = signal(false);
   /**
-   * Shows Edit (#28) to the signed-in owner. Set only in the browser after the page renders:
-   * the server and the CDN send everyone the same HTML, and the session lives in the browser.
+   * The sign-in, picked up only in the browser after the page renders: the server and the
+   * CDN send everyone the same HTML, and the session lives in the browser.
    */
-  protected readonly canEdit = signal(false);
+  private readonly auth = signal<AuthService | null>(null);
+  /** Shows Edit (#28) while the owner is signed in, following sign-out too. */
+  protected readonly canEdit = computed(() => this.auth()?.signedIn() ?? false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
     const injector = inject(Injector);
     afterNextRender(() => {
-      try {
-        this.canEdit.set(injector.get(AuthService).signedIn());
-      } catch {
-        // No Supabase config (a test or a story): nobody to sign in, so no Edit.
-      }
+      // Null where the app has no Supabase config (a story or a test): no sign-in, no Edit.
+      this.auth.set(safeAuth(injector));
     });
   }
 
@@ -93,4 +92,18 @@ export class RecipePage {
   protected readonly tagLabel = tagLabel;
   protected readonly sourceHost = sourceHost;
   protected readonly isUrl = isUrl;
+}
+
+/**
+ * The sign-in service, or null where it can't be made: no Supabase config, or no HttpClient
+ * (NG0201), as in a component test. Any other error is a real one and is thrown.
+ */
+function safeAuth(injector: Injector): AuthService | null {
+  try {
+    return injector.get(AuthService);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('No Supabase config') || message.includes('NG0201')) return null;
+    throw error;
+  }
 }

@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
@@ -34,6 +34,24 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "role": "authenticated"}', true);
 select throws_like($$select public.edit_recipe('test-soup')$$, '%owner%', 'another account cannot edit the recipe');
+
+-- A draft forged to point at the owner's recipe can't publish over it.
+insert into public.recipe_drafts (id, source_kind, edits_recipe_id, content) values
+  ('d0000000-0000-4000-8000-0000000000ff', 'recipe', '22222222-2222-4222-8222-222222222222',
+   '{"name": "Hijacked", "description": "x", "servings": 1, "prepMinutes": 0, "cookMinutes": 0, "totalMinutes": 0,
+     "tags": [], "notes": [], "imagePath": null,
+     "ingredients": [{"item": "x", "ingredientName": "x", "confirmed": true, "original": "x"}],
+     "steps": [{"text": "x", "original": null, "writtenByOwner": false}]}');
+select throws_like(
+  $$select public.publish_draft('d0000000-0000-4000-8000-0000000000ff', 'test-soup')$$,
+  '%owner%', 'another account cannot publish a forged edit over the recipe');
+reset role;
+select is(
+  (select name || ' ' || (select count(*) from public.recipe_steps where recipe_id = r.id)
+     || ' ' || (select count(*) from public.recipe_ingredients where recipe_id = r.id)
+   from public.recipes r where r.id = '22222222-2222-4222-8222-222222222222'),
+  'Test Soup 2 1', 'the recipe, its steps and its lines are untouched');
+set local role authenticated;
 
 -- ---------------------------------------------------------------------------------
 -- The owner

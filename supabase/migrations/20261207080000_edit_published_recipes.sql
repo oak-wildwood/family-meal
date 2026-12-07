@@ -95,6 +95,12 @@ begin
   )
   returning id into v_draft_id;
   return v_draft_id;
+exception
+  -- Two opens at once (a double tap, two tabs): the other one made the draft; reopen it.
+  when unique_violation then
+    select id into v_draft_id from public.recipe_drafts
+    where owner_id = (select auth.uid()) and edits_recipe_id = r.id and published_at is null;
+    return v_draft_id;
 end;
 $$;
 
