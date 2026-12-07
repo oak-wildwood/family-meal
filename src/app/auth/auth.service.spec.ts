@@ -168,6 +168,26 @@ describe('AuthService', () => {
       expect(await second).toBe('member');
     });
 
+    it('never hands a pending lookup to a user who signed in meanwhile', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const first = auth.ensureRole();
+      await tick();
+      const firstReq = http.expectOne(ROLE_URL);
+      // Someone else signs in before the first lookup answers.
+      const done = auth.signIn('other@example.test', 'secret');
+      http
+        .expectOne(`${SUPABASE}/auth/v1/token?grant_type=password`)
+        .flush({ ...token('other'), user: { id: 'other-id', email: 'other@example.test' } });
+      await done;
+      const second = auth.ensureRole();
+      await tick();
+      http.expectOne((r) => r.url.includes('user_id=eq.other-id')).flush([{ role: 'member' }]);
+      firstReq.flush([{ role: 'admin' }]);
+      expect(await first).toBe('admin');
+      expect(await second).toBe('member');
+      expect(auth.role()).toBe('member');
+    });
+
     it('forgets the role on sign-out', async () => {
       const { auth, http } = setup(session(now() + 3600));
       const found = auth.ensureRole();

@@ -61,7 +61,8 @@ export class AuthService {
 
   /** The role lookup for the signed-in user, once it has answered; null before. */
   private readonly roleFound = signal<{ userId: string; state: RoleState } | null>(null);
-  private roleLoading: Promise<RoleState> | null = null;
+  /** The lookup in flight, and whose it is, so another user never gets its answer. */
+  private roleLoading: { userId: string; promise: Promise<RoleState> } | null = null;
 
   /** What the lookup found for whoever is signed in now; null until it answers. */
   readonly roleState = computed<RoleState | null>(() => {
@@ -79,15 +80,25 @@ export class AuthService {
    * Looks up the signed-in user's role in `household_members` (ADR 0007), once per sign-in.
    * Read from the table, not the token, so a removed member loses access on their next visit.
    * `unknown` when the lookup failed (offline); that is not remembered, so the next call asks
-   * again.
+   * again. It loads on demand, when a guard or a page asks, not at sign-in or start-up: public
+   * pages then make no extra request for signed-out visitors, and every screen that needs the
+   * role asks for it.
    */
   ensureRole(): Promise<RoleState> {
     const session = this.current();
     if (!session) return Promise.resolve('none');
     const known = this.roleState();
     if (known && known !== 'unknown') return Promise.resolve(known);
-    this.roleLoading ??= this.lookUpRole(session.userId).finally(() => (this.roleLoading = null));
-    return this.roleLoading;
+    if (this.roleLoading?.userId !== session.userId) {
+      const loading = {
+        userId: session.userId,
+        promise: this.lookUpRole(session.userId).finally(() => {
+          if (this.roleLoading === loading) this.roleLoading = null;
+        }),
+      };
+      this.roleLoading = loading;
+    }
+    return this.roleLoading.promise;
   }
 
   private async lookUpRole(userId: string): Promise<RoleState> {
@@ -104,7 +115,8 @@ export class AuthService {
     } catch {
       state = 'unknown';
     }
-    this.roleFound.set({ userId, state });
+    // Someone else may have signed in meanwhile; their own lookup answers for them.
+    if (this.current()?.userId === userId) this.roleFound.set({ userId, state });
     return state;
   }
 
