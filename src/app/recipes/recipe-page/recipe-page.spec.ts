@@ -104,47 +104,65 @@ describe('RecipePage', () => {
   });
 
   describe('Edit', () => {
-    async function renderSignedIn(signedIn: boolean) {
+    async function renderAs(role: 'admin' | 'member' | null) {
+      const ensureRole = vi.fn().mockResolvedValue(role ?? 'none');
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         imports: [RecipePage],
         providers: [
           provideRouter([]),
           { provide: SITE_ORIGIN, useValue: 'https://example.test' },
-          { provide: AuthService, useValue: { signedIn: () => signedIn } },
+          {
+            provide: AuthService,
+            useValue: { signedIn: () => role !== null, role: () => role, ensureRole },
+          },
         ],
       });
       const f = TestBed.createComponent(RecipePage);
       f.componentRef.setInput('recipe', RECIPE);
       await f.whenStable();
       f.detectChanges();
-      return f.nativeElement as HTMLElement;
+      return { page: f.nativeElement as HTMLElement, ensureRole };
     }
 
-    it('links the signed-in owner to edit the recipe', async () => {
-      const page = await renderSignedIn(true);
+    it('links a signed-in admin to edit the recipe', async () => {
+      const { page } = await renderAs('admin');
       const link = page.querySelector<HTMLAnchorElement>('a.edit');
       expect(link?.getAttribute('href')).toBe('/admin/recipes/test-salad/edit');
     });
 
-    it('shows no Edit to anyone else', async () => {
-      const page = await renderSignedIn(false);
+    it('looks up the role once the page is in the browser', async () => {
+      const { ensureRole } = await renderAs('admin');
+      expect(ensureRole).toHaveBeenCalled();
+    });
+
+    it('shows no Edit to a household member', async () => {
+      const { page } = await renderAs('member');
       expect(page.querySelector('a.edit')).toBeNull();
+    });
+
+    it('shows no Edit to a signed-out viewer', async () => {
+      const { page, ensureRole } = await renderAs(null);
+      expect(page.querySelector('a.edit')).toBeNull();
+      expect(ensureRole).not.toHaveBeenCalled();
     });
 
     it('shows no Edit where the app has no Supabase setup', () => {
       expect(el.querySelector('a.edit')).toBeNull();
     });
 
-    it('hides Edit once the owner signs out', async () => {
-      const signedIn = signal(true);
+    it('hides Edit once the admin signs out', async () => {
+      const role = signal<'admin' | null>('admin');
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
         imports: [RecipePage],
         providers: [
           provideRouter([]),
           { provide: SITE_ORIGIN, useValue: 'https://example.test' },
-          { provide: AuthService, useValue: { signedIn } },
+          {
+            provide: AuthService,
+            useValue: { signedIn: () => true, role, ensureRole: async () => 'admin' },
+          },
         ],
       });
       const f = TestBed.createComponent(RecipePage);
@@ -152,7 +170,7 @@ describe('RecipePage', () => {
       await f.whenStable();
       f.detectChanges();
       expect(f.nativeElement.querySelector('a.edit')).not.toBeNull();
-      signedIn.set(false);
+      role.set(null);
       await f.whenStable();
       f.detectChanges();
       expect(f.nativeElement.querySelector('a.edit')).toBeNull();

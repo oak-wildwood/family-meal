@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, SignInError } from './auth.service';
-import { afterSignIn } from './owner.guard';
+import { afterSignIn } from './role.guard';
 
 /**
  * The owner's sign-in. The design leaves sign-in out of scope (#61's brief), so this

@@ -58,7 +58,10 @@ describe('RecipeList', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
-        { provide: AuthService, useValue: { signedIn: () => false } },
+        {
+          provide: AuthService,
+          useValue: { signedIn: () => false, role: () => null, ensureRole: async () => 'none' },
+        },
       ],
     });
     fixture = TestBed.createComponent(RecipeList);
@@ -130,7 +133,10 @@ describe('RecipeList, signed in as the owner', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
-        { provide: AuthService, useValue: { signedIn: () => true } },
+        {
+          provide: AuthService,
+          useValue: { signedIn: () => true, role: () => 'admin', ensureRole: async () => 'admin' },
+        },
       ],
     });
     const fixture = TestBed.createComponent(RecipeList);

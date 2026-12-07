@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { SIGN_IN_PATH } from '../auth/owner.guard';
+import { SIGN_IN_PATH } from '../auth/role.guard';
 import { DraftImport, ImportError, ImportResult } from '../drafts/draft-import';
 import { DraftStore, summaryOf } from '../drafts/draft-store';
 import { ImportLink } from '../import/import-link/import-link';

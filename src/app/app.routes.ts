@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { ownerGuard } from './auth/owner.guard';
+import { NoAccessPage } from './auth/no-access-page';
+import { adminGuard } from './auth/role.guard';
 import { SignInPage } from './auth/sign-in-page';
 import { CookMode } from './cook-mode/cook-mode';
 import { RecipeList } from './recipe-list/recipe-list';
@@ -13,38 +14,39 @@ export const routes: Routes = [
   { path: 'recipes/:slug/cook', component: CookMode, resolve: { recipe: recipeResolver } },
   // The Android share sheet opens this (manifest `share_target`).
   { path: 'share', component: SharePage, title: 'Import a recipe · Family Meal' },
-  // The owner's pages (#61, #68), behind sign-in. They render in the browser only, and load
-  // on first visit, so the public pages don't carry them.
+  // The admin's pages (#61, #68), behind sign-in and the admin role (ADR 0007). They render
+  // in the browser only, and load on first visit, so the public pages don't carry them.
   {
     path: 'admin',
     loadComponent: () => import('./admin/drafts-page').then((m) => m.DraftsPage),
-    canActivate: [ownerGuard],
+    canActivate: [adminGuard],
     title: 'Drafts · Family Meal',
   },
   {
     path: 'admin/import',
     loadComponent: () => import('./admin/import-page').then((m) => m.ImportPage),
-    canActivate: [ownerGuard],
+    canActivate: [adminGuard],
     title: 'Import a recipe · Family Meal',
   },
   {
     path: 'admin/drafts/:id',
     loadComponent: () => import('./admin/draft-page').then((m) => m.DraftPage),
-    canActivate: [ownerGuard],
+    canActivate: [adminGuard],
     title: 'Draft · Family Meal',
   },
   {
     path: 'admin/drafts/:id/preview',
     loadComponent: () => import('./admin/preview-page').then((m) => m.PreviewPage),
-    canActivate: [ownerGuard],
+    canActivate: [adminGuard],
     title: 'Preview · Family Meal',
   },
   {
     path: 'admin/recipes/:slug/edit',
     loadComponent: () => import('./admin/edit-recipe-page').then((m) => m.EditRecipePage),
-    canActivate: [ownerGuard],
+    canActivate: [adminGuard],
     title: 'Edit recipe · Family Meal',
   },
   { path: 'admin/sign-in', component: SignInPage, title: 'Sign in · Family Meal' },
+  { path: 'admin/no-access', component: NoAccessPage, title: 'Not for this account · Family Meal' },
   { path: '**', redirectTo: '' },
 ];
