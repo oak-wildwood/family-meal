@@ -14,72 +14,77 @@ insert into auth.users (
 )
 on conflict (id) do nothing;
 
-insert into public.ingredients (owner_id, name, is_staple) values
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'all-purpose flour', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'arborio rice', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'bacon', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'baking powder', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'bay leaf', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'black pepper', true),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'brown sugar', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'butter', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'cajun seasoning', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'carrot', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'celery', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chanterelles', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chocolate chips', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'clam juice', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'crawfish tails', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'cucumber', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'dry sherry', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'dry white wine', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'eggs', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'fresh dill', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'fresh thyme', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'garlic', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'green bell pepper', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'green onion', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'heavy cream', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'kosher salt', true),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lemon', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lemon juice', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'linguine', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lobster mushroom', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'mayonnaise', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'olive oil', true),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'onion', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'parmesan', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'parsley', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'pecans', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'potatoes', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'razor clams', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'red onion', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'rice', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'salt', true),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'shallot', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'sour cream', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'stock', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'vanilla extract', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'white wine vinegar', false),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'whole milk', false);
+-- The migrations made the one household before this user existed; make it its admin.
+insert into public.household_members (household_id, user_id, role)
+select h.id, '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'admin' from public.households h
+on conflict do nothing;
+
+insert into public.ingredients (household_id, created_by, name, is_staple) values
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'all-purpose flour', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'arborio rice', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'bacon', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'baking powder', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'bay leaf', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'black pepper', true),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'brown sugar', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'butter', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'cajun seasoning', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'carrot', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'celery', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chanterelles', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chocolate chips', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'clam juice', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'crawfish tails', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'cucumber', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'dry sherry', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'dry white wine', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'eggs', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'fresh dill', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'fresh thyme', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'garlic', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'green bell pepper', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'green onion', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'heavy cream', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'kosher salt', true),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lemon', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lemon juice', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'linguine', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lobster mushroom', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'mayonnaise', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'olive oil', true),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'onion', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'parmesan', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'parsley', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'pecans', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'potatoes', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'razor clams', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'red onion', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'rice', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'salt', true),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'shallot', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'sour cream', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'stock', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'vanilla extract', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'white wine vinegar', false),
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'whole milk', false);
 
 insert into public.recipes (
-  owner_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes,
+  household_id, created_by, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes,
   category, tags, image_path, based_on, notes
 ) values
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'avgolemono-lobster-mushroom-soup', 'Avgolemono (Greek Lemon Rice Soup) with Lobster Mushroom', 'Silky egg-lemon broth with tender arborio rice and seared lobster mushroom.', 2, 15, 30, 45,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'avgolemono-lobster-mushroom-soup', 'Avgolemono (Greek Lemon Rice Soup) with Lobster Mushroom', 'Silky egg-lemon broth with tender arborio rice and seared lobster mushroom.', 2, 15, 30, 45,
    'Soup', array['soup', 'mushroom']::text[], null, 'Claude', array['Never let the soup boil after adding the egg mixture, or it will curdle.', 'It thickens as it sits, so thin leftovers with a splash of warm stock and reheat gently over low heat.', 'Seafood stock brings out the mushroom''s seafood-like flavor.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chanterelle-cream-linguine', 'Chanterelle Cream Linguine', 'Golden chanterelles and shallot in a silky parmesan cream sauce over linguine.', 2, 10, 20, 30,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chanterelle-cream-linguine', 'Chanterelle Cream Linguine', 'Golden chanterelles and shallot in a silky parmesan cream sauce over linguine.', 2, 10, 20, 30,
    'Pasta', array['pasta', 'mushroom']::text[], null, 'Claude', array['Chanterelles hold a lot of water, so the dry-sauté step is what gives you good flavor and texture instead of steamed mushrooms. Brush them clean rather than soaking.', 'For a bit of heat, add a splash of Worcestershire with the wine and finish with a pinch of cayenne.', 'To add protein, toss in seared shrimp or crisp bacon at the end. A squeeze of lemon at the table brightens the cream.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chocolate-chip-pecan-blondies', 'Chocolate Chip Pecan Blondies', 'Chewy, buttery blondies with toasted pecans and chocolate chips, baked in a 9x12 pan.', 12, 15, 27, 42,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'chocolate-chip-pecan-blondies', 'Chocolate Chip Pecan Blondies', 'Chewy, buttery blondies with toasted pecans and chocolate chips, baked in a 9x12 pan.', 12, 15, 27, 42,
    'Dessert', array['dessert', 'baking']::text[], null, 'Claude', array['Bake 25 to 30 minutes. Add 2 to 3 minutes if your oven runs cool or the pan is full to the top.', 'If you only have white sugar, use 1 1/2 cups white sugar plus 1 to 2 tablespoons molasses, honey or maple syrup for chew and caramel flavor. Without it they come out lighter and slightly crisper.', 'Walnuts work in place of pecans. They''re a bit more bitter, which is nice against the chocolate.', 'Keeps 3 to 4 days covered at room temperature, and freezes well wrapped in individual squares.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'crawfish-etouffee', 'Crawfish Étouffée', 'Crawfish tails in a smothered butter-roux sauce with onion, bell pepper and celery, served over rice.', 4, 15, 30, 45,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'crawfish-etouffee', 'Crawfish Étouffée', 'Crawfish tails in a smothered butter-roux sauce with onion, bell pepper and celery, served over rice.', 4, 15, 30, 45,
    'Seafood', array['seafood', 'cajun']::text[], null, 'https://www.explorelouisiana.com/culinary/recipes/crawfish-etouffee-recipe-and-instructional-video', array['Thaw frozen crawfish tails completely and drain off the liquid so it doesn''t thin the sauce.', 'Add Cajun seasoning gradually and taste before adding more.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'creamy-dill-cucumber-salad', 'Creamy Dill Cucumber Salad', 'A cool cucumber salad in a tangy sour cream and mayo dressing with plenty of dill and lemon.', 4, 15, 15, 30,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'creamy-dill-cucumber-salad', 'Creamy Dill Cucumber Salad', 'A cool cucumber salad in a tangy sour cream and mayo dressing with plenty of dill and lemon.', 4, 15, 15, 30,
    'Salad', array['side', 'salad']::text[], null, 'Claude', array['Salting and draining the cucumbers is the key step. Skip it and the salad turns watery fast.', 'Sour cream makes this richer and less tangy than a yogurt version, but it works beautifully.', 'For extra silkiness, swap a spoonful of crème fraîche in for the mayo.', 'Best eaten within a day.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'creamy-razor-clam-chowder', 'Creamy Razor Clam Chowder', 'A creamy New England-style chowder made with razor clams, sized for a 3-quart pot.', 3, 15, 30, 45,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'creamy-razor-clam-chowder', 'Creamy Razor Clam Chowder', 'A creamy New England-style chowder made with razor clams, sized for a 3-quart pot.', 3, 15, 30, 45,
    'Soup', array['soup', 'seafood']::text[], null, 'Claude', array['Freeze clams flat in portion-size bags with any juice from shucking, and thaw overnight in the fridge.', 'For thicker chowder, mash a few potatoes against the side of the pot before adding the dairy.']::text[]),
-  ('5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lobster-mushroom-risotto', 'Lobster Mushroom Risotto', 'Creamy arborio risotto with diced lobster mushrooms, shallot, celery and sherry, finished with Parmesan and herbs.', 4, 15, 35, 50,
+  ((select id from public.households order by created_at limit 1), '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17', 'lobster-mushroom-risotto', 'Lobster Mushroom Risotto', 'Creamy arborio risotto with diced lobster mushrooms, shallot, celery and sherry, finished with Parmesan and herbs.', 4, 15, 35, 50,
    'Pasta', array['mushroom', 'rice']::text[], null, 'https://langdoncook.com/2009/10/25/x-country-double-lobster-risotto/', array['The original recipe also adds cooked lobster meat at the end; the mushrooms are good on their own.', 'Dry white wine or dry vermouth can stand in for the sherry.', 'This makes a large pot. Halve everything for a smaller batch.']::text[]);
 
 insert into public.recipe_ingredients (recipe_id, position, qty, unit, item, group_name, ingredient_id)
@@ -170,7 +175,7 @@ from (values
   ('lobster-mushroom-risotto', 10, 2, 'tablespoons', 'chopped parsley or chives', null, 'parsley')
 ) as v (slug, position, qty, unit, item, group_name, ingredient_name)
 join public.recipes r on r.slug = v.slug
-join public.ingredients i on i.name = v.ingredient_name and i.owner_id = r.owner_id;
+join public.ingredients i on i.name = v.ingredient_name and i.household_id = r.household_id;
 
 insert into public.recipe_steps (recipe_id, position, title, text, timer_minutes)
 select r.id, v.position, v.title::text, v.text, v.timer_minutes::integer

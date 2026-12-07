@@ -295,9 +295,14 @@ class OwnerDb {
     return recipe ? { result: 'already_imported', draftId: null, slug: recipe.slug } : null;
   }
 
-  async ingredientNames(ownerId: string): Promise<string[]> {
+  /** The standard names of the caller's household (ADR 0007), or none outside one. */
+  async ingredientNames(userId: string): Promise<string[]> {
+    const [membership] = await this.get<{ household_id: string }[]>(
+      `household_members?select=household_id&user_id=eq.${encodeURIComponent(userId)}&order=created_at.asc&limit=1`,
+    );
+    if (!membership) return [];
     const rows = await this.get<{ name: string }[]>(
-      `ingredients?select=name&owner_id=eq.${encodeURIComponent(ownerId)}&order=name.asc`,
+      `ingredients?select=name&household_id=eq.${encodeURIComponent(membership.household_id)}&order=name.asc`,
     );
     return rows.map((r) => r.name);
   }

@@ -30,6 +30,8 @@ const BUCKET = 'recipe-photos';
 // A made-up local account. No password, so nobody can sign in as it.
 const LOCAL_OWNER_ID = '5b0c1f6e-3d7a-4c52-9e1b-0a6d2f8c4e17';
 const LOCAL_OWNER_EMAIL = 'owner@example.test';
+/** The one household (ADR 0007); the seed runs without a signed-in user to default it. */
+const HOUSEHOLD = '(select id from public.households order by created_at limit 1)';
 
 function loadRecipes() {
   return readdirSync(RECIPES_DIR)
@@ -104,19 +106,24 @@ function buildSeedSql(recipes, { names, staples }) {
     ')',
     'on conflict (id) do nothing;',
     '',
-    'insert into public.ingredients (owner_id, name, is_staple) values',
+    '-- The migrations made the one household before this user existed; make it its admin.',
+    'insert into public.household_members (household_id, user_id, role)',
+    `select h.id, ${text(LOCAL_OWNER_ID)}, 'admin' from public.households h`,
+    'on conflict do nothing;',
+    '',
+    'insert into public.ingredients (household_id, created_by, name, is_staple) values',
     ingredientNames
-      .map((n) => `  (${text(LOCAL_OWNER_ID)}, ${text(n)}, ${stapleSet.has(n)})`)
+      .map((n) => `  (${HOUSEHOLD}, ${text(LOCAL_OWNER_ID)}, ${text(n)}, ${stapleSet.has(n)})`)
       .join(',\n') + ';',
     '',
     'insert into public.recipes (',
-    '  owner_id, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes,',
+    '  household_id, created_by, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes,',
     '  category, tags, image_path, based_on, notes',
     ') values',
     recipes
       .map(
         (r) =>
-          `  (${text(LOCAL_OWNER_ID)}, ${text(r.slug)}, ${text(r.name)}, ${text(r.description)}, ` +
+          `  (${HOUSEHOLD}, ${text(LOCAL_OWNER_ID)}, ${text(r.slug)}, ${text(r.name)}, ${text(r.description)}, ` +
           `${number(r.servings)}, ${number(r.prepMinutes)}, ${number(r.cookMinutes)}, ${number(r.totalMinutes)},\n` +
           `   ${text(r.category)}, ${textArray(r.tags)}, ${text(imageObjectPath(r))}, ${text(r.basedOn)}, ${textArray(r.notes)})`,
       )
@@ -134,7 +141,7 @@ function buildSeedSql(recipes, { names, staples }) {
       .join(',\n'),
     ') as v (slug, position, qty, unit, item, group_name, ingredient_name)',
     'join public.recipes r on r.slug = v.slug',
-    'join public.ingredients i on i.name = v.ingredient_name and i.owner_id = r.owner_id;',
+    'join public.ingredients i on i.name = v.ingredient_name and i.household_id = r.household_id;',
     '',
     'insert into public.recipe_steps (recipe_id, position, title, text, timer_minutes)',
     'select r.id, v.position, v.title::text, v.text, v.timer_minutes::integer',

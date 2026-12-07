@@ -14,6 +14,14 @@ insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test'),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'other-test@example.test');
 
+-- The admin's household (ADR 0007); the other account is the admin of a second one.
+insert into public.households (id, name) values
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'Test household'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'Other household');
+insert into public.household_members (household_id, user_id, role) values
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'admin'),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'admin');
+
 insert into public.recipe_drafts (id, owner_id, source_kind, source_url, based_on, original, content) values
   ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'site',
    'https://recipes.example.test/soup', 'https://recipes.example.test/soup',
