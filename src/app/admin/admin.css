@@ -1,7 +1,27 @@
 /* What the owner pages (#68) add around the import screens: a notice and the row menu. */
 
 :host {
+  position: relative;
   display: block;
+}
+
+/*
+ * Sign out sits in the header's clear right-hand corner, just left of the app's fixed theme
+ * toggle (app.html), level with it. It scrolls away with the header.
+ */
+.signout {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  z-index: 1;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+}
+
+.signout:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .notice {
