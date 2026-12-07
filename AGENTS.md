@@ -5,7 +5,7 @@ Instructions for AI coding agents working in this repository. Humans should read
 ## What this project is, and why it constrains you
 
 Family Meal is a household recipe collection that is growing into a meal planner: households
-with roles, a pantry and leftovers-aware meal planning are the direction (#28, #29), with grocery
+with roles, a pantry and leftovers-aware meal planning are the direction (ADR 0007, #29), with grocery
 lists possibly after that. The goal is to replace AnyList for meal planning, not to feed it. Treat
 those features as planned, not built.
 
