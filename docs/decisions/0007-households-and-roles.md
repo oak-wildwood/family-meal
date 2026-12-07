@@ -44,8 +44,10 @@ is work in progress, and only publishing checks the role.
 
 ### Roles are read from the table, not the token
 
-Policies call `security definer` helpers (`is_household_member(h)`, `is_household_admin(h)`,
-`my_household_id()`) as `(select …)`, so Postgres evaluates them once per statement. The role is
+Policies call `security definer` helpers: `is_household_member(h)`, `is_household_admin(h)` and
+`my_household_id()`. Wrapped as `(select …)`, the argument-free `my_household_id()` runs once per
+statement; the other two take the row's `household_id`, so they run per row, as one lookup on
+`household_members`' primary key each. The role is
 not copied into the JWT with a custom access token hook: a token keeps its claims until it
 refreshes, up to an hour, so a removed member would keep access that long. The app reads the
 caller's role from `household_members` once after sign-in.
