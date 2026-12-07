@@ -98,7 +98,8 @@ grant execute on function public.is_household_admin(uuid) to authenticated;
 grant execute on function public.my_household_id() to authenticated;
 
 -- A household always keeps an admin, so nobody can lock it out by leaving or demoting the
--- last one. Skipped when the household itself is being deleted (a cascade). It locks the
+-- last one. Skipped when the household itself is being deleted, or the admin's account is
+-- (both cascade here): deleting an account in the dashboard must still work. It locks the
 -- household row first, so two admins demoting each other at once can't both pass the check.
 -- security definer: the lock and the count must see the household whatever the caller's
 -- policies allow.
@@ -115,6 +116,9 @@ begin
   perform 1 from public.households h where h.id = old.household_id for update;
   if not found then
     return coalesce(new, old);
+  end if;
+  if tg_op = 'DELETE' and not exists (select 1 from auth.users u where u.id = old.user_id) then
+    return old;
   end if;
   if not exists (
     select 1 from public.household_members m
@@ -438,48 +442,22 @@ create policy "admins start drafts"
   );
 
 -- Recipe photos are served on public pages, so only admins upload, replace or remove them.
--- The bucket has no household folders, so a photo belongs to the household of whoever
--- uploaded it (storage sets owner_id): an admin manages their own household's photos only.
-create function public.photo_in_my_household(uploader text)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from public.household_members m
-    where m.user_id::text = uploader and m.household_id = public.my_household_id()
-  );
-$$;
-revoke all on function public.photo_in_my_household(text) from public, anon;
-grant execute on function public.photo_in_my_household(text) to authenticated;
-
+-- Photos belong to the public recipes, not to a household's private rows, so any admin may
+-- manage any of them, whoever uploaded it. With several households these checks move to
+-- is_site_admin() along with the recipe ones (ADR 0007, "Adding more households later").
 create policy "admins see recipe photos"
   on storage.objects for select to authenticated
-  using (
-    bucket_id = 'recipe-photos'
-    and (select public.is_household_admin(public.my_household_id()))
-    and public.photo_in_my_household(owner_id)
-  );
+  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 create policy "admins upload recipe photos"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 create policy "admins replace recipe photos"
   on storage.objects for update to authenticated
-  using (
-    bucket_id = 'recipe-photos'
-    and (select public.is_household_admin(public.my_household_id()))
-    and public.photo_in_my_household(owner_id)
-  )
+  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())))
   with check (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 create policy "admins delete recipe photos"
   on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'recipe-photos'
-    and (select public.is_household_admin(public.my_household_id()))
-    and public.photo_in_my_household(owner_id)
-  );
+  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 
 -- ---------------------------------------------------------------------------------
 -- Editing and publishing: admins only, and both write the household. Otherwise as in

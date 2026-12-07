@@ -249,11 +249,6 @@ select throws_ok(
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'admin')$$,
   '42501', null, 'another household''s admin cannot join this household');
 
--- Storage blocks direct deletes unless told otherwise; the policies are what is under test.
-set local storage.allow_delete_query = 'true';
-select is_empty($$update storage.objects set name = 'hijacked.jpg' where id = '88888888-8888-4888-8888-888888888888' returning id$$, 'another household''s admin cannot replace this household''s photo');
-select is_empty($$delete from storage.objects where id = '88888888-8888-4888-8888-888888888888' returning id$$, 'another household''s admin cannot delete this household''s photo');
-
 -- ---------------------------------------------------------------------------------
 -- The admin
 -- ---------------------------------------------------------------------------------
@@ -316,6 +311,13 @@ select isnt_empty($$update storage.objects set name = 'renamed.jpg' where id = '
 select set_config('request.jwt.claims', '{"sub": "dddddddd-dddd-4ddd-8ddd-dddddddddddd", "role": "authenticated"}', true);
 select isnt_empty($$delete from storage.objects where id = '88888888-8888-4888-8888-888888888888' returning id$$, 'a second admin can delete a photo');
 
+-- A photo nobody in the household uploaded (the import script, or someone since removed).
+reset role;
+insert into storage.objects (id, bucket_id, name, owner_id) values
+  ('99999999-9999-4999-8999-999999999999', 'recipe-photos', 'script-photo.jpg', null);
+set local role authenticated;
+select isnt_empty($$delete from storage.objects where id = '99999999-9999-4999-8999-999999999999' returning id$$, 'an admin can delete a photo whoever uploaded it');
+
 -- ---------------------------------------------------------------------------------
 -- The household always keeps an admin
 -- ---------------------------------------------------------------------------------
@@ -336,6 +338,9 @@ reset role;
 select lives_ok(
   $$delete from public.households where id = 'ffffffff-ffff-4fff-8fff-ffffffffffff'$$,
   'deleting a household removes its last admin with it');
+select lives_ok(
+  $$delete from auth.users where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'$$,
+  'deleting the last admin''s account still works');
 
 select * from finish();
 
