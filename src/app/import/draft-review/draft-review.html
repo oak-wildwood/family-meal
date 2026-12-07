@@ -620,23 +620,25 @@
           </svg>
         </span>
       }
-      <div class="grow">
+      <div class="photo-text">
         <p class="photo-title">Photo</p>
         <p class="hint">{{ photoHint() }}</p>
       </div>
-      @if (c.imagePath) {
-        <button
-          type="button"
-          class="chip"
-          aria-label="Remove the photo"
-          (click)="removePhoto.emit()"
-        >
-          Remove
+      <div class="photo-actions">
+        @if (c.imagePath) {
+          <button
+            type="button"
+            class="chip"
+            aria-label="Remove the photo"
+            (click)="removePhoto.emit()"
+          >
+            Remove
+          </button>
+        }
+        <button type="button" class="chip" [disabled]="photoBusy()" (click)="addPhoto.emit()">
+          {{ photoBusy() ? 'Adding…' : c.imagePath ? 'Change' : 'Add' }}
         </button>
-      }
-      <button type="button" class="chip" [disabled]="photoBusy()" (click)="addPhoto.emit()">
-        {{ photoBusy() ? 'Adding…' : c.imagePath ? 'Change' : 'Add' }}
-      </button>
+      </div>
     </div>
 
     @if (draft().basedOn; as credit) {
