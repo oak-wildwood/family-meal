@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(18);
 
 --   aaaa  admin of the test household
 --   9999  invited, email verified
@@ -68,6 +68,14 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "99999999-9999-4999-8999-999999999999", "role": "authenticated"}', true);
 select is(public.claim_invite(), null, 'a removed member can''t reclaim a used invite');
 select is(public.my_household_id(), null, 'a removed member has no household');
+
+-- The admin can invite them again, and they rejoin.
+select set_config('request.jwt.claims', '{"sub": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "role": "authenticated"}', true);
+select lives_ok(
+  $$insert into public.household_invites (email, role) values ('friend-test@example.test', 'admin')$$,
+  'a removed member can be invited again');
+select set_config('request.jwt.claims', '{"sub": "99999999-9999-4999-8999-999999999999", "role": "authenticated"}', true);
+select is(public.claim_invite(), 'admin', 'and rejoins with the new invite''s role');
 
 set local role anon;
 select throws_ok($$select public.claim_invite()$$, '42501', null, 'anon cannot claim invites');

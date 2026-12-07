@@ -86,3 +86,26 @@ $$;
 
 revoke all on function public.household_people() from public, anon;
 grant execute on function public.household_people() to authenticated;
+
+-- Removing someone also drops the invite they claimed, so the admin can invite them again.
+-- (An open invite is left alone: it is still waiting to be claimed.)
+create function public.drop_claimed_invite()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.household_invites i
+  using auth.users u
+  where u.id = old.user_id
+    and i.household_id = old.household_id
+    and i.email = lower(btrim(u.email))
+    and i.claimed_at is not null;
+  return old;
+end;
+$$;
+
+create trigger household_members_drop_claimed_invite
+  after delete on public.household_members
+  for each row execute function public.drop_claimed_invite();
