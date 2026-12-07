@@ -4,13 +4,18 @@ Instructions for AI coding agents working in this repository. Humans should read
 
 ## What this project is, and why it constrains you
 
-From the source this looks like a small Angular recipe blog. Its real job is narrower: every
-recipe page must import cleanly into the AnyList app, which fetches the URL server-side, does
-not run JavaScript, and reads the schema.org `Recipe` JSON-LD from the HTML it receives. A spike
-(issue #1) confirmed JSON-LD in the served HTML imports, and JSON-LD added by client-side
-JavaScript does not. So the JSON-LD block in the server-rendered HTML is the product. A change can
-look right in the browser, pass every test, and still break the import, which is why the check
-that matters runs against the HTML the SSR server sends (see "Working in this repo").
+Family Meal is a household recipe collection that is growing into a meal planner: households
+with roles, a pantry and leftovers-aware meal planning are the direction (#28, #29), with grocery
+lists possibly after that. The goal is to replace AnyList for meal planning, not to feed it. Treat
+those features as planned, not built.
+
+Until that lands, AnyList compatibility is a constraint every recipe page must keep: AnyList
+fetches the URL server-side, does not run JavaScript, and reads the schema.org `Recipe` JSON-LD
+from the HTML it receives. A spike (issue #1) confirmed JSON-LD in the served HTML imports, and
+JSON-LD added by client-side JavaScript does not. So the JSON-LD block in the server-rendered
+HTML must stay correct. A change can look right in the browser, pass every test, and still break
+the import, which is why the check that matters runs against the HTML the SSR server sends (see
+"Working in this repo").
 
 It is also a modern-Angular practice project. Oak writes the feature logic; agents scaffold,
 wire, explain and review.

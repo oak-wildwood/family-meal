@@ -1,6 +1,20 @@
 # family-meal
 
-Family Meal: Angular recipe site whose pages import cleanly into AnyList
+Family Meal is a household's recipe collection, and the start of a meal planner. Today it is
+a recipe site with a cook mode, an installable app you can share recipe links into, and an
+admin flow for importing a recipe from a link and refining it before it is published.
+
+Where it is headed: households with an admin and members, a pantry, and meal planning that
+accounts for leftovers ([#29](https://github.com/oak-wildwood/family-meal/issues/29)), with
+grocery lists as a possible later step. None of that is built yet. The aim is for Family Meal
+to take over the meal planning that an app like AnyList does today.
+
+Until then, every recipe page stays compatible with AnyList: each one carries schema.org
+`Recipe` JSON-LD in the server-rendered HTML, so AnyList (and other recipe importers that
+don't run JavaScript) can import it from the URL. [AGENTS.md](AGENTS.md) lists the rules that
+keep that working.
+
+Built with Angular (server-side rendering) and Supabase.
 
 ## Running locally
 
