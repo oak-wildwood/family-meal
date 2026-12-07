@@ -51,7 +51,7 @@ export function editProblem(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     const hint = error.error?.hint as string | undefined;
     if (hint === 'recipe_not_found') return 'There’s no recipe at that link.';
-    if (hint === 'not_owner') return 'Only the recipe’s owner can edit it.';
+    if (hint === 'not_admin' || hint === 'not_owner') return 'Only an admin can edit recipes.';
     if (error.status === 0) return 'You’re offline. Edit the recipe when you’re connected.';
   }
   return 'The recipe couldn’t be opened for editing. Try again in a minute.';

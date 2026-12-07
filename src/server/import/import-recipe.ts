@@ -106,7 +106,7 @@ export async function handleImport(
       if (kind === 'site') photoUrl = extractPhotoUrl(page.body, page.url);
     }
 
-    const names = await db.ingredientNames(user.id);
+    const names = await db.ingredientNames();
     const draft = toDraft(recipe, names);
     const imagePath = photoUrl && (await copyPhoto(photoUrl, token, deps));
     if (imagePath) draft.content.imagePath = imagePath;
@@ -295,14 +295,21 @@ class OwnerDb {
     return recipe ? { result: 'already_imported', draftId: null, slug: recipe.slug } : null;
   }
 
-  /** The standard names of the caller's household (ADR 0007), or none outside one. */
-  async ingredientNames(userId: string): Promise<string[]> {
-    const [membership] = await this.get<{ household_id: string }[]>(
-      `household_members?select=household_id&user_id=eq.${encodeURIComponent(userId)}&order=created_at.asc&limit=1`,
-    );
-    if (!membership) return [];
+  /**
+   * The standard names of the caller's household (ADR 0007), or none outside one. The
+   * household comes from my_household_id(), the same one publish_draft writes to.
+   */
+  async ingredientNames(): Promise<string[]> {
+    const res = await this.deps.fetch(`${this.deps.supabaseUrl}/rest/v1/rpc/my_household_id`, {
+      method: 'POST',
+      headers: this.headers({ 'Content-Type': 'application/json' }),
+      body: '{}',
+    });
+    if (!res.ok) throw new Error(`Supabase answered ${res.status} for rpc/my_household_id`);
+    const household = (await res.json()) as string | null;
+    if (!household) return [];
     const rows = await this.get<{ name: string }[]>(
-      `ingredients?select=name&household_id=eq.${encodeURIComponent(membership.household_id)}&order=name.asc`,
+      `ingredients?select=name&household_id=eq.${encodeURIComponent(household)}&order=name.asc`,
     );
     return rows.map((r) => r.name);
   }

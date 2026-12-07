@@ -13,7 +13,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(82);
+select plan(109);
 
 -- Fixtures, created as the database owner (which bypasses RLS).
 --   aaaa  admin of the test household
@@ -98,18 +98,32 @@ select throws_ok(
     values ('22222222-2222-4222-8222-222222222222', 2, 'x', '11111111-1111-4111-8111-111111111111')$$,
   '42501', null, 'anon cannot insert a recipe ingredient');
 select throws_ok($$update public.recipe_ingredients set item = 'x'$$, '42501', null, 'anon cannot update a recipe ingredient');
+select throws_ok($$delete from public.recipe_ingredients$$, '42501', null, 'anon cannot delete a recipe ingredient');
+select throws_ok(
+  $$insert into public.recipe_steps (recipe_id, position, text)
+    values ('22222222-2222-4222-8222-222222222222', 2, 'x')$$,
+  '42501', null, 'anon cannot insert a recipe step');
+select throws_ok($$update public.recipe_steps set text = 'x'$$, '42501', null, 'anon cannot update a recipe step');
 select throws_ok($$delete from public.recipe_steps$$, '42501', null, 'anon cannot delete a recipe step');
 select throws_ok(
   $$insert into public.ingredients (household_id, name) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'anon thing')$$,
   '42501', null, 'anon cannot insert an ingredient');
+select throws_ok($$update public.ingredients set name = 'x'$$, '42501', null, 'anon cannot update an ingredient');
+select throws_ok($$delete from public.ingredients$$, '42501', null, 'anon cannot delete an ingredient');
 select throws_ok(
   $$insert into public.pantry_items (household_id, ingredient_id)
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '11111111-1111-4111-8111-111111111111')$$,
   '42501', null, 'anon cannot insert a pantry item');
+select throws_ok($$update public.pantry_items set on_hand = false$$, '42501', null, 'anon cannot update the pantry');
+select throws_ok($$delete from public.pantry_items$$, '42501', null, 'anon cannot delete a pantry item');
 select throws_ok(
   $$insert into public.meal_plan_entries (household_id, plan_date, meal, recipe_id, kind)
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '2030-01-02', 'lunch', '22222222-2222-4222-8222-222222222222', 'cook')$$,
   '42501', null, 'anon cannot insert a meal plan entry');
+select throws_ok($$update public.meal_plan_entries set meal = 'lunch'$$, '42501', null, 'anon cannot update the meal plan');
+select throws_ok($$delete from public.meal_plan_entries$$, '42501', null, 'anon cannot delete a meal plan entry');
+select throws_ok($$update public.households set name = 'x'$$, '42501', null, 'anon cannot rename a household');
+select throws_ok($$delete from public.household_members$$, '42501', null, 'anon cannot remove members');
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('recipe-photos', 'anon.jpg')$$,
   '42501', null, 'anon cannot upload a recipe photo');
@@ -139,6 +153,18 @@ select throws_ok(
 select throws_ok(
   $$insert into public.recipe_drafts (source_kind, content) values ('pasted', '{}')$$,
   '42501', null, 'a non-member cannot start a draft');
+select is_empty($$update public.pantry_items set on_hand = false returning id$$, 'a non-member cannot update the pantry');
+select is_empty($$delete from public.pantry_items returning id$$, 'a non-member cannot delete pantry items');
+select is_empty($$update public.meal_plan_entries set meal = 'lunch' returning id$$, 'a non-member cannot update the meal plan');
+select is_empty($$delete from public.meal_plan_entries returning id$$, 'a non-member cannot delete meal plan entries');
+select is_empty($$update public.ingredients set name = 'hacked' returning id$$, 'a non-member cannot rename ingredients');
+select is_empty($$delete from public.ingredients returning id$$, 'a non-member cannot delete ingredients');
+select is_empty($$update public.recipe_steps set text = 'x' returning id$$, 'a non-member cannot change steps');
+select is_empty($$delete from public.recipe_ingredients returning id$$, 'a non-member cannot delete ingredient lines');
+select is_empty($$update public.households set name = 'Mine' returning id$$, 'a non-member cannot rename a household');
+select is_empty($$update public.household_members set role = 'member' returning user_id$$, 'a non-member cannot change roles');
+select is_empty($$delete from public.household_members returning user_id$$, 'a non-member cannot remove members');
+select is_empty($$delete from public.household_invites returning id$$, 'a non-member cannot delete invites');
 
 -- ---------------------------------------------------------------------------------
 -- A household member
@@ -223,6 +249,11 @@ select throws_ok(
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'admin')$$,
   '42501', null, 'another household''s admin cannot join this household');
 
+-- Storage blocks direct deletes unless told otherwise; the policies are what is under test.
+set local storage.allow_delete_query = 'true';
+select is_empty($$update storage.objects set name = 'hijacked.jpg' where id = '88888888-8888-4888-8888-888888888888' returning id$$, 'another household''s admin cannot replace this household''s photo');
+select is_empty($$delete from storage.objects where id = '88888888-8888-4888-8888-888888888888' returning id$$, 'another household''s admin cannot delete this household''s photo');
+
 -- ---------------------------------------------------------------------------------
 -- The admin
 -- ---------------------------------------------------------------------------------
@@ -249,6 +280,10 @@ select throws_ok(
   $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind)
     values ('2030-01-03', 'lunch', '22222222-2222-4222-8222-222222222222', 'leftover')$$,
   '23514', null, 'a leftover entry must name the cook entry it comes from');
+select throws_ok(
+  $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind)
+    values ('2030-01-03', 'brunch', '22222222-2222-4222-8222-222222222222', 'cook')$$,
+  '23514', null, 'a meal is lunch or dinner');
 
 select is((select count(*) from public.household_invites), 1::bigint, 'the admin reads invites');
 select lives_ok(
@@ -262,6 +297,9 @@ select lives_ok(
 select isnt_empty(
   $$update public.household_members set role = 'admin' where user_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' returning user_id$$,
   'the admin can promote a member');
+select throws_like(
+  $$update public.household_members set role = 'member' where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'$$,
+  '%Another admin%', 'an admin cannot change their own role, even with another admin');
 select isnt_empty(
   $$delete from public.household_members where user_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' returning user_id$$,
   'the admin can remove a member');

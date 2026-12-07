@@ -180,6 +180,22 @@ describe('DraftStore.publish', () => {
     });
   });
 
+  it('passes a refusal for a non-admin through, so it isn’t shown as a retry', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'x');
+    await tick();
+    http
+      .expectOne(`${SUPABASE}/rest/v1/rpc/publish_draft`)
+      .flush(
+        { code: 'P0001', message: 'Only an admin can publish', hint: 'not_admin' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await expect(published).rejects.toMatchObject({
+      reason: 'not_admin',
+      message: 'Only an admin can publish',
+    });
+  });
+
   it('reports anything else as unavailable', async () => {
     const { store, http } = setup();
     const published = store.publish('draft-1', 'x');

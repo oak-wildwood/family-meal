@@ -98,17 +98,22 @@ grant execute on function public.is_household_admin(uuid) to authenticated;
 grant execute on function public.my_household_id() to authenticated;
 
 -- A household always keeps an admin, so nobody can lock it out by leaving or demoting the
--- last one. Skipped when the household itself is being deleted (a cascade).
+-- last one. Skipped when the household itself is being deleted (a cascade). It locks the
+-- household row first, so two admins demoting each other at once can't both pass the check.
+-- security definer: the lock and the count must see the household whatever the caller's
+-- policies allow.
 create function public.keep_an_admin()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 begin
   if old.role <> 'admin' or (tg_op = 'UPDATE' and new.role = 'admin' and new.household_id = old.household_id) then
     return coalesce(new, old);
   end if;
-  if not exists (select 1 from public.households h where h.id = old.household_id) then
+  perform 1 from public.households h where h.id = old.household_id for update;
+  if not found then
     return coalesce(new, old);
   end if;
   if not exists (
@@ -124,6 +129,26 @@ $$;
 create trigger household_members_keep_an_admin
   before update or delete on public.household_members
   for each row execute function public.keep_an_admin();
+
+-- Nobody changes their own role, so an admin can't demote themselves by accident and a
+-- member can't promote themselves. Another admin makes the change. (auth.uid() is null for
+-- the service role and the dashboard, which may.)
+create function public.no_own_role_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if old.user_id = auth.uid() and new.role is distinct from old.role then
+    raise exception 'Another admin has to change your role' using hint = 'own_role';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger household_members_no_own_role_change
+  before update on public.household_members
+  for each row execute function public.no_own_role_change();
 
 -- ---------------------------------------------------------------------------------
 -- The one household. Signup is off, so every existing account is the owner's; it becomes
@@ -413,19 +438,48 @@ create policy "admins start drafts"
   );
 
 -- Recipe photos are served on public pages, so only admins upload, replace or remove them.
+-- The bucket has no household folders, so a photo belongs to the household of whoever
+-- uploaded it (storage sets owner_id): an admin manages their own household's photos only.
+create function public.photo_in_my_household(uploader text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.household_members m
+    where m.user_id::text = uploader and m.household_id = public.my_household_id()
+  );
+$$;
+revoke all on function public.photo_in_my_household(text) from public, anon;
+grant execute on function public.photo_in_my_household(text) to authenticated;
+
 create policy "admins see recipe photos"
   on storage.objects for select to authenticated
-  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
+  using (
+    bucket_id = 'recipe-photos'
+    and (select public.is_household_admin(public.my_household_id()))
+    and public.photo_in_my_household(owner_id)
+  );
 create policy "admins upload recipe photos"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 create policy "admins replace recipe photos"
   on storage.objects for update to authenticated
-  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())))
+  using (
+    bucket_id = 'recipe-photos'
+    and (select public.is_household_admin(public.my_household_id()))
+    and public.photo_in_my_household(owner_id)
+  )
   with check (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
 create policy "admins delete recipe photos"
   on storage.objects for delete to authenticated
-  using (bucket_id = 'recipe-photos' and (select public.is_household_admin(public.my_household_id())));
+  using (
+    bucket_id = 'recipe-photos'
+    and (select public.is_household_admin(public.my_household_id()))
+    and public.photo_in_my_household(owner_id)
+  );
 
 -- ---------------------------------------------------------------------------------
 -- Editing and publishing: admins only, and both write the household. Otherwise as in
