@@ -1,6 +1,7 @@
 import { storyRouter } from '../../storybook/router';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { grainBowl, lentilSoup } from '../../storybook/fixtures';
+import { userEvent, within } from 'storybook/test';
+import { grainBowl, lentilSoup, toast } from '../../storybook/fixtures';
 import { CookMode } from './cook-mode';
 
 const meta: Meta<CookMode> = {
@@ -12,8 +13,38 @@ export default meta;
 
 type Story = StoryObj<CookMode>;
 
-/** The first step, with a timer offered. */
+/** The first step, with the ingredients it uses and a timer offered. */
 export const FirstStep: Story = { args: { recipe: lentilSoup } };
 
-/** A step with a title above its text. */
+/** A step with a title above its text, under a long recipe name that wraps. */
 export const StepWithTitle: Story = { args: { recipe: grainBowl } };
+
+/** A step that names no ingredient: only the All ingredients link shows. */
+export const StepWithoutIngredients: Story = {
+  args: {
+    recipe: { ...toast, steps: [{ text: 'Heat a grill pan until very hot.' }, ...toast.steps] },
+  },
+};
+
+/** The full ingredient list, opened from the All ingredients link. */
+export const AllIngredients: Story = {
+  args: { recipe: grainBowl },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'All ingredients' }));
+  },
+};
+
+/** The same ingredient in two groups: each line carries its group so the amounts can't mix up. */
+export const SameIngredientInTwoGroups: Story = {
+  args: {
+    recipe: {
+      ...toast,
+      ingredients: [
+        { qty: 2, unit: 'tablespoons', item: 'olive oil', group: 'For the toast' },
+        { qty: 4, item: 'slices crusty bread', group: 'For the toast' },
+        { qty: 1, unit: 'teaspoon', item: 'olive oil', group: 'To finish' },
+      ],
+      steps: [{ text: 'Brush the bread with the olive oil and toast until golden.' }],
+    },
+  },
+};
