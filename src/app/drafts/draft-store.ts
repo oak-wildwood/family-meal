@@ -3,12 +3,10 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { PHOTO_BUCKET } from '../recipes/recipe-store';
+import { REFRESH_PATH } from '../refresh-path';
 import { SUPABASE_CONFIG } from '../supabase-config';
 import { progressOf } from './draft-progress';
 import { Draft, DraftContent, DraftOriginal, DraftSummary, SourceKind } from './draft.model';
-
-/** The site server's route that clears a recipe's cached pages (server/cache/page-cache.ts). */
-export const REFRESH_PATH = '/api/refresh-recipe';
 
 /** A `recipe_drafts` row as PostgREST returns it, with the published recipe's slug embedded. */
 export interface DraftRow {
