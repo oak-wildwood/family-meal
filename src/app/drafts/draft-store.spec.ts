@@ -160,6 +160,21 @@ describe('DraftStore.publish', () => {
     expect(req.request.body).toEqual({ p_draft_id: 'draft-1', p_slug: 'test-soup' });
     expect(req.request.headers.get('Authorization')).toBe('Bearer owner-token');
     req.flush('test-soup');
+    await tick();
+    const refresh = http.expectOne('/api/refresh-recipe');
+    expect(refresh.request.body).toEqual({ slug: 'test-soup' });
+    expect(refresh.request.headers.get('Authorization')).toBe('Bearer owner-token');
+    refresh.flush(null, { status: 204, statusText: 'No Content' });
+    expect(await published).toBe('test-soup');
+  });
+
+  it('still reports the publish when clearing the cached page fails', async () => {
+    const { store, http } = setup();
+    const published = store.publish('draft-1', 'test-soup');
+    await tick();
+    http.expectOne(`${SUPABASE}/rest/v1/rpc/publish_draft`).flush('test-soup');
+    await tick();
+    http.expectOne('/api/refresh-recipe').flush({}, { status: 502, statusText: 'Bad Gateway' });
     expect(await published).toBe('test-soup');
   });
 
