@@ -39,6 +39,12 @@ export const routes: Routes = [
     canActivate: [ownerGuard],
     title: 'Preview · Family Meal',
   },
+  {
+    path: 'admin/recipes/:slug/edit',
+    loadComponent: () => import('./admin/edit-recipe-page').then((m) => m.EditRecipePage),
+    canActivate: [ownerGuard],
+    title: 'Edit recipe · Family Meal',
+  },
   { path: 'admin/sign-in', component: SignInPage, title: 'Sign in · Family Meal' },
   { path: '**', redirectTo: '' },
 ];

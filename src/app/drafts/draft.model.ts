@@ -5,7 +5,8 @@
  */
 
 /** Where a draft came from. Only a Claude card may mark a step "I wrote this myself". */
-export type SourceKind = 'site' | 'claude-card' | 'pasted';
+/** 'recipe' is an edit of a published recipe (#28), opened with `edit_recipe`. */
+export type SourceKind = 'site' | 'claude-card' | 'pasted' | 'recipe';
 
 /** One ingredient line, split the way the recipe page and the JSON-LD need it. */
 export interface DraftIngredient {
@@ -72,6 +73,8 @@ export interface Draft {
   content: DraftContent;
   /** Set once the draft is published. */
   publishedSlug: string | null;
+  /** For an edit: the published recipe's link, which publishing keeps. */
+  editsSlug?: string | null;
   createdAt: string;
   updatedAt: string;
 }

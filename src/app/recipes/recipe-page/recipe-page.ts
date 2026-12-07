@@ -2,12 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 import { Logo } from '../../logo/logo';
 import { SITE_ORIGIN } from '../../site-origin';
 import { formatMinutes, groupIngredients, sourceHost, tagLabel } from '../display';
@@ -42,9 +45,22 @@ export class RecipePage {
   protected readonly shareUrl = computed(() => `${this.origin}/recipes/${this.recipe().slug}`);
   /** True for a moment after the link is copied, where there's no share sheet. */
   protected readonly copied = signal(false);
+  /**
+   * Shows Edit (#28) to the signed-in owner. Set only in the browser after the page renders:
+   * the server and the CDN send everyone the same HTML, and the session lives in the browser.
+   */
+  protected readonly canEdit = signal(false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    const injector = inject(Injector);
+    afterNextRender(() => {
+      try {
+        this.canEdit.set(injector.get(AuthService).signedIn());
+      } catch {
+        // No Supabase config (a test or a story): nobody to sign in, so no Edit.
+      }
+    });
   }
 
   protected async share(): Promise<void> {

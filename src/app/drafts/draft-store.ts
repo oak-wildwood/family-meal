@@ -20,6 +20,7 @@ export interface DraftRow {
   created_at: string;
   updated_at: string;
   published?: { slug: string } | null;
+  edits?: { slug: string } | null;
 }
 
 /** A published recipe, as the import and publish screens name it. */
@@ -32,7 +33,7 @@ export interface PublishedRecipe {
 
 const DRAFT_SELECT =
   'id,source_kind,source_url,based_on,original,content,published_recipe_id,published_at,created_at,updated_at,' +
-  'published:recipes!published_recipe_id(slug)';
+  'published:recipes!published_recipe_id(slug),edits:recipes!edits_recipe_id(slug)';
 
 export function toDraft(row: DraftRow): Draft {
   return {
@@ -43,6 +44,7 @@ export function toDraft(row: DraftRow): Draft {
     original: row.original ?? {},
     content: row.content,
     publishedSlug: row.published?.slug ?? null,
+    editsSlug: row.edits?.slug ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -162,6 +164,21 @@ export class DraftStore {
     }
   }
 
+  /**
+   * Opens a published recipe for editing (#28): a draft holding the recipe as it is now, or
+   * the edit already open for it. Resolves to the draft's id. Publishing that draft rewrites
+   * the recipe in place, keeping its link.
+   */
+  async editRecipe(slug: string): Promise<string> {
+    return firstValueFrom(
+      this.http.post<string>(
+        this.rpc('edit_recipe'),
+        { p_slug: slug },
+        { headers: await this.auth.headers() },
+      ),
+    );
+  }
+
   /** Whether a slug is well formed and free. The publish sheet asks as the owner types. */
   async slugAvailable(slug: string): Promise<boolean> {
     return firstValueFrom(
@@ -227,7 +244,7 @@ export class DraftStore {
 
   /** Undo for `delete`: the same id, source and import date, so nothing looks changed. */
   async restore(row: DraftRow): Promise<void> {
-    const { published: _published, updated_at: _updated, ...columns } = row;
+    const { published: _published, edits: _edits, updated_at: _updated, ...columns } = row;
     await firstValueFrom(
       this.http.post(this.table, columns, {
         headers: { ...(await this.auth.headers()), Prefer: 'return=minimal' },
@@ -251,6 +268,7 @@ const REFUSALS = [
   'no_ingredients',
   'no_steps',
   'invalid_value',
+  'not_owner',
 ] as const;
 
 /** A database refusal, or `unavailable` when publishing failed for another reason. */
