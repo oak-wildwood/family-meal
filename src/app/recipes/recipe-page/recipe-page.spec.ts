@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 import { SITE_ORIGIN } from '../../site-origin';
 import { Recipe } from '../recipe.model';
 import { RecipePage } from './recipe-page';
@@ -98,6 +100,62 @@ describe('RecipePage', () => {
       await settle();
       expect(writeText).toHaveBeenCalledWith('https://example.test/recipes/test-salad');
       expect(shareButton().textContent).toContain('Link copied');
+    });
+  });
+
+  describe('Edit', () => {
+    async function renderSignedIn(signedIn: boolean) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [RecipePage],
+        providers: [
+          provideRouter([]),
+          { provide: SITE_ORIGIN, useValue: 'https://example.test' },
+          { provide: AuthService, useValue: { signedIn: () => signedIn } },
+        ],
+      });
+      const f = TestBed.createComponent(RecipePage);
+      f.componentRef.setInput('recipe', RECIPE);
+      await f.whenStable();
+      f.detectChanges();
+      return f.nativeElement as HTMLElement;
+    }
+
+    it('links the signed-in owner to edit the recipe', async () => {
+      const page = await renderSignedIn(true);
+      const link = page.querySelector<HTMLAnchorElement>('a.edit');
+      expect(link?.getAttribute('href')).toBe('/admin/recipes/test-salad/edit');
+    });
+
+    it('shows no Edit to anyone else', async () => {
+      const page = await renderSignedIn(false);
+      expect(page.querySelector('a.edit')).toBeNull();
+    });
+
+    it('shows no Edit where the app has no Supabase setup', () => {
+      expect(el.querySelector('a.edit')).toBeNull();
+    });
+
+    it('hides Edit once the owner signs out', async () => {
+      const signedIn = signal(true);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        imports: [RecipePage],
+        providers: [
+          provideRouter([]),
+          { provide: SITE_ORIGIN, useValue: 'https://example.test' },
+          { provide: AuthService, useValue: { signedIn } },
+        ],
+      });
+      const f = TestBed.createComponent(RecipePage);
+      f.componentRef.setInput('recipe', RECIPE);
+      await f.whenStable();
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('a.edit')).not.toBeNull();
+      signedIn.set(false);
+      await f.whenStable();
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('a.edit')).toBeNull();
     });
   });
 });

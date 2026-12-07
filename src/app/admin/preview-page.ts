@@ -78,7 +78,7 @@ export class PreviewPage implements OnInit {
 
   protected readonly recipe = computed(() => {
     const d = this.draft();
-    return d ? draftToRecipe(d, slugify(d.content.name), this.config.url) : null;
+    return d ? draftToRecipe(d, d.editsSlug ?? slugify(d.content.name), this.config.url) : null;
   });
   protected readonly progress = computed(() => {
     const d = this.draft();
@@ -101,6 +101,11 @@ export class PreviewPage implements OnInit {
   protected openSheet(): void {
     const d = this.draft();
     if (!d || !this.canPublish()) return;
+    // An edit keeps its recipe's link, so there is no link to choose: publish straight away.
+    if (d.editsSlug) {
+      void this.publish(d.editsSlug);
+      return;
+    }
     const slug = slugify(d.content.name) || 'recipe';
     this.taken.set(null);
     this.problem.set(null);

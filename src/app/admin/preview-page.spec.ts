@@ -139,6 +139,16 @@ describe('PreviewPage', () => {
     expect(el.querySelector('app-publish-sheet')).not.toBeNull();
   });
 
+  it('publishes an edit over its recipe, without asking for a link', async () => {
+    const publish = vi.fn(async (_id: string, slug: string) => slug);
+    const edit = { ...READY, sourceKind: 'recipe' as const, editsSlug: 'old-pilaf' };
+    const { el, tap } = await render({ get: async () => edit, publish });
+    await tap('app-draft-preview button', 'Publish');
+    expect(publish).toHaveBeenCalledWith('draft-1', 'old-pilaf');
+    expect(el.querySelector('app-publish-sheet')).toBeNull();
+    expect(el.querySelector('app-published')?.textContent).toContain('old-pilaf');
+  });
+
   it('goes back to editing', async () => {
     const { navigate, tap } = await render({});
     await tap('app-draft-preview button', 'Back to editing');

@@ -2,12 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
+  afterNextRender,
   computed,
   inject,
   input,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 import { Logo } from '../../logo/logo';
 import { SITE_ORIGIN } from '../../site-origin';
 import { formatMinutes, groupIngredients, sourceHost, tagLabel } from '../display';
@@ -42,9 +45,21 @@ export class RecipePage {
   protected readonly shareUrl = computed(() => `${this.origin}/recipes/${this.recipe().slug}`);
   /** True for a moment after the link is copied, where there's no share sheet. */
   protected readonly copied = signal(false);
+  /**
+   * The sign-in, picked up only in the browser after the page renders: the server and the
+   * CDN send everyone the same HTML, and the session lives in the browser.
+   */
+  private readonly auth = signal<AuthService | null>(null);
+  /** Shows Edit (#28) while the owner is signed in, following sign-out too. */
+  protected readonly canEdit = computed(() => this.auth()?.signedIn() ?? false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    const injector = inject(Injector);
+    afterNextRender(() => {
+      // Null where the app has no Supabase config (a story or a test): no sign-in, no Edit.
+      this.auth.set(safeAuth(injector));
+    });
   }
 
   protected async share(): Promise<void> {
@@ -77,4 +92,18 @@ export class RecipePage {
   protected readonly tagLabel = tagLabel;
   protected readonly sourceHost = sourceHost;
   protected readonly isUrl = isUrl;
+}
+
+/**
+ * The sign-in service, or null where it can't be made: no Supabase config, or no HttpClient
+ * (NG0201), as in a component test. Any other error is a real one and is thrown.
+ */
+function safeAuth(injector: Injector): AuthService | null {
+  try {
+    return injector.get(AuthService);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
+    if (message.includes('No Supabase config') || message.includes('NG0201')) return null;
+    throw error;
+  }
 }

@@ -21,6 +21,13 @@
   margin-left: -4px;
 }
 
+/* Edit (#28): only in the signed-in owner's browser, never in the served HTML. */
+.edit {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 6px;
+}
+
 .wordmark {
   display: none;
   color: var(--text);
