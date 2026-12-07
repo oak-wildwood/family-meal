@@ -38,14 +38,16 @@ const storeWith = (drafts: DraftSummary[]) => ({
 /** Signing out in a story goes nowhere. */
 const fakeAuth = { signOut: async () => undefined };
 
-const withDrafts = (drafts: DraftSummary[]) =>
+const withStore = (store: unknown) =>
   applicationConfig({
     providers: [
       storyRouter(),
-      { provide: DraftStore, useValue: storeWith(drafts) },
+      { provide: DraftStore, useValue: store },
       { provide: AuthService, useValue: fakeAuth },
     ],
   });
+
+const withDrafts = (drafts: DraftSummary[]) => withStore(storeWith(drafts));
 
 /**
  * The `/admin` page around the drafts list: where Sign out sits, beside the app's theme
@@ -76,4 +78,24 @@ export const WithSignOut: Story = {
 export const NoDraftsWithSignOut: Story = {
   name: 'No drafts, with sign out',
   decorators: [withDrafts([])],
+};
+
+/** The list couldn't load: the notice starts below Sign out, not under it. */
+export const FailedWithSignOut: Story = {
+  name: 'Drafts failed to load, with sign out',
+  decorators: [
+    withStore({
+      list: async () => {
+        throw new Error('offline');
+      },
+    }),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const notice = await canvas.findByRole('alert');
+    const chip = canvas.getByRole('button', { name: 'Sign out' });
+    await expect(notice.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      chip.getBoundingClientRect().bottom,
+    );
+  },
 };

@@ -2,7 +2,8 @@
 
 :host {
   position: relative;
-  display: block;
+  /* flow-root keeps a notice's top margin inside the page, so the chip stays put above it. */
+  display: flow-root;
 }
 
 /*
@@ -17,6 +18,11 @@
   color: var(--muted);
   font: inherit;
   font-size: 15px;
+}
+
+/* A notice on the drafts page starts below the chip, so the chip never covers it. */
+.signout ~ .notice {
+  margin-top: calc(max(12px, env(safe-area-inset-top)) + 52px);
 }
 
 .signout:disabled {
