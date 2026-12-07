@@ -40,14 +40,17 @@ export class RecipeList {
   private readonly hydrated = signal(false);
 
   /**
-   * Whether to show the Add recipe button. The server has no session, so it renders
-   * without the button; it appears once hydrated if the owner is signed in, and goes
-   * away if the session ends.
+   * Whether to show the Add recipe button: to an admin (ADR 0007). The server has no
+   * session, so it renders without the button; it appears once hydrated and the role is
+   * known, and goes away if the session ends.
    */
-  protected readonly owner = computed(() => this.hydrated() && this.auth.signedIn());
+  protected readonly owner = computed(() => this.hydrated() && this.auth.role() === 'admin');
 
   constructor() {
-    afterNextRender(() => this.hydrated.set(true));
+    afterNextRender(() => {
+      this.hydrated.set(true);
+      if (this.auth.signedIn()) void this.auth.ensureRole();
+    });
   }
 
   protected readonly recipes = httpResource<RecipeSummary[]>(() => this.store.listRequest(), {

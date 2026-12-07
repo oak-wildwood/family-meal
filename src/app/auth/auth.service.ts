@@ -23,6 +23,12 @@ interface TokenResponse {
   user: { id: string; email?: string | null };
 }
 
+/** A household role (ADR 0007). Anyone without one is a public viewer. */
+export type Role = 'admin' | 'member';
+
+/** What the role lookup found: a role, no membership, or `unknown` when it couldn't ask. */
+export type RoleState = Role | 'none' | 'unknown';
+
 /** A sign-in that failed, with a message the form can show as it is. */
 export class SignInError extends Error {}
 
@@ -33,11 +39,11 @@ export const SESSION_KEY = 'family-meal.session';
 const REFRESH_MARGIN_SECONDS = 60;
 
 /**
- * The owner's sign-in (#65), with Supabase Auth's email and password grant over REST.
- * Signup is off in Supabase, so the one owner account is the only one that can sign in,
- * and row-level security keeps every draft to it.
+ * Sign-in (#65), with Supabase Auth's email and password grant over REST, and the signed-in
+ * user's household role (ADR 0007). Signup is off in Supabase, so only invited accounts can
+ * sign in, and row-level security decides what each one can read and write.
  *
- * Only the browser has a session. On the server `session` stays null, which is why owner
+ * Only the browser has a session. On the server `session` stays null, which is why admin
  * pages render on the client (app.routes.server.ts).
  */
 @Injectable({ providedIn: 'root' })
@@ -52,6 +58,67 @@ export class AuthService {
 
   readonly session = this.current.asReadonly();
   readonly signedIn = computed(() => this.current() !== null);
+
+  /** The role lookup for the signed-in user, once it has answered; null before. */
+  private readonly roleFound = signal<{ userId: string; state: RoleState } | null>(null);
+  /** The lookup in flight, and whose it is, so another user never gets its answer. */
+  private roleLoading: { userId: string; promise: Promise<RoleState> } | null = null;
+
+  /** What the lookup found for whoever is signed in now; null until it answers. */
+  readonly roleState = computed<RoleState | null>(() => {
+    const found = this.roleFound();
+    const session = this.current();
+    return found && session && found.userId === session.userId ? found.state : null;
+  });
+  /** The signed-in user's household role, or null (signed out, no household, not loaded). */
+  readonly role = computed<Role | null>(() => {
+    const state = this.roleState();
+    return state === 'admin' || state === 'member' ? state : null;
+  });
+
+  /**
+   * Looks up the signed-in user's role in `household_members` (ADR 0007), once per sign-in.
+   * Read from the table, not the token, so a removed member loses access on their next visit.
+   * `unknown` when the lookup failed (offline); that is not remembered, so the next call asks
+   * again. It loads on demand, when a guard or a page asks, not at sign-in or start-up: public
+   * pages then make no extra request for signed-out visitors, and every screen that needs the
+   * role asks for it.
+   */
+  ensureRole(): Promise<RoleState> {
+    const session = this.current();
+    if (!session) return Promise.resolve('none');
+    const known = this.roleState();
+    if (known && known !== 'unknown') return Promise.resolve(known);
+    if (this.roleLoading?.userId !== session.userId) {
+      const loading = {
+        userId: session.userId,
+        promise: this.lookUpRole(session.userId).finally(() => {
+          if (this.roleLoading === loading) this.roleLoading = null;
+        }),
+      };
+      this.roleLoading = loading;
+    }
+    return this.roleLoading.promise;
+  }
+
+  private async lookUpRole(userId: string): Promise<RoleState> {
+    let state: RoleState;
+    try {
+      const rows = await firstValueFrom(
+        this.http.get<{ role: Role }[]>(
+          `${this.config.url}/rest/v1/household_members?select=role` +
+            `&user_id=eq.${encodeURIComponent(userId)}&order=created_at.asc&limit=1`,
+          { headers: await this.headers() },
+        ),
+      );
+      state = rows[0]?.role ?? 'none';
+    } catch {
+      state = 'unknown';
+    }
+    // Someone else may have signed in meanwhile; their own lookup answers for them.
+    if (this.current()?.userId === userId) this.roleFound.set({ userId, state });
+    return state;
+  }
 
   async signIn(email: string, password: string): Promise<void> {
     try {

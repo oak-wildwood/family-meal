@@ -50,15 +50,17 @@ export class RecipePage {
    * CDN send everyone the same HTML, and the session lives in the browser.
    */
   private readonly auth = signal<AuthService | null>(null);
-  /** Shows Edit (#28) while the owner is signed in, following sign-out too. */
-  protected readonly canEdit = computed(() => this.auth()?.signedIn() ?? false);
+  /** Shows Edit (#28) to an admin (ADR 0007), following sign-out too. */
+  protected readonly canEdit = computed(() => this.auth()?.role() === 'admin');
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
     const injector = inject(Injector);
     afterNextRender(() => {
       // Null where the app has no Supabase config (a story or a test): no sign-in, no Edit.
-      this.auth.set(safeAuth(injector));
+      const auth = safeAuth(injector);
+      this.auth.set(auth);
+      if (auth?.signedIn()) void auth.ensureRole();
     });
   }
 

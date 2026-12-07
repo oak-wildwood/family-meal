@@ -119,4 +119,85 @@ describe('AuthService', () => {
     TestBed.resetTestingModule();
     await expect(setup().auth.headers()).rejects.toThrow('Signed out');
   });
+
+  describe('ensureRole', () => {
+    const ROLE_URL = `${SUPABASE}/rest/v1/household_members?select=role&user_id=eq.owner-id&order=created_at.asc&limit=1`;
+
+    it('is none when signed out, without asking', async () => {
+      const { auth, http } = setup();
+      expect(await auth.ensureRole()).toBe('none');
+      http.verify();
+      expect(auth.role()).toBeNull();
+    });
+
+    it('reads the role from household_members, once for concurrent callers', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      expect(auth.role()).toBeNull();
+      const a = auth.ensureRole();
+      const b = auth.ensureRole();
+      await tick();
+      const req = http.expectOne(ROLE_URL);
+      expect(req.request.headers.get('Authorization')).toBe('Bearer old');
+      req.flush([{ role: 'admin' }]);
+      expect(await a).toBe('admin');
+      expect(await b).toBe('admin');
+      expect(auth.role()).toBe('admin');
+      expect(await auth.ensureRole()).toBe('admin');
+      http.verify();
+    });
+
+    it('is none for an account in no household', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const found = auth.ensureRole();
+      await tick();
+      http.expectOne(ROLE_URL).flush([]);
+      expect(await found).toBe('none');
+      expect(auth.role()).toBeNull();
+      expect(auth.roleState()).toBe('none');
+    });
+
+    it('is unknown when the lookup fails, and asks again next time', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const first = auth.ensureRole();
+      await tick();
+      http.expectOne(ROLE_URL).flush(null, { status: 0, statusText: 'Offline' });
+      expect(await first).toBe('unknown');
+      const second = auth.ensureRole();
+      await tick();
+      http.expectOne(ROLE_URL).flush([{ role: 'member' }]);
+      expect(await second).toBe('member');
+    });
+
+    it('never hands a pending lookup to a user who signed in meanwhile', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const first = auth.ensureRole();
+      await tick();
+      const firstReq = http.expectOne(ROLE_URL);
+      // Someone else signs in before the first lookup answers.
+      const done = auth.signIn('other@example.test', 'secret');
+      http
+        .expectOne(`${SUPABASE}/auth/v1/token?grant_type=password`)
+        .flush({ ...token('other'), user: { id: 'other-id', email: 'other@example.test' } });
+      await done;
+      const second = auth.ensureRole();
+      await tick();
+      http.expectOne((r) => r.url.includes('user_id=eq.other-id')).flush([{ role: 'member' }]);
+      firstReq.flush([{ role: 'admin' }]);
+      expect(await first).toBe('admin');
+      expect(await second).toBe('member');
+      expect(auth.role()).toBe('member');
+    });
+
+    it('forgets the role on sign-out', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const found = auth.ensureRole();
+      await tick();
+      http.expectOne(ROLE_URL).flush([{ role: 'admin' }]);
+      await found;
+      const out = auth.signOut();
+      http.match(() => true).forEach((r) => r.flush({}));
+      await out;
+      expect(auth.role()).toBeNull();
+    });
+  });
 });
