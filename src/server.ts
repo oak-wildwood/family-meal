@@ -11,6 +11,7 @@ import { DEFAULT_SITE_ORIGIN } from './app/site-origin';
 import { handleImport } from './server/import/import-recipe';
 import { MAX_PHOTO_BYTES } from './server/import/photo';
 import { safeFetch, safeFetchBytes } from './server/import/safe-fetch';
+import { KEEP_AWAKE_PATH, pingDatabase } from './server/keep-awake/keep-awake';
 
 /**
  * The Node server (ADR 0002). Static files come from the browser build; every page is
@@ -54,6 +55,19 @@ app.get('/api/config', (_req, res) => {
   } catch (error) {
     res.status(503).json({ error: (error as Error).message });
   }
+});
+
+// Vercel's daily cron calls this so the hosted Supabase project never pauses (ADR 0006).
+app.get(KEEP_AWAKE_PATH, async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  let config;
+  try {
+    config = supabaseConfigFromEnv(process.env);
+  } catch (error) {
+    res.status(503).json({ error: (error as Error).message });
+    return;
+  }
+  res.status((await pingDatabase(config)) ? 204 : 503).end();
 });
 
 // Imports a shared or pasted link, or pasted text, into a private draft (#66, ADR 0005).

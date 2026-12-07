@@ -8,6 +8,7 @@ status changed.
 |---|---|---|
 | [0001](0001-supabase-backend.md) | Supabase is the backend | Accepted |
 | [0002](0002-angular-ssr-from-the-database.md) | Recipe pages are server-rendered from the database | Accepted |
-| [0003](0003-host-on-doks-with-opentofu-and-helm.md) | Host on DigitalOcean Kubernetes, set up with OpenTofu and Helm | Accepted |
+| [0003](0003-host-on-doks-with-opentofu-and-helm.md) | Host on DigitalOcean Kubernetes, set up with OpenTofu and Helm | Superseded by 0006 |
 | [0004](0004-recipe-submission-api-queue-later.md) | Recipes arrive through an API, shaped so a queue can go behind it later | Accepted |
 | [0005](0005-import-runs-in-the-ssr-server.md) | Importing a recipe runs in the SSR server; drafts live in Postgres | Accepted |
+| [0006](0006-production-stays-on-vercel.md) | Production stays on Vercel; Kubernetes is local practice | Accepted |
