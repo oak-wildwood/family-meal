@@ -1,4 +1,5 @@
-import { pingDatabase } from './keep-awake';
+import vercel from '../../../vercel.json';
+import { KEEP_AWAKE_PATH, pingDatabase } from './keep-awake';
 
 const config = { url: 'https://example.supabase.co', anonKey: 'anon-key' };
 
@@ -29,5 +30,12 @@ describe('pingDatabase', () => {
       throw new TypeError('fetch failed');
     }) as typeof fetch;
     expect(await pingDatabase(config, fetchFn)).toBe(false);
+  });
+});
+
+describe('the keep-awake cron', () => {
+  it('calls the route the server answers', () => {
+    // A renamed path would fall through to the SSR catch-all, and Supabase would pause.
+    expect(vercel.crons.map((c) => c.path)).toContain(KEEP_AWAKE_PATH);
   });
 });
