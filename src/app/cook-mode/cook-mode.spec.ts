@@ -13,13 +13,14 @@ const RECIPE: Recipe = {
   totalMinutes: 15,
   tags: [],
   ingredients: [
-    { qty: 2, unit: 'cups', item: 'water' },
+    { qty: 2, unit: 'cups', item: 'vegetable stock' },
+    { qty: 1, unit: 'cup', item: 'pecans, chopped' },
     { item: 'Salt, to taste', group: 'To finish' },
   ],
   steps: [
-    { text: 'Boil the water.' },
+    { text: 'Boil the stock.' },
     { title: 'Simmer', text: 'Simmer for a bit.', timerMinutes: 2 },
-    { text: 'Serve.' },
+    { text: 'Add the pecans, season with salt and serve.' },
   ],
 };
 
@@ -56,7 +57,7 @@ describe('CookMode', () => {
 
   it('starts on step 1 with Back disabled', () => {
     expect(el.querySelector('.counter')!.textContent).toContain('1 of 3');
-    expect(el.querySelector('.text')!.textContent).toContain('Boil the water.');
+    expect(el.querySelector('.text')!.textContent).toContain('Boil the stock.');
     expect(button('Back').disabled).toBe(true);
     expect(el.querySelector('.timer')).toBeNull();
   });
@@ -113,11 +114,11 @@ describe('CookMode', () => {
     const sheet = el.querySelector('dialog')!;
     expect(sheet.open).toBe(false);
 
-    button('Ingredients').click();
+    button('All ingredients').click();
     await settle();
     expect(sheet.open).toBe(true);
     expect(sheet.textContent).toContain('2 cups');
-    expect(sheet.textContent).toContain('water');
+    expect(sheet.textContent).toContain('vegetable stock');
     expect(sheet.querySelector('.sheet-group')!.textContent).toContain('To finish');
 
     // Arrow keys belong to the sheet while it's open.
@@ -129,5 +130,28 @@ describe('CookMode', () => {
     await settle();
     expect(sheet.open).toBe(false);
     expect(el.querySelector('.counter')!.textContent).toContain('2 of 3');
+  });
+
+  it('shows the full recipe name on its own line', () => {
+    const name = el.querySelector('.name')!;
+    expect(name.textContent!.trim()).toBe('Test Soup');
+    expect(name.closest('.bar')).toBeNull();
+  });
+
+  it('lists the ingredients each step uses, with amounts', async () => {
+    const lines = () =>
+      [...el.querySelectorAll('.uses-list li')].map((li) =>
+        li.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    expect(lines()).toEqual(['2 cups vegetable stock']);
+
+    button('Next').click();
+    await settle();
+    expect(el.querySelector('.uses-title')).toBeNull();
+    expect(button('All ingredients')).toBeTruthy();
+
+    button('Next').click();
+    await settle();
+    expect(lines()).toEqual(['1 cup pecans, chopped', 'Salt, to taste']);
   });
 });

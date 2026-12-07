@@ -14,8 +14,9 @@ import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatClock, groupIngredients } from '../recipes/display';
 import { formatQuantity } from '../recipes/recipe-json-ld';
-import { Recipe } from '../recipes/recipe.model';
+import { Ingredient, Recipe } from '../recipes/recipe.model';
 import * as T from './cook-timers';
+import { stepIngredients } from './step-ingredients';
 
 /**
  * One step at a time, big enough to read from the counter. Everything here is
@@ -25,8 +26,9 @@ import * as T from './cook-timers';
  * Timers belong to their step and keep running when you move on, since "roast
  * 25 minutes" usually overlaps the next steps. A strip shows timers on other steps.
  *
- * The ingredient list opens as a sheet over the current step, so checking an
- * amount never loses your place.
+ * Each step lists the ingredients it uses, with amounts, matched from the step text
+ * (see stepIngredients). The full list opens as a sheet over the current step, so
+ * checking an amount the match missed never loses your place.
  */
 @Component({
   selector: 'app-cook-mode',
@@ -49,7 +51,11 @@ export class CookMode {
   protected readonly screenStaysOn = signal(false);
 
   protected readonly groups = computed(() => groupIngredients(this.recipe().ingredients));
-  protected readonly formatQuantity = formatQuantity;
+  /** Ingredients each step uses, worked out once per recipe. */
+  private readonly perStep = computed(() =>
+    stepIngredients(this.recipe().ingredients, this.recipe().steps),
+  );
+  protected readonly uses = computed(() => this.perStep()[this.index()]);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   protected readonly count = computed(() => this.recipe().steps.length);
@@ -96,6 +102,12 @@ export class CookMode {
         void this.audio?.close();
       });
     });
+  }
+
+  /** "1 1/2 cups", "2", "pinch", or null for a line with no amount. */
+  protected amount(i: Ingredient): string | null {
+    if (i.qty === undefined) return i.unit ?? null;
+    return formatQuantity(i.qty) + (i.unit ? ' ' + i.unit : '');
   }
 
   protected go(i: number): void {
