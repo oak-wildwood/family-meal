@@ -1,11 +1,14 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { PHOTO_BUCKET } from '../recipes/recipe-store';
 import { SUPABASE_CONFIG } from '../supabase-config';
 import { progressOf } from './draft-progress';
 import { Draft, DraftContent, DraftOriginal, DraftSummary, SourceKind } from './draft.model';
+
+/** The site server's route that clears a recipe's cached pages (server/cache/page-cache.ts). */
+export const REFRESH_PATH = '/api/refresh-recipe';
 
 /** A `recipe_drafts` row as PostgREST returns it, with the published recipe's slug embedded. */
 export interface DraftRow {
@@ -151,8 +154,9 @@ export class DraftStore {
    * and writes the recipe in one transaction. Resolves to the slug.
    */
   async publish(id: string, slug: string): Promise<string> {
+    let published: string;
     try {
-      return await firstValueFrom(
+      published = await firstValueFrom(
         this.http.post<string>(
           this.rpc('publish_draft'),
           { p_draft_id: id, p_slug: slug },
@@ -161,6 +165,24 @@ export class DraftStore {
       );
     } catch (error) {
       throw toPublishError(error);
+    }
+    await this.refreshPages(published);
+    return published;
+  }
+
+  /**
+   * Asks the site's server to drop the recipe's cached pages, so the edit shows at once
+   * instead of after the CDN's 5 minutes. Best effort: the recipe is published either way.
+   */
+  private async refreshPages(slug: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http
+          .post(REFRESH_PATH, { slug }, { headers: await this.auth.headers() })
+          .pipe(timeout(5000)),
+      );
+    } catch {
+      // The cached page expires on its own within minutes.
     }
   }
 

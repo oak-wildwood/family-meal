@@ -4,6 +4,7 @@ import {
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
+import { dangerouslyDeleteByTag } from '@vercel/functions';
 import express from 'express';
 import { join } from 'node:path';
 import { supabaseConfigFromEnv } from './app/supabase-config';
@@ -11,6 +12,7 @@ import { DEFAULT_SITE_ORIGIN } from './app/site-origin';
 import { handleImport } from './server/import/import-recipe';
 import { MAX_PHOTO_BYTES } from './server/import/photo';
 import { safeFetch, safeFetchBytes } from './server/import/safe-fetch';
+import { REFRESH_PATH, cacheTagsFor, refreshRecipe } from './server/cache/page-cache';
 import { KEEP_AWAKE_PATH, pingDatabase } from './server/keep-awake/keep-awake';
 
 /**
@@ -98,6 +100,28 @@ app.post('/api/import', express.json({ limit: '100kb' }), async (req, res) => {
   res.status(answer.status).json(answer.body);
 });
 
+// Clears a just-published recipe's cached pages (#103 follow-up), so an edit shows at once.
+// Admin only. Off Vercel there is no CDN cache, and the purge does nothing.
+app.post(REFRESH_PATH, express.json({ limit: '1kb' }), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  let config;
+  try {
+    config = supabaseConfigFromEnv(process.env);
+  } catch (error) {
+    res.status(503).json({ error: (error as Error).message });
+    return;
+  }
+  const answer = await refreshRecipe(req.body, req.get('authorization'), {
+    supabaseUrl: config.url,
+    anonKey: config.anonKey,
+    fetch,
+    // Delete rather than invalidate: invalidating serves the stale page once more.
+    purge: (tags) => dangerouslyDeleteByTag(tags),
+  });
+  if (answer.body) res.status(answer.status).json(answer.body);
+  else res.status(answer.status).end();
+});
+
 /**
  * Reads a Claude card through api/claude-card.mjs, a separate Vercel Function that runs
  * headless Chromium. It is called on the production domain, which Vercel's deployment
@@ -140,6 +164,9 @@ app.use(
 );
 
 app.use((req, res, next) => {
+  // Cache tags let publishing clear a recipe's cached pages (server/cache/page-cache.ts).
+  const tags = cacheTagsFor(req.path);
+  if (tags) res.setHeader('Vercel-Cache-Tag', tags);
   angularApp
     .handle(req)
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
