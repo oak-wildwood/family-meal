@@ -514,6 +514,11 @@ button.summary-row {
   color: var(--on-accent);
 }
 
+/* styles.css hides every .num svg (recipe steps show theirs only when pressed); a rewritten step shows its tick. */
+.num.done svg {
+  display: block;
+}
+
 /* Rewrites grow with their text, so nothing the owner wrote hides behind a scrollbar. */
 .rewrite .textarea {
   field-sizing: content;
