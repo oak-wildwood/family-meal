@@ -46,6 +46,18 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     title: 'Edit recipe · Family Meal',
   },
+  {
+    path: 'admin/household',
+    loadComponent: () => import('./household/household-page').then((m) => m.HouseholdPage),
+    canActivate: [adminGuard],
+    title: 'Household · Family Meal',
+  },
+  // Where an invite email lands (#101). Not guarded: the invite link is what signs you in.
+  {
+    path: 'admin/welcome',
+    loadComponent: () => import('./auth/welcome-page').then((m) => m.WelcomePage),
+    title: 'Welcome · Family Meal',
+  },
   { path: 'admin/sign-in', component: SignInPage, title: 'Sign in · Family Meal' },
   { path: 'admin/no-access', component: NoAccessPage, title: 'Not for this account · Family Meal' },
   { path: '**', redirectTo: '' },

@@ -1,0 +1,125 @@
+<main class="page">
+  <a class="backlink" routerLink="/admin">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    Drafts
+  </a>
+
+  <h1 class="h title">Household</h1>
+
+  @if (problem(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (failed()) {
+    <p class="error" role="alert">The household couldn’t load. Check your connection.</p>
+    <button type="button" class="btn btn-ghost" (click)="load()">Try again</button>
+  } @else if (people(); as list) {
+    <section aria-labelledby="people-title">
+      <h2 id="people-title" class="h section">People</h2>
+      <ul class="rows">
+        @for (person of list; track person.userId) {
+          <li class="row">
+            <div class="who">
+              <span class="email">{{ person.email }}</span>
+              <span class="role">
+                {{ roleLabel[person.role] }}{{ person.userId === me() ? ' · You' : '' }}
+              </span>
+            </div>
+            @if (person.userId !== me()) {
+              <div class="actions">
+                <button
+                  type="button"
+                  class="chip"
+                  [disabled]="busy()"
+                  (click)="setRole(person, person.role === 'admin' ? 'member' : 'admin')"
+                >
+                  {{ person.role === 'admin' ? 'Make member' : 'Make admin' }}
+                </button>
+                <button
+                  type="button"
+                  class="chip remove"
+                  [class.confirm]="confirming() === person.userId"
+                  [disabled]="busy()"
+                  (click)="remove(person)"
+                >
+                  {{ confirming() === person.userId ? 'Tap to remove' : 'Remove' }}
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="invites-title">
+      <h2 id="invites-title" class="h section">Open invites</h2>
+      @if (invites()?.length) {
+        <ul class="rows">
+          @for (invite of invites(); track invite.id) {
+            <li class="row">
+              <div class="who">
+                <span class="email">{{ invite.email }}</span>
+                <span class="role">{{ roleLabel[invite.role] }}</span>
+              </div>
+              <div class="actions">
+                <button
+                  type="button"
+                  class="chip"
+                  [disabled]="busy()"
+                  (click)="cancelInvite(invite)"
+                >
+                  Cancel invite
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No open invites.</p>
+      }
+
+      @if (invited(); as address) {
+        <div class="note" role="status">
+          <p>
+            Invite added. Now send the email: in the Supabase dashboard, open
+            <strong>Authentication → Users → Invite user</strong> and enter {{ address }}.
+          </p>
+          @if (dashboard) {
+            <a class="btn btn-ghost" [href]="dashboard" target="_blank" rel="noopener">
+              Open the dashboard
+            </a>
+          }
+        </div>
+      }
+
+      <form #form class="form" (submit)="invite($event, form, email.value, role.value)">
+        <h3 class="h subsection">Invite someone</h3>
+        <label class="field">
+          <span>Email</span>
+          <input #email type="email" name="email" autocomplete="off" required />
+        </label>
+        <label class="field">
+          <span>Role</span>
+          <select #role name="role">
+            <option value="member" selected>Member: pantry and meal plan</option>
+            <option value="admin">Admin: also recipes and people</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">Add invite</button>
+      </form>
+    </section>
+  } @else {
+    <p class="muted" role="status">Loading the household…</p>
+  }
+</main>

@@ -44,3 +44,8 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* An error followed by a note (the welcome page's failed invite). */
+.error + .muted {
+  margin-top: 12px;
+}

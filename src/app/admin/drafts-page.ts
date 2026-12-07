@@ -22,15 +22,22 @@ export const UNDO_MS = 8000;
  * `/admin`: the owner's drafts (#68). Opens a draft for review, deletes one from its ⋯ menu
  * with an undo, and starts an import. The list itself is the import folder's screen.
  *
- * The design has no place for signing out, so the page adds a small chip beside the theme
- * toggle, in the header's clear corner, outside the import screen itself.
+ * The design has no place for signing out or the household, so the page adds an Account chip
+ * beside the theme toggle, in the header's clear corner, outside the import screen itself. It
+ * opens a sheet with Household and Sign out.
  */
 @Component({
   selector: 'app-drafts-page',
   imports: [DraftsList],
   template: `
-    <button type="button" class="chip signout" [disabled]="signingOut()" (click)="signOut()">
-      Sign out
+    <button
+      type="button"
+      class="chip signout"
+      aria-haspopup="dialog"
+      [disabled]="signingOut()"
+      (click)="accountOpen.set(true)"
+    >
+      Account
     </button>
     @if (failed()) {
       <p class="notice" role="alert">The drafts couldn't load. Check your connection and reload.</p>
@@ -57,6 +64,14 @@ export const UNDO_MS = 8000;
         <button type="button" class="btn btn-ghost" (click)="menuFor.set(null)">Cancel</button>
       }
     </dialog>
+    <dialog #account class="menu" aria-labelledby="account-title" (close)="accountOpen.set(false)">
+      @if (accountOpen()) {
+        <h2 id="account-title" class="h">Account</h2>
+        <button type="button" class="btn btn-ghost" (click)="openHousehold()">Household</button>
+        <button type="button" class="btn btn-ghost" (click)="signOut()">Sign out</button>
+        <button type="button" class="btn btn-ghost" (click)="accountOpen.set(false)">Cancel</button>
+      }
+    </dialog>
   `,
   styleUrl: './admin.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +81,7 @@ export class DraftsPage {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
+  private readonly account = viewChild.required<ElementRef<HTMLDialogElement>>('account');
 
   protected readonly now = new Date();
   protected readonly drafts = signal<DraftSummary[] | null>(null);
@@ -82,6 +98,8 @@ export class DraftsPage {
   protected readonly deleted = signal<{ name: string; row: DraftRow } | null>(null);
   private undoTimer: ReturnType<typeof setTimeout> | null = null;
   protected readonly signingOut = signal(false);
+  /** The Account sheet is open. */
+  protected readonly accountOpen = signal(false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clearUndo());
@@ -92,7 +110,18 @@ export class DraftsPage {
       if (want && !dialog.open) dialog.showModal();
       if (!want && dialog.open) dialog.close();
     });
+    effect(() => {
+      const dialog = this.account().nativeElement;
+      const want = this.accountOpen();
+      if (want && !dialog.open) dialog.showModal();
+      if (!want && dialog.open) dialog.close();
+    });
     void this.load();
+  }
+
+  protected openHousehold(): void {
+    this.accountOpen.set(false);
+    void this.router.navigateByUrl('/admin/household');
   }
 
   protected open(id: string): void {
@@ -106,6 +135,7 @@ export class DraftsPage {
   /** Signs out (locally even when offline) and leaves for the public recipe list. */
   protected async signOut(): Promise<void> {
     if (this.signingOut()) return;
+    this.accountOpen.set(false);
     this.signingOut.set(true);
     try {
       await this.auth.signOut();

@@ -5,7 +5,7 @@ import {
   type Meta,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { AuthService } from '../auth/auth.service';
 import { DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '../drafts/draft.model';
@@ -50,7 +50,7 @@ const withStore = (store: unknown) =>
 const withDrafts = (drafts: DraftSummary[]) => withStore(storeWith(drafts));
 
 /**
- * The `/admin` page around the drafts list: where Sign out sits, beside the app's theme
+ * The `/admin` page around the drafts list: where the Account chip sits, beside the app's theme
  * toggle (which app.html fixes in the corner of every page).
  */
 const meta: Meta<DraftsPage> = {
@@ -71,7 +71,7 @@ export const WithSignOut: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole('heading', { name: 'Drafts' });
-    await expect(canvas.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Account' })).toBeVisible();
   },
 };
 
@@ -80,7 +80,7 @@ export const NoDraftsWithSignOut: Story = {
   decorators: [withDrafts([])],
 };
 
-/** The list couldn't load: the notice starts below Sign out, not under it. */
+/** The list couldn't load: the notice starts below the Account chip, not under it. */
 export const FailedWithSignOut: Story = {
   name: 'Drafts failed to load, with sign out',
   decorators: [
@@ -93,9 +93,21 @@ export const FailedWithSignOut: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const notice = await canvas.findByRole('alert');
-    const chip = canvas.getByRole('button', { name: 'Sign out' });
+    const chip = canvas.getByRole('button', { name: 'Account' });
     await expect(notice.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       chip.getBoundingClientRect().bottom,
     );
+  },
+};
+
+/** The Account sheet: Household and Sign out. */
+export const AccountSheet: Story = {
+  decorators: [withDrafts(draftList)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Account' }));
+    await expect(
+      await within(document.body).findByRole('button', { name: 'Household' }),
+    ).toBeVisible();
   },
 };
