@@ -13,6 +13,7 @@ import type { Ingredient, Step } from '../recipes/recipe.model';
  *    vanilla extract, "flour" for all-purpose flour).
  * 3. Head word: a shared word that ends exactly one ingredient's name ("clams" for chopped
  *    razor clams rather than clam juice).
+ * A name listed more than once (in different groups) matches every line with that name.
  * Plurals match singulars. Words found in rule 1 aren't reused by rules 2 and 3, and no rule
  * matches right after "no", "not", "without" or "don't" ("Don't salt yet").
  */
@@ -32,12 +33,16 @@ export function stepIngredients(ingredients: readonly Ingredient[], steps: reado
 
     for (const k of byLength) {
       const name = names[k];
-      if (!name.length) continue;
+      if (!name.length || found.has(k)) continue;
       for (let at = 0; at + name.length <= text.length; at++) {
         if (negated(text, at)) continue;
         if (!name.every((w, j) => !used.has(at + j) && text[at + j] === w)) continue;
         name.forEach((_, j) => used.add(at + j));
-        found.add(k);
+        // The same name in two groups (butter for the crust and the filling): the text
+        // can't say which, so list both and let the group labels tell them apart.
+        names.forEach((other, o) => {
+          if (other.join(' ') === name.join(' ')) found.add(o);
+        });
         break;
       }
     }

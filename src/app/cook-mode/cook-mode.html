@@ -54,12 +54,15 @@
       @if (uses().length) {
         <h2 class="uses-title">In this step</h2>
         <ul class="uses-list">
-          @for (i of uses(); track $index) {
+          @for (u of uses(); track $index) {
             <li>
-              @if (amount(i); as a) {
+              @if (amount(u.line); as a) {
                 <span class="qty">{{ a }}</span>
               }
-              {{ i.item }}
+              {{ u.line.item }}
+              @if (u.group) {
+                <span class="uses-group">{{ u.group }}</span>
+              }
             </li>
           }
         </ul>

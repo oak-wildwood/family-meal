@@ -33,3 +33,18 @@ export const AllIngredients: Story = {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'All ingredients' }));
   },
 };
+
+/** The same ingredient in two groups: each line carries its group so the amounts can't mix up. */
+export const SameIngredientInTwoGroups: Story = {
+  args: {
+    recipe: {
+      ...toast,
+      ingredients: [
+        { qty: 2, unit: 'tablespoons', item: 'olive oil', group: 'For the toast' },
+        { qty: 4, item: 'slices crusty bread', group: 'For the toast' },
+        { qty: 1, unit: 'teaspoon', item: 'olive oil', group: 'To finish' },
+      ],
+      steps: [{ text: 'Brush the bread with the olive oil and toast until golden.' }],
+    },
+  },
+};

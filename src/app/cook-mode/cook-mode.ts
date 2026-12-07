@@ -55,7 +55,13 @@ export class CookMode {
   private readonly perStep = computed(() =>
     stepIngredients(this.recipe().ingredients, this.recipe().steps),
   );
-  protected readonly uses = computed(() => this.perStep()[this.index()]);
+  protected readonly uses = computed(() => {
+    const lines = this.perStep()[this.index()];
+    // Butter for the crust and butter for the filling: label each with its group.
+    const name = (i: Ingredient) => i.item.split(',')[0].trim().toLowerCase();
+    const repeated = (i: Ingredient) => lines.filter((l) => name(l) === name(i)).length > 1;
+    return lines.map((line) => ({ line, group: repeated(line) ? line.group : undefined }));
+  });
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   protected readonly count = computed(() => this.recipe().steps.length);

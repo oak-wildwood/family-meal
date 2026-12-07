@@ -158,6 +158,12 @@
   line-height: 1.4;
 }
 
+.uses-group {
+  display: block;
+  font-size: 15px;
+  color: var(--muted);
+}
+
 .uses-list li:last-child {
   border-bottom: 0;
 }

@@ -60,6 +60,19 @@ describe('stepIngredients', () => {
     ]);
   });
 
+  it('lists every line of a name that appears in more than one group', () => {
+    const ing = [
+      { qty: 4, unit: 'tablespoons', item: 'butter, melted', group: 'For the crust' },
+      { item: 'sugar' },
+      { qty: 0.5, unit: 'cup', item: 'butter, softened', group: 'For the filling' },
+    ];
+    expect(items(ing, 'Cream the butter and sugar.')).toEqual([
+      'butter, melted',
+      'sugar',
+      'butter, softened',
+    ]);
+  });
+
   it('returns one list per step, in ingredient order', () => {
     const ing = [{ item: 'rice' }, { item: 'butter' }];
     const steps = [{ text: 'Melt the butter, then toast the rice.' }, { text: 'Serve.' }];

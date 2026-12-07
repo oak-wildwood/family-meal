@@ -154,4 +154,20 @@ describe('CookMode', () => {
     await settle();
     expect(lines()).toEqual(['1 cup pecans, chopped', 'Salt, to taste']);
   });
+
+  it('labels a repeated ingredient with its group', async () => {
+    fixture.componentRef.setInput('recipe', {
+      ...RECIPE,
+      ingredients: [
+        { qty: 2, unit: 'tablespoons', item: 'butter, melted', group: 'For the crust' },
+        { qty: 0.5, unit: 'cup', item: 'butter, softened', group: 'For the filling' },
+      ],
+      steps: [{ text: 'Cream the butter.' }],
+    });
+    await settle();
+    expect([...el.querySelectorAll('.uses-group')].map((g) => g.textContent!.trim())).toEqual([
+      'For the crust',
+      'For the filling',
+    ]);
+  });
 });
