@@ -109,3 +109,10 @@
   outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
+
+/* Save is the way on; removing a line that isn't an ingredient sits beside it, quieter. */
+.actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}

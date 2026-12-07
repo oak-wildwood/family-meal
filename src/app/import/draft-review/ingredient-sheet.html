@@ -141,15 +141,15 @@
       </ul>
     </div>
 
-    <button
-      type="submit"
-      class="btn btn-primary btn-block"
-      [disabled]="!chosen() || !item().trim() || qtyInvalid()"
-    >
-      Save
-    </button>
-    <button type="button" class="btn btn-ghost btn-block" (click)="remove.emit()">
-      Remove this line
-    </button>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" (click)="remove.emit()">Remove this line</button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="!chosen() || !item().trim() || qtyInvalid()"
+      >
+        Save
+      </button>
+    </div>
   </form>
 </dialog>
