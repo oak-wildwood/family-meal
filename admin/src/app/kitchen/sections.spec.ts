@@ -11,6 +11,14 @@ describe('sectionFor', () => {
     expect(sectionFor('frozen wontons')).toBe('Frozen');
   });
 
+  it('keeps spices and tortillas out of produce and meat', () => {
+    expect(sectionFor('black pepper', 'pantry')).toBe('Pantry');
+    expect(sectionFor('ground cumin', 'pantry')).toBe('Pantry');
+    expect(sectionFor('corn tortillas')).toBe('Bakery');
+    expect(sectionFor('ground beef')).toBe('Meat and fish');
+    expect(sectionFor('bean sprouts')).toBe('Produce');
+  });
+
   it('falls back on where the pantry keeps it', () => {
     expect(sectionFor('soy sauce', 'pantry')).toBe('Pantry');
     expect(sectionFor('peas', 'freezer')).toBe('Frozen');

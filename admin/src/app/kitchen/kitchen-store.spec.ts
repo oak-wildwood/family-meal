@@ -95,6 +95,18 @@ describe('KitchenStore', () => {
     expect(store.kitchen().groceries).toEqual([]);
   });
 
+  it('ignores a load that finishes after a change it doesn’t know about', async () => {
+    let finish!: (k: Kitchen) => void;
+    api.load = () => new Promise<Kitchen>((r) => (finish = r));
+    const loading = store.load();
+    await settle();
+    store.addGrocery('Bagels');
+    await settle();
+    finish(structuredClone(base));
+    await loading;
+    expect(store.kitchen().groceries.map((g) => g.name)).toEqual(['Bagels']);
+  });
+
   it('ticking a plan line marks it Have in the pantry', async () => {
     store.addMeal({ recipeId: 'r1' });
     const [line] = groceryList(store.kitchen()).sections[0].lines;

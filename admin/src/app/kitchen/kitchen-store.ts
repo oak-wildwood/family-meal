@@ -48,6 +48,11 @@ export class KitchenStore {
   private readonly refused = signal(false);
   private loading: Promise<void> | null = null;
   private loadedFor: string | null = null;
+  /**
+   * Bumped by every local change and every change of user. A load that started before the
+   * last bump is stale: it would undo a change made while it ran, or show another user's data.
+   */
+  private revision = 0;
 
   readonly kitchen = this.state.asReadonly();
   /** True once there is something to show, from the phone or the database. */
@@ -77,6 +82,8 @@ export class KitchenStore {
     const userId = this.auth.session()?.userId ?? null;
     if (userId !== this.loadedFor) {
       this.loadedFor = userId;
+      this.revision++;
+      this.loading = null;
       this.restore(userId);
     }
     this.loading ??= this.fetch().finally(() => (this.loading = null));
@@ -290,7 +297,7 @@ export class KitchenStore {
     const trimmed = name.trim();
     if (!trimmed) return;
     const k = this.state();
-    const ingredient = k.ingredients.find((i) => i.name === normalize(trimmed));
+    const ingredient = k.ingredients.find((i) => normalize(i.name) === normalize(trimmed));
     const existing = k.groceries.find((g) =>
       ingredient
         ? g.ingredientId === ingredient.id
@@ -389,7 +396,7 @@ export class KitchenStore {
   ensureIngredient(name: string): string | null {
     const wanted = normalize(name);
     if (!wanted) return null;
-    const found = this.state().ingredients.find((i) => i.name === wanted);
+    const found = this.state().ingredients.find((i) => normalize(i.name) === wanted);
     if (found) return found.id;
     const ingredient = { id: newId(), name: wanted, isStaple: false };
     this.apply(
@@ -430,6 +437,7 @@ export class KitchenStore {
   }
 
   private apply(change: (k: Kitchen) => Kitchen, ops: KitchenOp[]): void {
+    this.revision++;
     this.state.update(change);
     this.outbox.update((o) => [...o, ...ops]);
     this.persist();
@@ -471,8 +479,13 @@ export class KitchenStore {
     try {
       await this.flush();
       if (this.outbox().length) return;
+      const startedAt = this.revision;
       const fresh = await this.api.load();
-      if (this.outbox().length) return;
+      // Something changed while it loaded: keep what's on screen, and load again.
+      if (this.revision !== startedAt) {
+        if (!this.outbox().length && this.loadedFor) void this.refreshSoon();
+        return;
+      }
       this.state.set(fresh);
       this.offline.set(false);
       this.loadFailed.set(false);
@@ -482,6 +495,14 @@ export class KitchenStore {
       if (isOffline(error)) this.offline.set(true);
       if (!this.ready()) this.loadFailed.set(true);
     }
+  }
+
+  /** One more load after the changes in flight have settled. */
+  private refreshSoon(): Promise<void> {
+    this.loading ??= new Promise<void>((resolve) => setTimeout(resolve, 0))
+      .then(() => this.fetch())
+      .finally(() => (this.loading = null));
+    return this.loading;
   }
 
   private restore(userId: string | null): void {

@@ -27,11 +27,11 @@ const WORDS: [Section, RegExp][] = [
   ],
   [
     'Produce',
-    /\b(lemons?|limes?|oranges?|apples?|bananas?|berries|strawberries|blueberries|grapes|avocados?|tomato(es)?|potato(es)?|onions?|shallots?|garlic|ginger|scallions?|green onions?|leeks?|carrots?|celery|cucumbers?|peppers?|jalapeños?|jalapenos?|zucchini|squash|eggplant|broccoli|cauliflower|cabbage|kale|spinach|lettuce|arugula|greens|herbs?|parsley|cilantro|basil|mint|dill|thyme|rosemary|chives|mushrooms?|chanterelles|corn|peas|beans? sprouts|asparagus|fruit|salad)\b/,
+    /\b(lemons?|limes?|oranges?|apples?|bananas?|berries|strawberries|blueberries|grapes|avocados?|tomato(es)?|potato(es)?|onions?|shallots?|garlic|ginger|scallions?|green onions?|leeks?|carrots?|celery|cucumbers?|bell peppers?|jalapeños?|jalapenos?|zucchini|squash|eggplant|broccoli|cauliflower|cabbage|kale|spinach|lettuce|arugula|greens|herbs?|parsley|cilantro|basil|mint|dill|thyme|rosemary|chives|mushrooms?|chanterelles|sweet corn|corn on the cob|peas|bean sprouts?|asparagus|fruit|salad)\b/,
   ],
   [
     'Meat and fish',
-    /\b(chicken|beef|pork|lamb|turkey|bacon|sausages?|ham|steak|ground|salmon|tuna|cod|fish|shrimp|prawns?|crawfish|crab|clams?|mussels|scallops|tofu)\b/,
+    /\b(chicken|beef|pork|lamb|turkey|bacon|sausages?|ham|steak|ground (beef|pork|turkey|chicken|lamb)|salmon|tuna|cod|fish|shrimp|prawns?|crawfish|crab|clams?|mussels|scallops|tofu)\b/,
   ],
   [
     'Dairy and breakfast',
