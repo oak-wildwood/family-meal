@@ -13,6 +13,11 @@ alter table public.recipe_drafts add constraint recipe_drafts_source_kind_check
 alter table public.recipe_drafts
   add column go_to_id uuid references public.go_tos (id) on delete set null;
 
+-- Only a draft made from a go-to names one, so publishing any other draft never replaces a
+-- go-to. One way only: the go-to may be deleted (or replaced on publish) under its draft.
+alter table public.recipe_drafts add constraint recipe_drafts_go_to_check
+  check (go_to_id is null or source_kind = 'go-to');
+
 create index recipe_drafts_go_to_id_idx on public.recipe_drafts (go_to_id);
 
 -- One open draft per go-to and person: "Make it a recipe" again reopens it.

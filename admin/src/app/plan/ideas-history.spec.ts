@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DraftStore } from '../drafts/draft-store';
@@ -8,7 +9,7 @@ import {
   storyKitchen,
 } from '../../../../src/storybook/kitchen-fixtures';
 import { HistoryPage } from './history-page';
-import { IdeasPage } from './ideas-page';
+import { IdeasPage, promoteProblem } from './ideas-page';
 
 async function setUp(role: 'admin' | 'member' = 'admin') {
   localStorage.clear();
@@ -102,16 +103,26 @@ describe('IdeasPage, making a go-to a recipe', () => {
 
   it('says so when the draft could not be opened', async () => {
     const { fixture, el, button, navigate } = await render(async () => {
-      throw new Error('offline');
+      throw new HttpErrorResponse({ status: 0 });
     });
     button.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(navigate).not.toHaveBeenCalled();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'Couldn’t start a recipe from Pizza night',
+      'You’re offline. Make Pizza night a recipe',
     );
     expect(button.disabled).toBe(false);
+  });
+
+  it('says why when retrying would not help', () => {
+    const refused = (hint: string) =>
+      new HttpErrorResponse({ status: 400, error: { hint, message: 'x' } });
+    expect(promoteProblem(refused('go_to_not_found'), 'Pizza night')).toContain(
+      'isn’t a go-to anymore',
+    );
+    expect(promoteProblem(refused('not_admin'), 'Pizza night')).toContain('Only an admin');
+    expect(promoteProblem(new Error('boom'), 'Pizza night')).toContain('Try again in a minute');
   });
 });
 

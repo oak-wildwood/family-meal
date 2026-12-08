@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(18);
 
 --   aaaa  admin of the test household     dddd  member of it
 --   bbbb  admin of a second household
@@ -116,6 +116,11 @@ select ok(exists (select 1 from public.go_tos where id = '33333333-3333-4333-833
 select is(
   (select published_recipe_id from public.recipe_drafts where id = (select id from promoted)),
   (select id from pizza), 'the draft records the recipe it published');
+
+select throws_ok(
+  $$insert into public.recipe_drafts (source_kind, go_to_id, content)
+    values ('pasted', '33333333-3333-4333-8333-333333333334', '{}')$$,
+  '23514', null, 'only a draft made from a go-to can name one');
 
 -- A draft forged to name another household's go-to changes nothing there.
 insert into public.recipe_drafts (id, source_kind, go_to_id, content) values
