@@ -51,21 +51,19 @@ export const UNDO_MS = 8000;
       <p class="notice" role="alert">{{ message }}</p>
     }
     @if (embedded()) {
-      <div class="recipe-tabs" role="tablist" aria-label="Recipes">
+      <div class="recipe-tabs" role="group" aria-label="Recipes">
         <button
           type="button"
-          role="tab"
           class="chip"
-          [attr.aria-selected]="tab() === 'published'"
+          [attr.aria-pressed]="tab() === 'published'"
           (click)="tab.set('published')"
         >
           Published{{ published().length ? ' · ' + published().length : '' }}
         </button>
         <button
           type="button"
-          role="tab"
           class="chip"
-          [attr.aria-selected]="tab() === 'drafts'"
+          [attr.aria-pressed]="tab() === 'drafts'"
           (click)="tab.set('drafts')"
         >
           Drafts{{ drafts()?.length ? ' · ' + drafts()!.length : '' }}
@@ -88,7 +86,7 @@ export const UNDO_MS = 8000;
         <p class="loading" role="status">Loading drafts…</p>
       }
     } @else {
-      <section class="published" role="tabpanel" aria-labelledby="published-title">
+      <section class="published" aria-labelledby="published-title">
         <h1 id="published-title" class="sr-only">Published</h1>
         @if (publishedList.error()) {
           <p class="k-muted">The recipes couldn't load. Check your connection and reload.</p>

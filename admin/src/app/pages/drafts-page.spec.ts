@@ -105,14 +105,14 @@ describe('DraftsPage', () => {
 
   it('switches the Recipes tab to the drafts', async () => {
     const { el, settle } = await render({ embedded: true, recipes: [SOUP] });
-    const tabs = [...el.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const tabs = [...el.querySelectorAll<HTMLButtonElement>('.recipe-tabs button')];
     expect(tabs.map((t) => t.textContent!.trim())).toEqual(['Published · 1', 'Drafts · 1']);
     tabs[1].click();
     await settle();
     expect(el.querySelector('.published-row')).toBeNull();
     expect(el.querySelector('app-drafts-list')!.classList).toContain('fit');
     expect(el.textContent).toContain('Test Soup');
-    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('leaves the published recipes off the drafts page outside the tabs', async () => {

@@ -135,7 +135,7 @@ export const RecipesTabDrafts: Story = {
   decorators: [withDrafts(draftList)],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: /Drafts/ }));
+    await userEvent.click(await canvas.findByRole('button', { name: /Drafts/ }));
     await canvas.findByRole('heading', { name: 'Drafts' });
   },
 };

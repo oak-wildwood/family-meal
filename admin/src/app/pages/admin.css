@@ -101,15 +101,15 @@ app-drafts-list.fit {
 .recipe-tabs {
   display: flex;
   gap: 8px;
-  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0
+  flex-wrap: wrap;
+  /* The right side stays clear of the fixed Account and theme buttons in the top corner. */
+  padding: max(12px, env(safe-area-inset-top)) calc(max(12px, env(safe-area-inset-right)) + 108px) 0
     max(16px, env(safe-area-inset-left));
 }
 
-.recipe-tabs .chip[aria-selected='true'] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
+/* A little tighter than a standard chip, so both fit beside the corner buttons at 360px. */
+.recipe-tabs .chip {
+  padding: 0 12px;
 }
 
 .published-none {
