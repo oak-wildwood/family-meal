@@ -88,3 +88,45 @@
   font: inherit;
   font-size: 16px;
 }
+
+/* The Recipes tab's published recipes, below the drafts: each opens on the site or in the editor. */
+.published {
+  padding: 8px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+
+.published .h {
+  margin: 0;
+  font-size: 22px;
+}
+
+.published-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.published-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.published-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 14px 0;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.published-row .chip {
+  text-decoration: none;
+}

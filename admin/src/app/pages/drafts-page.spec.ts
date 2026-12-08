@@ -1,9 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsPage, UNDO_MS } from './drafts-page';
+import { KitchenStore } from '../kitchen/kitchen-store';
+import { EMPTY_KITCHEN, PlanRecipe } from '../kitchen/kitchen.model';
 
 const SUMMARY: DraftSummary = {
   id: 'draft-1',
@@ -34,7 +37,16 @@ describe('DraftsPage', () => {
     };
   });
 
-  async function render() {
+  const SOUP: PlanRecipe = {
+    id: 'recipe-1',
+    slug: 'test-lentil-soup',
+    name: 'Test Lentil Soup',
+    tags: [],
+    leftoverMeals: 0,
+    ingredientIds: [],
+  };
+
+  async function render(opts: { embedded?: boolean; recipes?: PlanRecipe[] } = {}) {
     let drafts = [SUMMARY];
     const store = {
       list: vi.fn(async () => drafts),
@@ -53,12 +65,17 @@ describe('DraftsPage', () => {
         provideRouter([]),
         { provide: DraftStore, useValue: store },
         { provide: AuthService, useValue: auth },
+        {
+          provide: KitchenStore,
+          useValue: { kitchen: signal({ ...EMPTY_KITCHEN, recipes: opts.recipes ?? [] }) },
+        },
       ],
     });
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(DraftsPage);
+    if (opts.embedded) fixture.componentRef.setInput('embedded', true);
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
@@ -68,6 +85,20 @@ describe('DraftsPage', () => {
     };
     return { fixture, el, store, auth, navigate, navigateByUrl, settle };
   }
+
+  it('lists every published recipe in the Recipes tab, not only the drafts', async () => {
+    const { el } = await render({ embedded: true, recipes: [SOUP] });
+    const row = el.querySelector('.published-row')!;
+    expect(row.querySelector<HTMLAnchorElement>('.published-name')!.getAttribute('href')).toBe(
+      '/recipes/test-lentil-soup',
+    );
+    expect(
+      row
+        .querySelector<HTMLAnchorElement>('[aria-label="Edit Test Lentil Soup"]')!
+        .getAttribute('href'),
+    ).toBe('/admin/recipes/test-lentil-soup/edit');
+    expect(el.textContent).toContain('Test Soup');
+  });
 
   it('opens a draft for review', async () => {
     const { el, navigate } = await render();

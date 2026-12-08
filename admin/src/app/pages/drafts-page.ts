@@ -10,17 +10,18 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsList } from '../import/drafts-list/drafts-list';
+import { KitchenStore } from '../kitchen/kitchen-store';
 
 /** How long Undo stays after a delete (#61: no confirm, an undo instead). */
 export const UNDO_MS = 8000;
 
 /**
- * `/admin`: the owner's drafts (#68). Opens a draft for review, deletes one from its ⋯ menu
+ * The Recipes tab: the owner's drafts (#68), then every published recipe. Opens a draft for review, deletes one from its ⋯ menu
  * with an undo, and starts an import. The list itself is the import folder's screen.
  *
  * The design has no place for signing out or the household, so the page adds an Account chip
@@ -29,7 +30,7 @@ export const UNDO_MS = 8000;
  */
 @Component({
   selector: 'app-drafts-page',
-  imports: [DraftsList],
+  imports: [DraftsList, RouterLink],
   template: `
     @if (!embedded()) {
       <button
@@ -60,6 +61,24 @@ export const UNDO_MS = 8000;
     } @else if (!failed()) {
       <p class="loading" role="status">Loading drafts…</p>
     }
+    @if (embedded() && published().length) {
+      <section class="published" aria-labelledby="published-title">
+        <h2 id="published-title" class="h">Published</h2>
+        <ul class="published-list">
+          @for (recipe of published(); track recipe.id) {
+            <li class="published-row">
+              <a class="published-name" [href]="'/recipes/' + recipe.slug">{{ recipe.name }}</a>
+              <a
+                class="chip"
+                [routerLink]="['/admin/recipes', recipe.slug, 'edit']"
+                [attr.aria-label]="'Edit ' + recipe.name"
+                >Edit</a
+              >
+            </li>
+          }
+        </ul>
+      </section>
+    }
     <dialog #menu class="menu" aria-labelledby="menu-title" (close)="menuFor.set(null)">
       @if (menuDraft(); as draft) {
         <h2 id="menu-title" class="h">{{ draft.name }}</h2>
@@ -89,10 +108,16 @@ export class DraftsPage {
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly kitchen = inject(KitchenStore);
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
   private readonly account = viewChild.required<ElementRef<HTMLDialogElement>>('account');
 
   protected readonly now = new Date();
+  /**
+   * Every published recipe, from the household's kitchen (the tabs load it), so the Recipes
+   * tab lists them below the drafts: each opens on the site, or in the editor.
+   */
+  protected readonly published = computed(() => this.kitchen.kitchen().recipes);
   protected readonly drafts = signal<DraftSummary[] | null>(null);
   /** The list couldn't load. */
   protected readonly failed = signal(false);
