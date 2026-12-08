@@ -13,7 +13,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(109);
+select plan(110);
 
 -- Fixtures, created as the database owner (which bypasses RLS).
 --   aaaa  admin of the test household
@@ -57,9 +57,9 @@ insert into public.pantry_items (id, household_id, ingredient_id) values
   ('55555555-5555-4555-8555-555555555555', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
    '11111111-1111-4111-8111-111111111111');
 
-insert into public.meal_plan_entries (id, household_id, plan_date, meal, recipe_id, kind) values
-  ('66666666-6666-4666-8666-666666666666', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', '2030-01-01', 'dinner',
-   '22222222-2222-4222-8222-222222222222', 'cook');
+insert into public.plan_meals (id, household_id, recipe_id, position) values
+  ('66666666-6666-4666-8666-666666666666', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+   '22222222-2222-4222-8222-222222222222', 1);
 
 insert into storage.objects (id, bucket_id, name, owner_id) values
   ('88888888-8888-4888-8888-888888888888', 'recipe-photos', 'test-photo.jpg', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
@@ -82,7 +82,7 @@ select isnt_empty($$select 1 from public.recipe_steps$$, 'anon can read recipe s
 select isnt_empty($$select 1 from public.ingredients$$, 'anon can read ingredients');
 
 select throws_ok($$select 1 from public.pantry_items$$, '42501', null, 'anon cannot read the pantry');
-select throws_ok($$select 1 from public.meal_plan_entries$$, '42501', null, 'anon cannot read the meal plan');
+select throws_ok($$select 1 from public.plan_meals$$, '42501', null, 'anon cannot read the meal plan');
 select throws_ok($$select 1 from public.households$$, '42501', null, 'anon cannot read households');
 select throws_ok($$select 1 from public.household_members$$, '42501', null, 'anon cannot read members');
 select throws_ok($$select 1 from public.household_invites$$, '42501', null, 'anon cannot read invites');
@@ -114,14 +114,14 @@ select throws_ok(
   $$insert into public.pantry_items (household_id, ingredient_id)
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '11111111-1111-4111-8111-111111111111')$$,
   '42501', null, 'anon cannot insert a pantry item');
-select throws_ok($$update public.pantry_items set on_hand = false$$, '42501', null, 'anon cannot update the pantry');
+select throws_ok($$update public.pantry_items set state = 'out'$$, '42501', null, 'anon cannot update the pantry');
 select throws_ok($$delete from public.pantry_items$$, '42501', null, 'anon cannot delete a pantry item');
 select throws_ok(
-  $$insert into public.meal_plan_entries (household_id, plan_date, meal, recipe_id, kind)
-    values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '2030-01-02', 'lunch', '22222222-2222-4222-8222-222222222222', 'cook')$$,
+  $$insert into public.plan_meals (household_id, recipe_id)
+    values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '22222222-2222-4222-8222-222222222222')$$,
   '42501', null, 'anon cannot insert a meal plan entry');
-select throws_ok($$update public.meal_plan_entries set meal = 'lunch'$$, '42501', null, 'anon cannot update the meal plan');
-select throws_ok($$delete from public.meal_plan_entries$$, '42501', null, 'anon cannot delete a meal plan entry');
+select throws_ok($$update public.plan_meals set lunch = true$$, '42501', null, 'anon cannot update the meal plan');
+select throws_ok($$delete from public.plan_meals$$, '42501', null, 'anon cannot delete a meal plan entry');
 select throws_ok($$update public.households set name = 'x'$$, '42501', null, 'anon cannot rename a household');
 select throws_ok($$delete from public.household_members$$, '42501', null, 'anon cannot remove members');
 select throws_ok(
@@ -138,7 +138,7 @@ select set_config('request.jwt.claims', '{"sub": "eeeeeeee-eeee-4eee-8eee-eeeeee
 
 select isnt_empty($$select 1 from public.recipes$$, 'a non-member can read recipes');
 select is_empty($$select 1 from public.pantry_items$$, 'a non-member sees no pantry');
-select is_empty($$select 1 from public.meal_plan_entries$$, 'a non-member sees no meal plan');
+select is_empty($$select 1 from public.plan_meals$$, 'a non-member sees no meal plan');
 select is_empty($$select 1 from public.households$$, 'a non-member sees no household');
 select is_empty($$select 1 from public.household_members$$, 'a non-member sees no members');
 select is(public.my_household_id(), null, 'a non-member has no household');
@@ -153,10 +153,10 @@ select throws_ok(
 select throws_ok(
   $$insert into public.recipe_drafts (source_kind, content) values ('pasted', '{}')$$,
   '42501', null, 'a non-member cannot start a draft');
-select is_empty($$update public.pantry_items set on_hand = false returning id$$, 'a non-member cannot update the pantry');
+select is_empty($$update public.pantry_items set state = 'out' returning id$$, 'a non-member cannot update the pantry');
 select is_empty($$delete from public.pantry_items returning id$$, 'a non-member cannot delete pantry items');
-select is_empty($$update public.meal_plan_entries set meal = 'lunch' returning id$$, 'a non-member cannot update the meal plan');
-select is_empty($$delete from public.meal_plan_entries returning id$$, 'a non-member cannot delete meal plan entries');
+select is_empty($$update public.plan_meals set lunch = true returning id$$, 'a non-member cannot update the meal plan');
+select is_empty($$delete from public.plan_meals returning id$$, 'a non-member cannot delete meal plan entries');
 select is_empty($$update public.ingredients set name = 'hacked' returning id$$, 'a non-member cannot rename ingredients');
 select is_empty($$delete from public.ingredients returning id$$, 'a non-member cannot delete ingredients');
 select is_empty($$update public.recipe_steps set text = 'x' returning id$$, 'a non-member cannot change steps');
@@ -176,7 +176,7 @@ select is((select count(*) from public.households), 1::bigint, 'a member sees th
 select is((select count(*) from public.household_members), 2::bigint, 'a member sees who is in their household');
 select is_empty($$select 1 from public.household_invites$$, 'a member sees no invites');
 select is((select count(*) from public.pantry_items), 1::bigint, 'a member reads the pantry');
-select is((select count(*) from public.meal_plan_entries), 1::bigint, 'a member reads the meal plan');
+select is((select count(*) from public.plan_meals), 1::bigint, 'a member reads the meal plan');
 
 select lives_ok(
   $$insert into public.ingredients (name) values ('member beans')$$,
@@ -185,12 +185,12 @@ select lives_ok(
   $$insert into public.pantry_items (ingredient_id)
     select id from public.ingredients where name = 'member beans' and household_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'$$,
   'a member can add to the pantry');
-select isnt_empty($$update public.pantry_items set running_low = true returning id$$, 'a member can update the pantry');
+select isnt_empty($$update public.pantry_items set state = 'low' returning id$$, 'a member can update the pantry');
 select lives_ok(
-  $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind, source_entry_id)
-    values ('2030-01-02', 'lunch', '22222222-2222-4222-8222-222222222222', 'leftover', '66666666-6666-4666-8666-666666666666')$$,
-  'a member can plan a leftover from the household''s cook entry');
-select isnt_empty($$delete from public.meal_plan_entries where plan_date = '2030-01-02' returning id$$, 'a member can remove a meal plan entry');
+  $$insert into public.plan_meals (recipe_id, position) values ('22222222-2222-4222-8222-222222222222', 2)$$,
+  'a member can add to the plan (household defaults to theirs)');
+select isnt_empty($$update public.plan_meals set cooked_at = now() where position = 1 returning id$$, 'a member can mark a meal cooked');
+select isnt_empty($$delete from public.plan_meals where position = 2 returning id$$, 'a member can remove a meal plan entry');
 
 select is_empty($$update public.ingredients set name = 'renamed' where id = '11111111-1111-4111-8111-111111111111' returning id$$, 'a member cannot rename an ingredient');
 select is_empty($$delete from public.ingredients where id = '11111111-1111-4111-8111-111111111111' returning id$$, 'a member cannot delete an ingredient');
@@ -225,7 +225,7 @@ select is_empty($$update public.households set name = 'Mine' returning id$$, 'a 
 select set_config('request.jwt.claims', '{"sub": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "role": "authenticated"}', true);
 
 select is_empty($$select 1 from public.pantry_items$$, 'another household sees none of this pantry');
-select is_empty($$select 1 from public.meal_plan_entries$$, 'another household sees none of this meal plan');
+select is_empty($$select 1 from public.plan_meals$$, 'another household sees none of this meal plan');
 select is((select count(*) from public.household_members), 1::bigint, 'another household sees only its own members');
 select is_empty($$update public.recipes set name = 'Hacked' returning id$$, 'another household''s admin cannot update this recipe');
 select is_empty($$delete from public.recipe_steps returning id$$, 'another household''s admin cannot delete this recipe''s steps');
@@ -240,10 +240,7 @@ select throws_ok(
 select throws_ok(
   $$insert into public.pantry_items (ingredient_id) values ('11111111-1111-4111-8111-111111111111')$$,
   '42501', null, 'a pantry item cannot point at another household''s ingredient');
-select throws_ok(
-  $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind, source_entry_id)
-    values ('2030-01-02', 'lunch', '22222222-2222-4222-8222-222222222222', 'leftover', '66666666-6666-4666-8666-666666666666')$$,
-  '23503', null, 'a leftover cannot point at another household''s cook entry');
+select is_empty($$update public.plan_meals set lunch = true returning id$$, 'another household cannot change this plan');
 select throws_ok(
   $$insert into public.household_members (household_id, user_id, role)
     values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'admin')$$,
@@ -272,13 +269,11 @@ select throws_ok(
   '42501', null, 'an ingredient line cannot point at another household''s ingredient');
 select isnt_empty($$update public.ingredients set is_staple = true where id = '11111111-1111-4111-8111-111111111111' returning id$$, 'the admin can change an ingredient');
 select throws_ok(
-  $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind)
-    values ('2030-01-03', 'lunch', '22222222-2222-4222-8222-222222222222', 'leftover')$$,
-  '23514', null, 'a leftover entry must name the cook entry it comes from');
+  $$insert into public.plan_meals (position) values (3)$$,
+  '23514', null, 'a planned meal is a recipe or a go-to');
 select throws_ok(
-  $$insert into public.meal_plan_entries (plan_date, meal, recipe_id, kind)
-    values ('2030-01-03', 'brunch', '22222222-2222-4222-8222-222222222222', 'cook')$$,
-  '23514', null, 'a meal is lunch or dinner');
+  $$update public.pantry_items set state = 'plenty'$$,
+  '23514', null, 'a pantry item is have, low or out');
 
 select is((select count(*) from public.household_invites), 1::bigint, 'the admin reads invites');
 select lives_ok(
