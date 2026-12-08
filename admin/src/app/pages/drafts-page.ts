@@ -21,8 +21,9 @@ import { KitchenStore } from '../kitchen/kitchen-store';
 export const UNDO_MS = 8000;
 
 /**
- * The Recipes tab: the owner's drafts (#68), then every published recipe. Opens a draft for review, deletes one from its ⋯ menu
- * with an undo, and starts an import. The list itself is the import folder's screen.
+ * The Recipes tab: the owner's drafts (#68), then every published recipe. Opens a draft for
+ * review, deletes one from its ⋯ menu with an undo, and starts an import. The drafts list
+ * itself is the import folder's screen.
  *
  * The design has no place for signing out or the household, so the page adds an Account chip
  * beside the theme toggle, in the header's clear corner, outside the import screen itself. It

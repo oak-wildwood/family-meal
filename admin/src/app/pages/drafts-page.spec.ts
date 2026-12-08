@@ -100,6 +100,11 @@ describe('DraftsPage', () => {
     expect(el.textContent).toContain('Test Soup');
   });
 
+  it('leaves the published recipes off the drafts page outside the tabs', async () => {
+    const { el } = await render({ recipes: [SOUP] });
+    expect(el.querySelector('.published-row')).toBeNull();
+  });
+
   it('opens a draft for review', async () => {
     const { el, navigate } = await render();
     el.querySelector<HTMLButtonElement>('.draft-link')!.click();
