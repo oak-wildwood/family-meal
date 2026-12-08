@@ -48,3 +48,17 @@ export const SameIngredientInTwoGroups: Story = {
     },
   },
 };
+
+/** Tapping the right of the step text pages forward, with no text selected. */
+export const TappedForward: Story = {
+  args: { recipe: lentilSoup },
+  play: async ({ canvasElement }) => {
+    const text = canvasElement.querySelector<HTMLElement>('.text')!;
+    const { right, top } = text.getBoundingClientRect();
+    await userEvent.pointer({
+      keys: '[MouseLeft]',
+      target: text,
+      coords: { clientX: right - 8, clientY: top + 8 },
+    });
+  },
+};

@@ -153,6 +153,21 @@ export class CookMode {
     this.syncTicking();
   }
 
+  /**
+   * Tapping the step area pages through the steps, like an e-reader: the left third
+   * goes back and the rest goes forward, since forward is the common move. Taps on
+   * the step's own controls (the ingredients link, the timer) keep their meaning,
+   * and the last step never leaves cook mode on a stray tap; Finish does that.
+   */
+  protected onPageTap(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (target?.closest('button, a, .timer')) return;
+    const area = event.currentTarget as HTMLElement;
+    const { left, width } = area.getBoundingClientRect();
+    if (width > 0 && event.clientX - left < width / 3) this.go(this.index() - 1);
+    else this.go(this.index() + 1);
+  }
+
   protected onKey(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     // Arrow keys scroll the open sheet; they shouldn't change the step behind it.
