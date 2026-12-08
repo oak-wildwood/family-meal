@@ -50,35 +50,67 @@ export const UNDO_MS = 8000;
     } @else if (actionProblem(); as message) {
       <p class="notice" role="alert">{{ message }}</p>
     }
-    @if (drafts(); as list) {
-      <app-drafts-list
-        [drafts]="list"
-        [deleted]="deleted()"
-        [now]="now"
-        (openDraft)="open($event)"
-        (draftMenu)="menuFor.set($event)"
-        (undoDelete)="undo()"
-        (importRecipe)="startImport()"
-      />
-    } @else if (!failed()) {
-      <p class="loading" role="status">Loading drafts…</p>
+    @if (embedded()) {
+      <div class="recipe-tabs" role="tablist" aria-label="Recipes">
+        <button
+          type="button"
+          role="tab"
+          class="chip"
+          [attr.aria-selected]="tab() === 'published'"
+          (click)="tab.set('published')"
+        >
+          Published{{ published().length ? ' · ' + published().length : '' }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="chip"
+          [attr.aria-selected]="tab() === 'drafts'"
+          (click)="tab.set('drafts')"
+        >
+          Drafts{{ drafts()?.length ? ' · ' + drafts()!.length : '' }}
+        </button>
+      </div>
     }
-    @if (embedded() && published().length) {
-      <section class="published" aria-labelledby="published-title">
-        <h2 id="published-title" class="h">Published</h2>
-        <ul class="published-list">
-          @for (recipe of published(); track recipe.slug) {
-            <li class="published-row">
-              <a class="published-name" [href]="'/recipes/' + recipe.slug">{{ recipe.name }}</a>
-              <a
-                class="chip"
-                [routerLink]="['/admin/recipes', recipe.slug, 'edit']"
-                [attr.aria-label]="'Edit ' + recipe.name"
-                >Edit</a
-              >
-            </li>
-          }
-        </ul>
+    @if (!embedded() || tab() === 'drafts') {
+      @if (drafts(); as list) {
+        <app-drafts-list
+          [class.fit]="embedded()"
+          [drafts]="list"
+          [deleted]="deleted()"
+          [now]="now"
+          (openDraft)="open($event)"
+          (draftMenu)="menuFor.set($event)"
+          (undoDelete)="undo()"
+          (importRecipe)="startImport()"
+        />
+      } @else if (!failed()) {
+        <p class="loading" role="status">Loading drafts…</p>
+      }
+    } @else {
+      <section class="published" role="tabpanel" aria-labelledby="published-title">
+        <h1 id="published-title" class="sr-only">Published</h1>
+        @if (publishedList.error()) {
+          <p class="k-muted">The recipes couldn't load. Check your connection and reload.</p>
+        } @else if (publishedList.isLoading() && !published().length) {
+          <p class="k-muted" role="status">Loading recipes…</p>
+        } @else {
+          <ul class="published-list">
+            @for (recipe of published(); track recipe.slug) {
+              <li class="published-row">
+                <a class="published-name" [href]="'/recipes/' + recipe.slug">{{ recipe.name }}</a>
+                <a
+                  class="chip"
+                  [routerLink]="['/admin/recipes', recipe.slug, 'edit']"
+                  [attr.aria-label]="'Edit ' + recipe.name"
+                  >Edit</a
+                >
+              </li>
+            } @empty {
+              <li class="k-muted published-none">No published recipes yet.</li>
+            }
+          </ul>
+        }
       </section>
     }
     <dialog #menu class="menu" aria-labelledby="menu-title" (close)="menuFor.set(null)">
@@ -120,9 +152,11 @@ export class DraftsPage {
    * site, or in the editor. Read the way the site's Home reads them, so the list doesn't
    * wait on the planner's tables.
    */
-  private readonly publishedList = httpResource<RecipeSummaryRow[]>(() =>
+  protected readonly publishedList = httpResource<RecipeSummaryRow[]>(() =>
     this.embedded() ? this.recipes.listRequest() : undefined,
   );
+  /** Which list the Recipes tab shows. Published first: that's the recipe collection. */
+  protected readonly tab = signal<'published' | 'drafts'>('published');
   protected readonly published = computed(() =>
     this.publishedList.hasValue() ? this.publishedList.value().map(toSummary) : [],
   );
