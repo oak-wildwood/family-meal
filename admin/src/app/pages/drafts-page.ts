@@ -15,7 +15,8 @@ import { AuthService } from '@shared/auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsList } from '../import/drafts-list/drafts-list';
-import { KitchenStore } from '../kitchen/kitchen-store';
+import { httpResource } from '@angular/common/http';
+import { RecipeStore, RecipeSummaryRow, toSummary } from '@shared/recipes/recipe-store';
 
 /** How long Undo stays after a delete (#61: no confirm, an undo instead). */
 export const UNDO_MS = 8000;
@@ -66,7 +67,7 @@ export const UNDO_MS = 8000;
       <section class="published" aria-labelledby="published-title">
         <h2 id="published-title" class="h">Published</h2>
         <ul class="published-list">
-          @for (recipe of published(); track recipe.id) {
+          @for (recipe of published(); track recipe.slug) {
             <li class="published-row">
               <a class="published-name" [href]="'/recipes/' + recipe.slug">{{ recipe.name }}</a>
               <a
@@ -109,16 +110,22 @@ export class DraftsPage {
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
-  private readonly kitchen = inject(KitchenStore);
+  private readonly recipes = inject(RecipeStore);
   private readonly menu = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
   private readonly account = viewChild.required<ElementRef<HTMLDialogElement>>('account');
 
   protected readonly now = new Date();
   /**
-   * Every published recipe, from the household's kitchen (the tabs load it), so the Recipes
-   * tab lists them below the drafts: each opens on the site, or in the editor.
+   * Every published recipe, listed below the drafts in the Recipes tab: each opens on the
+   * site, or in the editor. Read the way the site's Home reads them, so the list doesn't
+   * wait on the planner's tables.
    */
-  protected readonly published = computed(() => this.kitchen.kitchen().recipes);
+  private readonly publishedList = httpResource<RecipeSummaryRow[]>(() =>
+    this.embedded() ? this.recipes.listRequest() : undefined,
+  );
+  protected readonly published = computed(() =>
+    this.publishedList.hasValue() ? this.publishedList.value().map(toSummary) : [],
+  );
   protected readonly drafts = signal<DraftSummary[] | null>(null);
   /** The list couldn't load. */
   protected readonly failed = signal(false);
