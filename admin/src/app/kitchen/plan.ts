@@ -115,6 +115,16 @@ export function moved(queue: PlanMeal[], id: string, by: number): PlanMeal[] | n
   return next;
 }
 
+/**
+ * Where a meal dragged from index `from` ends up when dropped in `slot`: the gap before the
+ * card at that index, or `queue.length` for after the last card. Null when the drop leaves it
+ * where it was (the gap just before or just after it).
+ */
+export function dropIndex(from: number, slot: number): number | null {
+  if (slot === from || slot === from + 1) return null;
+  return slot > from ? slot - 1 : slot;
+}
+
 /** The queue with `id` placed at index `to` (a drop). */
 export function placed(queue: PlanMeal[], id: string, to: number): PlanMeal[] {
   const next = queue.filter((m) => m.id !== id);

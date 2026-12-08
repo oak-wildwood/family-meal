@@ -66,7 +66,7 @@ export class DraftReview {
   readonly categories = input<readonly string[]>(['Mains', 'Salads', 'Sides', 'Soups']);
   /** The site's existing tags, offered first. */
   readonly knownTags = input<readonly string[]>([]);
-  readonly draftsPath = input('/admin');
+  readonly draftsPath = input('/admin/recipes');
   /** Where the draft's photo can be seen, once it has one. */
   readonly photoUrl = input<string | null>(null);
   /** While a chosen photo is uploading. */

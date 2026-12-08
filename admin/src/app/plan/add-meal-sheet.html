@@ -1,0 +1,108 @@
+<dialog #sheet class="k-sheet" aria-labelledby="add-meal-title" (close)="open.set(false)">
+  @if (open()) {
+    <div class="head">
+      <h2 id="add-meal-title" class="h">Add a meal</h2>
+      <button type="button" class="iconbtn" aria-label="Done" (click)="open.set(false)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    <label class="k-field">
+      <span class="sr-only">Search recipes and go-tos</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        #search
+        type="search"
+        placeholder="Search recipes and go-tos"
+        autocomplete="off"
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+    </label>
+
+    <div class="where" role="group" aria-label="Where it goes">
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="where() === 'end'"
+        (click)="where.set('end')"
+      >
+        End of plan
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="where() === 'top'"
+        (click)="where.set('top')"
+      >
+        Top of plan
+      </button>
+    </div>
+
+    @if (added().length) {
+      <p class="added" role="status">
+        Added {{ added().at(-1)!.name }}. {{ addsLine(added().at(-1)!.adds) }}
+      </p>
+    }
+
+    <div class="scroll">
+      @if (nothingFound()) {
+        <p class="k-muted">No recipe or go-to called {{ query().trim() }} yet.</p>
+      }
+      @if (createName(); as name) {
+        <button type="button" class="btn btn-ghost create" (click)="createGoTo(name)">
+          Create go-to “{{ name }}”
+        </button>
+      }
+
+      @if (ideas().length) {
+        <h3 class="k-label">From Ideas</h3>
+        <ul class="options">
+          @for (o of ideas(); track o.key) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: o }" />
+          }
+        </ul>
+      }
+      @if (goToOptions().length) {
+        <h3 class="k-label">Go-tos</h3>
+        <ul class="options">
+          @for (o of goToOptions(); track o.key) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: o }" />
+          }
+        </ul>
+      }
+      @if (others().length) {
+        <h3 class="k-label">All recipes</h3>
+        <ul class="options">
+          @for (o of others(); track o.key) {
+            <ng-container *ngTemplateOutlet="row; context: { $implicit: o }" />
+          }
+        </ul>
+      }
+      @if (!query().trim() && !ideas().length && !goToOptions().length) {
+        <p class="k-muted">
+          Search for a recipe, or type a name to make a go-to like “Pizza night”.
+        </p>
+      }
+    </div>
+  }
+</dialog>
+
+<ng-template #row let-o>
+  <li class="option">
+    <span class="option-text">
+      <span class="option-name">{{ o.name }}</span>
+      <span class="k-muted k-small">{{ o.line }}</span>
+    </span>
+    @if (isAdded(o.key)) {
+      <span class="done">Added</span>
+    } @else {
+      <button type="button" class="k-pill" (click)="add(o)">
+        Add<span class="sr-only"> {{ o.name }}</span>
+      </button>
+    }
+  </li>
+</ng-template>

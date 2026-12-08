@@ -1,0 +1,200 @@
+@for (f of fridge(); track f.meal.id) {
+  <div class="fridge">
+    <svg class="ico" aria-hidden="true" viewBox="0 0 24 24">
+      <rect x="5" y="2" width="14" height="20" rx="2" />
+      <path d="M5 10h14M9 6v2M9 13v3" />
+    </svg>
+    <div class="fridge-text">
+      <span class="eyebrow">In the fridge</span>
+      <span>{{ f.name }} · {{ servingsLabel(f.servings) }}</span>
+    </div>
+    <button type="button" class="k-pill" (click)="eaten(f.meal.id)">
+      Eaten<span class="sr-only">: {{ f.name }}</span>
+    </button>
+  </div>
+}
+
+@if (cards().length) {
+  <h2 class="k-label">Up next</h2>
+  <ol
+    #list
+    class="queue"
+    (pointermove)="dragMove($event)"
+    (pointerup)="dragEnd()"
+    (pointercancel)="dragEnd()"
+  >
+    @for (card of cards(); track card.meal.id; let i = $index, last = $last) {
+      <li
+        class="card"
+        [attr.data-meal-id]="card.meal.id"
+        [class.stub]="card.isGoTo"
+        [class.lifted]="dragging()?.id === card.meal.id"
+        [class.drop-before]="dropLine(i)"
+        [class.drop-after]="last && dropLine(i, true)"
+      >
+        @if (canPlan()) {
+          <button
+            type="button"
+            class="handle"
+            [attr.data-handle]="card.meal.id"
+            [attr.aria-label]="'Reorder ' + card.name + '. Use the up and down arrow keys.'"
+            (pointerdown)="dragStart($event, card.meal.id)"
+            (keydown)="handleKey($event, card.meal.id)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01" />
+            </svg>
+          </button>
+        } @else {
+          <span class="handle-space" aria-hidden="true"></span>
+        }
+        <div class="body">
+          <button
+            type="button"
+            class="name-btn"
+            aria-haspopup="dialog"
+            (click)="menuFor.set(card.meal.id)"
+          >
+            <span class="name" [class.h]="!card.isGoTo">{{ card.name }}</span>
+            <span class="line">{{ card.line }}</span>
+          </button>
+          @if (card.meal.hasLeftovers) {
+            <span class="tag"
+              >Leftovers{{
+                card.meal.leftoverServings ? ' · about ' + card.meal.leftoverServings : ''
+              }}</span
+            >
+          }
+          @for (need of card.needs; track need.name) {
+            @if (need.onList) {
+              <span class="need on-list">{{ need.name }} on the list</span>
+            } @else {
+              <button type="button" class="need" (click)="addNeed(need.name)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                Needs {{ need.name }}<span class="sr-only">. Add it to the grocery list.</span>
+              </button>
+            }
+          }
+        </div>
+        <button
+          type="button"
+          class="cook"
+          [attr.aria-label]="'Mark ' + card.name + ' cooked'"
+          (click)="markCooked(card)"
+        >
+          <span class="ring"></span>
+        </button>
+      </li>
+    }
+  </ol>
+}
+
+@if (cookedRows().length) {
+  <h2 class="k-label cooked-label">Cooked</h2>
+  <ul class="cooked">
+    @for (row of cookedRows(); track row.meal.id) {
+      <li>
+        <button
+          type="button"
+          class="cooked-row"
+          [attr.aria-label]="row.name + ', cooked. Tap to put it back in the plan.'"
+          (click)="uncook(row.meal.id)"
+        >
+          <svg class="tick" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="11" />
+            <path d="M7 12.5l3.2 3L17 9" />
+          </svg>
+          <span class="cooked-name">{{ row.name }}</span>
+          @if (row.meal.hasLeftovers) {
+            <span class="k-muted k-small">Leftovers</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+@if (justCooked(); as done) {
+  <div class="snack" role="status">
+    <span>{{ done.name }} cooked</span>
+    <button type="button" class="k-pill" (click)="undoCooked()">Undo</button>
+  </div>
+}
+
+<dialog #menu class="k-sheet" aria-labelledby="meal-menu-title" (close)="menuFor.set(null)">
+  @if (menuCard(); as card) {
+    <h2 id="meal-menu-title" class="h">{{ card.name }}</h2>
+    @if (card.slug) {
+      <div class="row2">
+        <a class="btn btn-ghost" [href]="'/recipes/' + card.slug">Open recipe</a>
+        <a class="btn btn-ghost" [href]="'/recipes/' + card.slug + '/cook'">Cook mode</a>
+      </div>
+    }
+    @if (canPlan()) {
+      <button
+        type="button"
+        class="toggle-row"
+        [attr.aria-pressed]="card.meal.hasLeftovers"
+        (click)="setLeftovers(card.meal, !card.meal.hasLeftovers)"
+      >
+        <span class="box"
+          ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8" /></svg
+        ></span>
+        Leftovers
+      </button>
+      @if (card.meal.hasLeftovers) {
+        <div class="servings">
+          <span>About</span>
+          <div class="stepper">
+            <button type="button" aria-label="Fewer servings" (click)="setServings(card.meal, -1)">
+              −
+            </button>
+            <output aria-live="polite">{{ card.meal.leftoverServings ?? '?' }}</output>
+            <button type="button" aria-label="More servings" (click)="setServings(card.meal, 1)">
+              +
+            </button>
+          </div>
+          <span>servings</span>
+        </div>
+      }
+      <button
+        type="button"
+        class="toggle-row"
+        [attr.aria-pressed]="card.meal.lunch"
+        (click)="setLunch(card.meal.id, !card.meal.lunch)"
+      >
+        <span class="box"
+          ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 12.5l4 4L18 8" /></svg
+        ></span>
+        Lunch too
+      </button>
+      <div class="row2">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="cards()[0] === card"
+          (click)="move(card.meal.id, -1)"
+        >
+          Move up
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          [disabled]="cards()[cards().length - 1] === card"
+          (click)="move(card.meal.id, 1)"
+        >
+          Move down
+        </button>
+      </div>
+      @if (!card.isGoTo) {
+        <button type="button" class="btn btn-ghost" (click)="backToIdeas(card.meal.id)">
+          Move back to Ideas
+        </button>
+      }
+      <button type="button" class="btn btn-ghost" (click)="remove(card.meal.id)">
+        Remove from plan
+      </button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="menuFor.set(null)">Close</button>
+  }
+</dialog>

@@ -1,0 +1,71 @@
+<nav class="tabs" aria-label="Household">
+  @for (tab of tabs; track tab.path) {
+    @if (tab.icon === 'recipes' && !isAdmin()) {
+      <a class="tab" href="/">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+          <path d="M5 17a3 3 0 0 1 3-3h11" />
+        </svg>
+        {{ tab.label }}
+      </a>
+    } @else {
+      <a class="tab" [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        @switch (tab.icon) {
+          @case ('plan') {
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+            </svg>
+          }
+          @case ('pantry') {
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M4 9h16M4 15h16" />
+            </svg>
+          }
+          @case ('groceries') {
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 7h14l-1.5 12h-11z" />
+              <path d="M9 7a3 3 0 0 1 6 0" />
+            </svg>
+          }
+          @case ('recipes') {
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" />
+              <path d="M5 17a3 3 0 0 1 3-3h11" />
+            </svg>
+          }
+        }
+        {{ tab.label }}
+      </a>
+    }
+  }
+</nav>
+
+<button
+  type="button"
+  class="account"
+  aria-label="Account"
+  aria-haspopup="dialog"
+  [disabled]="signingOut()"
+  (click)="accountOpen.set(true)"
+>
+  <svg aria-hidden="true" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </svg>
+</button>
+
+<main class="main">
+  <router-outlet />
+</main>
+
+<dialog #account class="k-sheet" aria-labelledby="account-title" (close)="accountOpen.set(false)">
+  @if (accountOpen()) {
+    <h2 id="account-title" class="h">Account</h2>
+    @if (isAdmin()) {
+      <button type="button" class="btn btn-ghost" (click)="openHousehold()">Household</button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="signOut()">Sign out</button>
+    <button type="button" class="btn btn-ghost" (click)="accountOpen.set(false)">Cancel</button>
+  }
+</dialog>

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from '@shared/auth/role.guard';
+import { adminGuard, householdGuard } from '@shared/auth/role.guard';
 import { NoAccessPage } from './auth/no-access-page';
 import { SignInPage } from './auth/sign-in-page';
 import { leaveApp } from './leave-app';
@@ -7,15 +7,10 @@ import { SharePage } from './share/share-page';
 
 /**
  * The household app's pages (ADR 0008). Every path keeps the URL it had before the split,
- * so bookmarks and the invite email keep working. Pages load on first visit.
+ * so bookmarks and the invite email keep working, except that `/admin` is now the Plan tab
+ * and the drafts list is the Recipes tab (`/admin/recipes`). Pages load on first visit.
  */
 export const routes: Routes = [
-  {
-    path: 'admin',
-    loadComponent: () => import('./pages/drafts-page').then((m) => m.DraftsPage),
-    canActivate: [adminGuard],
-    title: 'Drafts · Family Meal',
-  },
   {
     path: 'admin/import',
     loadComponent: () => import('./pages/import-page').then((m) => m.ImportPage),
@@ -56,6 +51,27 @@ export const routes: Routes = [
   },
   { path: 'admin/sign-in', component: SignInPage, title: 'Sign in · Family Meal' },
   { path: 'admin/no-access', component: NoAccessPage, title: 'Not for this account · Family Meal' },
+  // The tabbed household app: Plan (home), then Recipes (the drafts list, admin only).
+  {
+    path: 'admin',
+    loadComponent: () => import('./shell/household-shell').then((m) => m.HouseholdShell),
+    canActivate: [householdGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'plan' },
+      {
+        path: 'plan',
+        loadComponent: () => import('./plan/plan-page').then((m) => m.PlanPage),
+        title: 'Plan · Family Meal',
+      },
+      {
+        path: 'recipes',
+        loadComponent: () => import('./pages/drafts-page').then((m) => m.DraftsPage),
+        canActivate: [adminGuard],
+        data: { embedded: true },
+        title: 'Recipes · Family Meal',
+      },
+    ],
+  },
   // Anything else is the recipe site's, or an unknown admin path.
   { path: '**', canActivate: [leaveApp], children: [] },
 ];

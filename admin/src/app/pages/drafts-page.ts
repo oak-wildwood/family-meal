@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -30,15 +31,17 @@ export const UNDO_MS = 8000;
   selector: 'app-drafts-page',
   imports: [DraftsList],
   template: `
-    <button
-      type="button"
-      class="chip signout"
-      aria-haspopup="dialog"
-      [disabled]="signingOut()"
-      (click)="accountOpen.set(true)"
-    >
-      Account
-    </button>
+    @if (!embedded()) {
+      <button
+        type="button"
+        class="chip signout"
+        aria-haspopup="dialog"
+        [disabled]="signingOut()"
+        (click)="accountOpen.set(true)"
+      >
+        Account
+      </button>
+    }
     @if (failed()) {
       <p class="notice" role="alert">The drafts couldn't load. Check your connection and reload.</p>
     } @else if (actionProblem(); as message) {
@@ -77,6 +80,12 @@ export const UNDO_MS = 8000;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DraftsPage {
+  /**
+   * Inside the household app's tabs (the Recipes tab), which have their own Account button,
+   * so the page leaves its chip out. Set from the route's data.
+   */
+  readonly embedded = input(false);
+
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);

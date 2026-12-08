@@ -18,7 +18,7 @@ export type NoAccessReason = 'admin' | 'household' | 'unchecked';
 export const adminGuard: CanActivateFn = (_route, state) =>
   guard(state.url, (role) => role === 'admin', 'admin');
 
-/** Lets an admin or a member into the household pages (`/pantry`, `/plan`). */
+/** Lets an admin or a member into the household app (`/admin`: the plan, pantry and groceries). */
 export const householdGuard: CanActivateFn = (_route, state) =>
   guard(state.url, (role) => role === 'admin' || role === 'member', 'household');
 
