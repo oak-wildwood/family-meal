@@ -1,0 +1,237 @@
+<header class="k-screen-head" [class.page]="!embedded()" [class.embedded]="embedded()">
+  <div class="title-row">
+    @if (embedded()) {
+      <h2 class="h">Pantry</h2>
+    } @else {
+      <h1 class="h">Pantry</h1>
+    }
+    @if (!empty() && !embedded()) {
+      <button
+        type="button"
+        class="k-pill add-btn"
+        [attr.aria-expanded]="adding()"
+        (click)="adding() ? adding.set(false) : openAdd()"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        Add
+      </button>
+    }
+  </div>
+  <p class="summary">{{ ready() ? summary() : 'Loading…' }}</p>
+  <app-sync-note />
+</header>
+
+<div class="body" [class.page]="!embedded()">
+  @if (!ready()) {
+    <p class="k-muted" role="status">Loading the pantry…</p>
+  } @else if (empty()) {
+    <section class="starter" aria-labelledby="starter-title">
+      <h2 id="starter-title" class="h">Start with the staples</h2>
+      <p class="k-muted">
+        Tap what you usually keep around. You only track Have, Low and Out, so this takes a minute.
+      </p>
+      <div class="staples">
+        @for (name of staples; track name) {
+          <button
+            type="button"
+            class="staple"
+            [attr.aria-pressed]="picked().includes(name)"
+            (click)="togglePick(name)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              @if (picked().includes(name)) {
+                <path d="m5 12 5 5 9-10" />
+              } @else {
+                <path d="M12 5v14M5 12h14" />
+              }
+            </svg>
+            {{ name }}
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!picked().length"
+        (click)="addPicked()"
+      >
+        Add {{ picked().length }} {{ picked().length === 1 ? 'item' : 'items' }}
+      </button>
+    </section>
+    <label class="k-field">
+      <span class="sr-only">Add anything else</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      <input
+        #other
+        type="text"
+        placeholder="Add anything else"
+        autocomplete="off"
+        enterkeyhint="done"
+        (keydown.enter)="add(other.value); other.value = ''"
+      />
+    </label>
+  } @else {
+    @if (adding() && !embedded()) {
+      <form class="add" (submit)="$event.preventDefault(); add()" aria-label="Add to the pantry">
+        <label class="k-field">
+          <span class="sr-only">Item name</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          <input
+            #name
+            type="text"
+            placeholder="Item, like frozen peas"
+            autocomplete="off"
+            enterkeyhint="done"
+            [value]="newName()"
+            (input)="newName.set(name.value)"
+          />
+        </label>
+        @if (suggestions().length) {
+          <div class="suggest" role="group" aria-label="Suggestions">
+            @for (s of suggestions(); track s) {
+              <button type="button" class="chip" (click)="add(s)">{{ s }}</button>
+            }
+          </div>
+        }
+        <div class="where" role="group" aria-label="Where it lives">
+          @for (place of places; track place) {
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="placeShown() === place"
+              (click)="newPlace.set(place)"
+            >
+              {{ placeLabels[place] }}
+            </button>
+          }
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" (click)="adding.set(false)">Done</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!newName().trim()">Add</button>
+        </div>
+      </form>
+    }
+
+    <label class="k-field">
+      <span class="sr-only">Search the pantry</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        #search
+        type="search"
+        placeholder="Search the pantry"
+        autocomplete="off"
+        (input)="query.set(search.value)"
+      />
+    </label>
+
+    <div class="chips" role="group" aria-label="Show">
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="filter() === 'all'"
+        (click)="filter.set('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="filter() === 'low'"
+        (click)="setFilter('low')"
+      >
+        Low
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="filter() === 'out'"
+        (click)="setFilter('out')"
+      >
+        Out
+      </button>
+    </div>
+
+    @for (group of view().places; track group.place) {
+      <section class="place">
+        <h2 class="k-label">
+          <button
+            type="button"
+            class="place-head"
+            [attr.aria-expanded]="!collapsed().includes(group.place)"
+            (click)="toggle(group.place)"
+          >
+            <span>{{ placeLabels[group.place] }}</span>
+            <span class="count">{{ group.rows.length }}</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </h2>
+        @if (!collapsed().includes(group.place)) {
+          <ul class="card">
+            @for (row of group.rows; track row.item.id) {
+              <li class="row">
+                <button
+                  type="button"
+                  class="text"
+                  aria-haspopup="dialog"
+                  (click)="menuFor.set(row.item.id)"
+                >
+                  <span class="name">{{ row.name }}</span>
+                  @if (row.onList) {
+                    <span class="listed">On the grocery list</span>
+                  }
+                </button>
+                <div class="seg" role="group" [attr.aria-label]="row.name + ' stock'">
+                  @for (state of states; track state) {
+                    <button
+                      type="button"
+                      [class]="state"
+                      [attr.aria-pressed]="row.item.state === state"
+                      [attr.aria-label]="row.name + ': ' + stateLabels[state]"
+                      (click)="setState(row, state)"
+                    >
+                      {{ stateLabels[state] }}
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    } @empty {
+      <p class="k-muted">
+        @if (query().trim()) {
+          Nothing in the pantry matches “{{ query().trim() }}”.
+        } @else {
+          Nothing is {{ filter() }} right now.
+        }
+      </p>
+    }
+  }
+</div>
+
+<dialog #sheet class="k-sheet" aria-labelledby="pantry-item-title" (close)="menuFor.set(null)">
+  @if (menuRow(); as row) {
+    <h2 id="pantry-item-title" class="h">{{ row.name }}</h2>
+    <p class="k-label">Keep it in</p>
+    <div class="where" role="group" aria-label="Where it lives">
+      @for (place of places; track place) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="row.item.place === place"
+          (click)="move(row, place)"
+        >
+          {{ placeLabels[place] }}
+        </button>
+      }
+    </div>
+    <button type="button" class="btn btn-ghost" (click)="remove(row)">
+      Stop tracking {{ row.name }}
+    </button>
+    <button type="button" class="btn btn-ghost" (click)="menuFor.set(null)">Close</button>
+  }
+</dialog>

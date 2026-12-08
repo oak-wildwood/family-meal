@@ -22,6 +22,7 @@ export interface Tab {
 /** The tabs, in the design's order. Recipes is the drafts list for an admin. */
 export const TABS: Tab[] = [
   { label: 'Plan', path: '/admin/plan', icon: 'plan' },
+  { label: 'Pantry', path: '/admin/pantry', icon: 'pantry' },
   { label: 'Recipes', path: '/admin/recipes', icon: 'recipes' },
 ];
 
