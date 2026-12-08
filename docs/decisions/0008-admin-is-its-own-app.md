@@ -111,12 +111,17 @@ it with an external rewrite. The browser still sees one origin, so the Edit link
   that reads imports) keeps `src/app` from importing `admin/`.
 - **A one-time reinstall.** Oak installs the admin app on the phone from `/admin` to get the share
   target back on the share sheet, and can keep or remove the site's icon. Until then, sharing a
-  recipe to the old icon opens a `/share` page that no longer exists, so `/share` on the site
-  redirects to `/admin/share` with its query string for a while.
+  recipe to the old icon still opens the site's `/share`, so for a while that route stays on the
+  site as a tiny page that forwards to `/admin/share` with the query string from the address
+  bar. It has to forward in the browser, not with a server redirect: the installed site worker
+  answers every `/share` navigation with a cached query-less `/share` page, and a worker can't
+  answer a navigation with a redirect. The same PR drops the worker's `/share` special case and
+  bumps `VERSION`.
 - **Two apps to keep in step.** Shared code changes are seen by both builds and both test runs;
   `npm run verify` builds both. Storybook stays one, with stories from both apps.
-- **Bookmarks keep working.** Every admin URL keeps its path (`/admin`, `/admin/import`,
-  `/admin/drafts/:id`, `/admin/recipes/:slug/edit`, `/admin/household`, `/admin/welcome`).
+- **Bookmarks keep working.** Every admin URL keeps its path: `/admin`, `/admin/import`,
+  `/admin/drafts/:id`, `/admin/drafts/:id/preview`, `/admin/recipes/:slug/edit`,
+  `/admin/household`, `/admin/welcome`, `/admin/sign-in` and `/admin/no-access`.
 - **Moving the admin to its own Vercel project later stays a packaging change,** as above.
 
 ## Not chosen
@@ -138,9 +143,11 @@ Each is its own PR, in this order. None changes what a public page serves.
 2. **Scaffold the admin app** in `admin/`: `angular.json` project, client-only build into
    `/admin/`, the `vercel.json` rewrite, its shell and navigation, its service worker and
    manifest; move the household pages into it and delete their routes from the site. The site's
-   worker passes `/admin/` through.
-3. **Move the share target** to the admin manifest, with the `/share` redirect, and note the
-   reinstall.
+   worker passes `/admin/` through. The site keeps `/share` unchanged until step 3, so the share
+   sheet never lands on Home.
+3. **Move the share target** to the admin manifest (`/admin/share`), turn the site's `/share`
+   into the browser-side forwarder, drop the site worker's `/share` special case and bump its
+   `VERSION`, and note the reinstall.
 4. **Make the Edit link light:** check for a stored session before loading `supabase-js`, link
    out with a full page load, and return to the recipe after publish.
 5. **Admin app icon** from a new SVG in `scripts/icons/` (a canvas board first).
