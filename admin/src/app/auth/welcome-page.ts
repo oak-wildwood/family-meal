@@ -3,11 +3,11 @@ import {
   Component,
   PendingTasks,
   afterNextRender,
+  InjectionToken,
   inject,
-  input,
   signal,
 } from '@angular/core';
-import { Location } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService, SignInError } from '@shared/auth/auth.service';
 import { NO_ACCESS_PATH, SIGN_IN_PATH } from '@shared/auth/role.guard';
@@ -18,11 +18,21 @@ type Step = 'checking' | 'ready' | 'failed';
 export const MIN_PASSWORD = 8;
 
 /**
- * Where an invite email lands (#101): `/admin/welcome?token_hash=…`. It verifies the
- * one-time token, which signs the invited person in, asks them to choose a password, then
- * claims the invite (through the role lookup) and opens what their role allows.
+ * The address fragment the welcome page reads the invite from. Tests and stories provide one.
+ */
+export const INVITE_FRAGMENT = new InjectionToken<string>('INVITE_FRAGMENT', {
+  providedIn: 'root',
+  factory: () => inject(DOCUMENT).location?.hash ?? '',
+});
+
+/**
+ * Where an invite lands (#101). Supabase's default invite email (the free plan can't change
+ * it) links to Supabase, which signs the person in and sends them to the Site URL with the
+ * session in the fragment; the site's index.html forwards that to `/admin/welcome#…`. This
+ * page takes the session, asks the invited person to choose a password, then claims the
+ * invite (through the role lookup) and opens what their role allows.
  *
- * Reloading after the token is used still works: the session is kept, so the form shows.
+ * Reloading after the link is used still works: the session is kept, so the form shows.
  */
 @Component({
   selector: 'app-welcome-page',
@@ -35,9 +45,7 @@ export class WelcomePage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
-
-  /** `?token_hash=` from the invite email, bound by withComponentInputBinding. */
-  readonly tokenHash = input<string>(undefined, { alias: 'token_hash' });
+  private readonly fragment = inject(INVITE_FRAGMENT);
 
   protected readonly minLength = MIN_PASSWORD;
   protected readonly signInPath = SIGN_IN_PATH;
@@ -47,22 +55,21 @@ export class WelcomePage {
   protected readonly email = () => this.auth.session()?.email ?? null;
 
   constructor() {
-    // Admin pages render in the browser only; this runs once, with the inputs bound.
-    // PendingTasks keeps the app "unstable" until the token is checked.
+    // Admin pages render in the browser only; this runs once.
+    // PendingTasks keeps the app "unstable" until the invite is checked.
     const tasks = inject(PendingTasks);
     afterNextRender(() => void tasks.run(() => this.start()));
   }
 
   private async start(): Promise<void> {
-    const token = this.tokenHash();
-    if (!token) {
+    if (!/[#&](access_token|error_code)=/.test(this.fragment)) {
       if (this.auth.signedIn()) this.step.set('ready');
       else this.fail('Open the invite link from your email to set up your account.');
       return;
     }
     try {
-      await this.auth.acceptInvite(token);
-      // The token works once: drop it from the address so a reload doesn't try it again.
+      await this.auth.acceptInvite(this.fragment);
+      // The fragment holds the session: drop it from the address.
       this.location.replaceState('/admin/welcome');
       this.step.set('ready');
     } catch (error) {

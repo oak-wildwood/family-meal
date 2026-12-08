@@ -137,20 +137,37 @@ export class AuthService {
   }
 
   /**
-   * Signs in with the one-time token from an invite email (#101). The invite email links to
-   * `/admin/welcome?token_hash=…`, and verifying the token confirms the email and starts a
-   * session. The token works once, so a second visit to the same link fails.
+   * Signs in from an invite (#101). Supabase's default invite email (the free plan can't use a
+   * custom one) links to Supabase, which verifies the one-time link and sends the browser to
+   * the site with the session in the address fragment
+   * (`#access_token=…&refresh_token=…&type=invite`), or `#error_code=…` when the link expired
+   * or was used. The fragment never reaches a server, and the token is checked here by asking
+   * Supabase whose it is.
    */
-  async acceptInvite(tokenHash: string): Promise<void> {
-    try {
-      const res = await firstValueFrom(
-        this.http.post<TokenResponse>(
-          this.authUrl('verify'),
-          { type: 'invite', token_hash: tokenHash },
-          { headers: { apikey: this.config.anonKey } },
-        ),
+  async acceptInvite(fragment: string): Promise<void> {
+    const params = new URLSearchParams(fragment.replace(/^#/, ''));
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (params.get('error_code') || !accessToken || !refreshToken) {
+      throw new SignInError(
+        'This invite link has expired or was already used. Ask the household’s admin to send a new one.',
       );
-      this.store(toSession(res));
+    }
+    try {
+      const user = await firstValueFrom(
+        this.http.get<TokenResponse['user']>(this.authUrl('user'), {
+          headers: { apikey: this.config.anonKey, Authorization: `Bearer ${accessToken}` },
+        }),
+      );
+      const expiresAt = Number(params.get('expires_at'));
+      const expiresIn = Number(params.get('expires_in'));
+      this.store({
+        accessToken,
+        refreshToken,
+        expiresAt: expiresAt > 0 ? expiresAt : nowSeconds() + (expiresIn > 0 ? expiresIn : 0),
+        userId: user.id,
+        email: user.email ?? null,
+      });
     } catch (error) {
       throw new SignInError(inviteMessage(error));
     }

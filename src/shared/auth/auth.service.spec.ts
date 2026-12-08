@@ -217,22 +217,38 @@ describe('AuthService', () => {
   });
 
   describe('invites', () => {
-    it('signs in with the invite token', async () => {
+    it('signs in from the invite redirect, checking whose token it is', async () => {
       const { auth, http } = setup();
-      const done = auth.acceptInvite('hash-1');
-      const req = http.expectOne(`${SUPABASE}/auth/v1/verify`);
-      expect(req.request.body).toEqual({ type: 'invite', token_hash: 'hash-1' });
-      req.flush(token('invited'));
+      const done = auth.acceptInvite(
+        '#access_token=at-1&expires_at=4000000000&expires_in=3600&refresh_token=rt-1&token_type=bearer&type=invite',
+      );
+      const req = http.expectOne(`${SUPABASE}/auth/v1/user`);
+      expect(req.request.method).toBe('GET');
+      expect(req.request.headers.get('Authorization')).toBe('Bearer at-1');
+      req.flush({ id: 'invited', email: 'pal@example.test' });
       await done;
-      expect(auth.signedIn()).toBe(true);
+      expect(auth.session()).toEqual({
+        accessToken: 'at-1',
+        refreshToken: 'rt-1',
+        expiresAt: 4000000000,
+        userId: 'invited',
+        email: 'pal@example.test',
+      });
     });
 
     it('says plainly when the invite link is spent', async () => {
       const { auth, http } = setup();
-      const done = auth.acceptInvite('old');
-      http
-        .expectOne(() => true)
-        .flush({ error_code: 'otp_expired' }, { status: 403, statusText: 'Forbidden' });
+      await expect(
+        auth.acceptInvite('#error=access_denied&error_code=otp_expired&error_description=x'),
+      ).rejects.toThrow('expired or was already used');
+      http.expectNone(() => true);
+      expect(auth.signedIn()).toBe(false);
+    });
+
+    it('stays signed out when Supabase refuses the token', async () => {
+      const { auth, http } = setup();
+      const done = auth.acceptInvite('#access_token=bad&refresh_token=rt&expires_in=3600');
+      http.expectOne(() => true).flush({}, { status: 401, statusText: 'Unauthorized' });
       await expect(done).rejects.toThrow('expired or was already used');
       expect(auth.signedIn()).toBe(false);
     });

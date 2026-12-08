@@ -1,11 +1,13 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { storyRouter } from '../../../../src/storybook/router';
 import { AuthService, SignInError } from '@shared/auth/auth.service';
-import { WelcomePage } from './welcome-page';
+import { INVITE_FRAGMENT, WelcomePage } from './welcome-page';
 
 const auth = (overrides: Record<string, unknown>) =>
   applicationConfig({
     providers: [
+      // An invented redirect: what Supabase sends after its invite link.
+      { provide: INVITE_FRAGMENT, useValue: '#access_token=story&refresh_token=story&type=invite' },
       {
         provide: AuthService,
         useValue: {
@@ -32,19 +34,16 @@ type Story = StoryObj<WelcomePage>;
 
 /** The invite link was checked; the invited person picks a password. */
 export const ChoosePassword: Story = {
-  args: { token_hash: 'story-token' } as never,
   decorators: [auth({})],
 };
 
 /** Still checking the invite link. */
 export const Checking: Story = {
-  args: { token_hash: 'story-token' } as never,
   decorators: [auth({ acceptInvite: () => new Promise(() => undefined) })],
 };
 
 /** The link was used before, or it expired. */
 export const LinkExpired: Story = {
-  args: { token_hash: 'story-token' } as never,
   decorators: [
     auth({
       acceptInvite: async () => {
