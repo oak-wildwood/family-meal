@@ -89,7 +89,7 @@ describe('DraftsPage', () => {
     return { fixture, el, store, auth, navigate, navigateByUrl, settle };
   }
 
-  it('lists every published recipe in the Recipes tab, not only the drafts', async () => {
+  it('opens the Recipes tab on the published recipes', async () => {
     const { el } = await render({ embedded: true, recipes: [SOUP] });
     const row = el.querySelector('.published-row')!;
     expect(row.querySelector<HTMLAnchorElement>('.published-name')!.getAttribute('href')).toBe(
@@ -100,7 +100,19 @@ describe('DraftsPage', () => {
         .querySelector<HTMLAnchorElement>('[aria-label="Edit Test Lentil Soup"]')!
         .getAttribute('href'),
     ).toBe('/admin/recipes/test-lentil-soup/edit');
+    expect(el.querySelector('app-drafts-list')).toBeNull();
+  });
+
+  it('switches the Recipes tab to the drafts', async () => {
+    const { el, settle } = await render({ embedded: true, recipes: [SOUP] });
+    const tabs = [...el.querySelectorAll<HTMLButtonElement>('.recipe-tabs button')];
+    expect(tabs.map((t) => t.textContent!.trim())).toEqual(['Published · 1', 'Drafts · 1']);
+    tabs[1].click();
+    await settle();
+    expect(el.querySelector('.published-row')).toBeNull();
+    expect(el.querySelector('app-drafts-list')!.classList).toContain('fit');
     expect(el.textContent).toContain('Test Soup');
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('leaves the published recipes off the drafts page outside the tabs', async () => {

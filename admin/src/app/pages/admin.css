@@ -89,14 +89,36 @@
   font-size: 16px;
 }
 
-/* The Recipes tab's published recipes, below the drafts: each opens on the site or in the editor. */
-.published {
-  padding: 8px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+/*
+ * In the Recipes tab the drafts list sits below the tab chips, so it takes only the height it
+ * needs instead of a full screen of its own.
+ */
+app-drafts-list.fit {
+  min-height: 0;
 }
 
-.published .h {
-  margin: 0;
-  font-size: 22px;
+/* Published and Drafts, the Recipes tab's two lists. */
+.recipe-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  /* The right side stays clear of the fixed Account and theme buttons in the top corner. */
+  padding: max(12px, env(safe-area-inset-top)) calc(max(12px, env(safe-area-inset-right)) + 108px) 0
+    max(16px, env(safe-area-inset-left));
+}
+
+/* A little tighter than a standard chip, so both fit beside the corner buttons at 360px. */
+.recipe-tabs .chip {
+  padding: 0 12px;
+}
+
+.published-none {
+  padding: 14px 0;
+}
+
+/* The Published tab: each recipe opens on the site, or in the editor. */
+.published {
+  padding: 8px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
 }
 
 .published-list {

@@ -6,7 +6,10 @@ import {
   type StoryObj,
 } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AuthService } from '@shared/auth/auth.service';
+import { summaryRows } from '../../../../src/storybook/fixtures';
+import { respondWith, storySupabaseConfig } from '../../../../src/storybook/http';
 import { DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { storyRouter } from '../../../../src/storybook/router';
@@ -42,6 +45,9 @@ const withStore = (store: unknown) =>
   applicationConfig({
     providers: [
       storyRouter(),
+      // The published list (inside the tabs) reads the invented recipes, never the network.
+      provideHttpClient(withInterceptors([respondWith(summaryRows)])),
+      storySupabaseConfig,
       { provide: DraftStore, useValue: store },
       { provide: AuthService, useValue: fakeAuth },
     ],
@@ -109,5 +115,27 @@ export const AccountSheet: Story = {
     await expect(
       await within(document.body).findByRole('button', { name: 'Household' }),
     ).toBeVisible();
+  },
+};
+
+/** Inside the household app's Recipes tab: the published recipes first, then the drafts tab. */
+export const RecipesTab: Story = {
+  name: 'Recipes tab, published',
+  args: { embedded: true },
+  decorators: [withDrafts(draftList)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('link', { name: `Edit ${summaryRows[0].name}` });
+  },
+};
+
+export const RecipesTabDrafts: Story = {
+  name: 'Recipes tab, drafts',
+  args: { embedded: true },
+  decorators: [withDrafts(draftList)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: /Drafts/ }));
+    await canvas.findByRole('heading', { name: 'Drafts' });
   },
 };
