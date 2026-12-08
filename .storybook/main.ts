@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from '@storybook/angular-vite';
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.ts'],
+  stories: ['../src/**/*.stories.ts', '../admin/src/**/*.stories.ts'],
   addons: ['@chromatic-com/storybook', '@storybook/addon-a11y', '@storybook/addon-docs'],
   framework: '@storybook/angular-vite',
   core: { disableTelemetry: true },

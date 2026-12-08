@@ -1,6 +1,6 @@
-import type { PublishedRef } from '../app/import/import-link/import-link.model';
+import type { PublishedRef } from '../../admin/src/app/import/import-link/import-link.model';
 import type { Recipe } from '@shared/recipes/recipe.model';
-import type { DraftProgress, DraftSummary } from '../app/drafts/draft.model';
+import type { DraftProgress, DraftSummary } from '@shared/drafts/draft.model';
 
 /*
  * Invented examples for the import and refine stories (#61), matching the design boards'

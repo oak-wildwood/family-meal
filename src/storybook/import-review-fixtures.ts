@@ -1,6 +1,6 @@
-import type { PantryName } from '../app/import/draft-review/ingredient-sheet';
-import { progressOf } from '../app/drafts/draft-progress';
-import type { Draft, DraftProgress } from '../app/drafts/draft.model';
+import type { PantryName } from '../../admin/src/app/import/draft-review/ingredient-sheet';
+import { progressOf } from '@shared/drafts/draft-progress';
+import type { Draft, DraftProgress } from '@shared/drafts/draft.model';
 
 /*
  * Invented drafts for the draft review stories (#61), matching the design board's own

@@ -16,15 +16,15 @@
  *
  * Updates: each deploy stamps BUILD (scripts/stamp-sw.mjs), so the browser sees a
  * changed worker. The new one installs and then waits; the page shows an "Update
- * ready" toast (src/app/app-update) and sends 'skip-waiting' when the reader taps
+ * ready" toast (src/shared/app-update) and sends 'skip-waiting' when the reader taps
  * Update. The very first install has nothing to wait for and takes over at once.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 // Replaced with the deploy's build id after `ng build`. Changing it is what makes an update.
 const BUILD = '__BUILD__';
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
-const SHELL = ['/', '/share', '/offline.html', '/manifest.webmanifest'];
+const SHELL = ['/', '/offline.html', '/manifest.webmanifest'];
 /** Old hashed bundles pile up across deploys; keep the newest this many assets. */
 const MAX_ASSETS = 80;
 
@@ -64,6 +64,9 @@ self.addEventListener('fetch', (event) => {
   // as the owner edits, so they always go to the network and are never cached.
   if (request.headers.has('authorization')) return;
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
+  // The household app (ADR 0008) has its own worker, scoped to /admin/. Until it installs,
+  // its pages and files go to the network untouched, never answered from the site's cache.
+  if (url.origin === self.location.origin && /^\/admin(\/|$)/.test(url.pathname)) return;
 
   if (url.origin !== self.location.origin) {
     // Supabase: recipe data and photos. Anything else cross-origin passes through.
@@ -75,10 +78,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.mode === 'navigate' && url.pathname.replace(/\/$/, '') === '/share') {
-    // The Android share sheet opens /share?url=…; one cached copy serves every shared link.
-    event.respondWith(networkFirst(new Request('/share'), PAGES, { fallback: '/offline.html' }));
-  } else if (request.mode === 'navigate') {
+  if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, PAGES, { fallback: '/offline.html' }));
   } else {
     event.respondWith(staleWhileRevalidate(request));
@@ -156,7 +156,7 @@ async function networkFirst(request, cacheName, { fallback, exact = false } = {}
   try {
     const res = await fetch(request);
     if (res.ok) await cache.put(request, unredirect(res.clone()));
-    // A navigation can't use a redirected response, and /share is fetched as a plain request.
+    // A navigation can't use a redirected response.
     return unredirect(res);
   } catch {
     const hit = exact

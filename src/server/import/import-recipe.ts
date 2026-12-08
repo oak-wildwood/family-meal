@@ -1,7 +1,7 @@
-import type { ImportResult } from '../../app/drafts/draft-import';
-import type { DraftContent, DraftOriginal, SourceKind } from '../../app/drafts/draft.model';
-import { ownRecipePath } from '../../app/share/shared-link';
-import { splitStepTitle } from '../../app/drafts/step-title';
+import type { ImportResult } from '@shared/drafts/import-result';
+import type { DraftContent, DraftOriginal, SourceKind } from '@shared/drafts/draft.model';
+import { ownRecipePath } from '@shared/share/shared-link';
+import { splitStepTitle } from '@shared/drafts/step-title';
 import { guessIngredientName } from './ingredient-name';
 import { isPageControl, splitIngredientLine } from './ingredient-line';
 import { parsePastedRecipe } from './pasted-text';

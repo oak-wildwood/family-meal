@@ -14,7 +14,11 @@
     }
   },
   "crons": [{ "path": "/api/keep-awake", "schedule": "17 13 * * *" }],
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/ssr" }],
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/(.*)", "destination": "/admin/index.html" },
+    { "source": "/(.*)", "destination": "/api/ssr" }
+  ],
   "git": {
     "deploymentEnabled": {
       "main": true,
