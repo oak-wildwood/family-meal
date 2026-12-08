@@ -103,7 +103,7 @@ export class PlanPage {
   }
 
   protected dragOver(event: DragEvent): void {
-    if (!event.dataTransfer?.types.includes(MEAL_DRAG_TYPE)) return;
+    if (!this.store.ready() || !event.dataTransfer?.types.includes(MEAL_DRAG_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
     this.dropping.set(true);
@@ -113,14 +113,10 @@ export class PlanPage {
   protected drop(event: DragEvent): void {
     this.dropping.set(false);
     const data = event.dataTransfer?.getData(MEAL_DRAG_TYPE);
-    if (!data) return;
+    if (!data || !this.store.ready()) return;
     event.preventDefault();
-    let ref: MealRef;
-    try {
-      ref = JSON.parse(data) as MealRef;
-    } catch {
-      return;
-    }
+    const ref = asMealRef(data);
+    if (!ref) return;
     const target = (event.target as Element | null)
       ?.closest('[data-meal-id]')
       ?.getAttribute('data-meal-id');
@@ -139,4 +135,19 @@ export class PlanPage {
     this.optionsOpen.set(false);
     this.store.startNewPlan();
   }
+}
+
+/** The dropped data as a meal, or null for anything else (another tab, an old build). */
+export function asMealRef(data: string): MealRef | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== 'object') return null;
+  const { recipeId, goToId } = value as { recipeId?: unknown; goToId?: unknown };
+  if (typeof recipeId === 'string' && recipeId) return { recipeId };
+  if (typeof goToId === 'string' && goToId) return { goToId };
+  return null;
 }

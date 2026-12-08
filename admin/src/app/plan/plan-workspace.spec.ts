@@ -8,7 +8,7 @@ import {
   storyKitchen,
 } from '../../../../src/storybook/kitchen-fixtures';
 import { MEAL_DRAG_TYPE } from './ideas-page';
-import { PlanLayout, PlanPage } from './plan-page';
+import { PlanLayout, PlanPage, asMealRef } from './plan-page';
 
 async function render(layout: PlanLayout, role: 'admin' | 'member' = 'admin') {
   localStorage.clear();
@@ -92,5 +92,16 @@ describe('PlanPage workspace', () => {
     expect(over.defaultPrevented).toBe(false);
     zone.dispatchEvent(dropEvent('drop', { 'text/plain': 'hello' }));
     expect(store.kitchen().meals).toHaveLength(count);
+  });
+});
+
+describe('asMealRef', () => {
+  it('accepts a recipe or a go-to and nothing else', () => {
+    expect(asMealRef('{"recipeId":"r1"}')).toEqual({ recipeId: 'r1' });
+    expect(asMealRef('{"goToId":"g1"}')).toEqual({ goToId: 'g1' });
+    expect(asMealRef('{}')).toBeNull();
+    expect(asMealRef('{"recipeId":3}')).toBeNull();
+    expect(asMealRef('null')).toBeNull();
+    expect(asMealRef('not json')).toBeNull();
   });
 });
