@@ -84,7 +84,8 @@ it with an external rewrite. The browser still sees one origin, so the Edit link
   it load the role check. Anonymous readers download nothing extra and never see a link.
 - **Who sees it:** admins, because only they can edit a published recipe (0007's table). A
   member sees nothing on the public page for now; a later "Plan this" link for members can use
-  the same check.
+  the same check. Letting members edit recipes may come later; that changes 0007's role table
+  and the policies, and the link's check widens with it.
 - **It leaves the site.** Edit is a plain link to `/admin/recipes/<slug>/edit`, a full page
   load into the admin app, not a router navigation. After publish, the editor sends the browser
   back to `/recipes/<slug>`, which shows the edit at once because publishing clears that page's
