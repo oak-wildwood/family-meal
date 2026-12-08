@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { tagLabel } from '@shared/recipes/display';
+import { DraftStore } from '../drafts/draft-store';
 import { KitchenStore, MealRef } from '../kitchen/kitchen-store';
 import { lastHad } from '../kitchen/plan';
 import { capitalize, lastHadLine, lastHadWords } from '../kitchen/relative-time';
@@ -25,7 +26,8 @@ interface IdeaRow {
  * `/admin/plan/ideas` (design screen 3): the shelf of meals to choose from, kept apart from the
  * queue. Recipes the household wants to cook soon, and the go-tos, which are always there.
  * Search reaches every household recipe, on the shelf or not. Add puts a meal at the end of
- * the plan.
+ * the plan. A go-to can also be made into a recipe: that opens a draft from it, and
+ * publishing the draft puts the recipe in the go-to's place.
  */
 @Component({
   selector: 'app-ideas-page',
@@ -36,6 +38,8 @@ interface IdeaRow {
 })
 export class IdeasPage {
   private readonly store = inject(KitchenStore);
+  private readonly drafts = inject(DraftStore);
+  private readonly router = inject(Router);
 
   /** The time "last had" is counted from; fixed in stories. */
   readonly now = input<Date>(new Date());
@@ -48,6 +52,9 @@ export class IdeasPage {
   /** Keys added to the plan from here, for an "Added" mark. */
   protected readonly added = signal<string[]>([]);
   protected readonly creating = signal(false);
+  /** The go-to row whose draft is being opened. */
+  protected readonly promoting = signal<string | null>(null);
+  protected readonly promoteProblem = signal<string | null>(null);
   protected readonly ready = this.store.ready;
 
   private readonly last = computed(() => lastHad(this.store.kitchen().meals));
@@ -134,6 +141,28 @@ export class IdeasPage {
     if (!('recipeId' in row.ref)) return;
     if (row.onShelf) this.store.removeIdea(row.ref.recipeId);
     else this.store.addIdea(row.ref.recipeId);
+  }
+
+  /**
+   * Opens a recipe draft made from the go-to (or the one already open for it). The go-to has
+   * to be in the database first, so any change still waiting to sync is sent before asking.
+   */
+  protected async promote(row: IdeaRow): Promise<void> {
+    if (!('goToId' in row.ref) || this.promoting()) return;
+    this.promoting.set(row.key);
+    this.promoteProblem.set(null);
+    try {
+      await this.store.load();
+      if (this.store.pending()) throw new Error('The go-to has not synced yet');
+      const draftId = await this.drafts.promoteGoTo(row.ref.goToId);
+      await this.router.navigate(['/admin/drafts', draftId]);
+    } catch {
+      this.promoteProblem.set(
+        `Couldn’t start a recipe from ${row.name}. Check you’re online and try again.`,
+      );
+    } finally {
+      this.promoting.set(null);
+    }
   }
 
   protected createGoTo(name: string, note: string, items: string): void {

@@ -130,3 +130,13 @@
   margin: 0;
   padding: 0;
 }
+
+.shelf:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.promote[aria-busy='true'] {
+  opacity: 1;
+  color: var(--accent);
+}
