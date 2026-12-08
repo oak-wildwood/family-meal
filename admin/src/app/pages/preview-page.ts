@@ -162,7 +162,7 @@ export class PreviewPage implements OnInit {
     try {
       const d = await this.store.get(this.id());
       if (!d) {
-        await this.router.navigateByUrl('/admin', { replaceUrl: true });
+        await this.router.navigateByUrl('/admin/recipes', { replaceUrl: true });
         return;
       }
       this.draft.set(d);

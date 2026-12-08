@@ -17,7 +17,7 @@ export class Published {
   readonly name = input.required<string>();
   readonly slug = input.required<string>();
   /** Where "Back to drafts" goes. */
-  readonly draftsPath = input('/admin');
+  readonly draftsPath = input('/admin/recipes');
 
   /** The link was copied (or copying failed and the owner has to copy it by hand). */
   readonly copied = output<boolean>();

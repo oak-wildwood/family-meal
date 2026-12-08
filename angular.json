@@ -23,17 +23,26 @@
               {
                 "glob": "**/*",
                 "input": "public",
-                "ignore": ["recipes/**"]
+                "ignore": [
+                  "recipes/**"
+                ]
               }
             ],
-            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
+            "styles": [
+              "node_modules/@fontsource-variable/newsreader/opsz.css",
+              "src/styles.css"
+            ],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "ssr": {
               "entry": "src/server.ts"
             },
             "security": {
-              "allowedHosts": ["family-meal-ten.vercel.app", "localhost", "127.0.0.1"]
+              "allowedHosts": [
+                "family-meal-ten.vercel.app",
+                "localhost",
+                "127.0.0.1"
+              ]
             }
           },
           "configurations": {
@@ -80,7 +89,11 @@
           "options": {
             "configDir": ".storybook",
             "browserTarget": "family-meal:build",
-            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
+            "styles": [
+              "node_modules/@fontsource-variable/newsreader/opsz.css",
+              "src/styles.css",
+              "admin/src/admin.css"
+            ],
             "port": 6006
           }
         },
@@ -89,7 +102,11 @@
           "options": {
             "configDir": ".storybook",
             "browserTarget": "family-meal:build",
-            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
+            "styles": [
+              "node_modules/@fontsource-variable/newsreader/opsz.css",
+              "src/styles.css",
+              "admin/src/admin.css"
+            ],
             "outputDir": "storybook-static",
             "statsJson": true
           }
@@ -116,7 +133,11 @@
                 "input": "admin/public"
               }
             ],
-            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"]
+            "styles": [
+              "node_modules/@fontsource-variable/newsreader/opsz.css",
+              "src/styles.css",
+              "admin/src/admin.css"
+            ]
           },
           "configurations": {
             "production": {

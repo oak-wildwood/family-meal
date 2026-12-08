@@ -34,7 +34,7 @@ import {
 export class ImportLink {
   readonly state = input.required<ImportLinkState>();
   /** Where "Drafts" goes back to. */
-  readonly draftsPath = input('/admin');
+  readonly draftsPath = input('/admin/recipes');
 
   /** Import this link. */
   readonly importLink = output<string>();

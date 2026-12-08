@@ -1,0 +1,103 @@
+/*
+ * Phone: a bottom tab bar within thumb reach. From 900px: a slim rail on the left, and the
+ * page gets the rest of the width (the planning workspace uses all of it).
+ */
+:host {
+  display: block;
+  min-height: 100dvh;
+  --tabbar: calc(64px + env(safe-area-inset-bottom));
+}
+
+.main {
+  padding-bottom: var(--tabbar);
+}
+
+.tabs {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 6px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.tab svg,
+.account svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Beside the app's fixed theme toggle, top right, on every household tab. */
+.account {
+  position: fixed;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: calc(max(12px, env(safe-area-inset-right)) + 52px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--chip);
+  color: var(--text);
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  :host {
+    --tabbar: 0px;
+    --rail: 88px;
+  }
+
+  .main {
+    margin-left: var(--rail);
+  }
+
+  .tabs {
+    top: 0;
+    right: auto;
+    width: var(--rail);
+    grid-auto-flow: row;
+    grid-auto-rows: 68px;
+    align-content: start;
+    gap: 4px;
+    padding: max(16px, env(safe-area-inset-top)) 8px 16px max(8px, env(safe-area-inset-left));
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .tab.active {
+    background: var(--accent-soft);
+  }
+}

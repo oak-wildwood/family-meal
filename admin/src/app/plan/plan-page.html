@@ -1,0 +1,90 @@
+<header class="k-screen-head page">
+  <div class="title-row">
+    <h1 class="h">Plan</h1>
+    @if (canPlan() && open().length) {
+      <button
+        type="button"
+        class="iconbtn options"
+        aria-label="Plan options"
+        aria-haspopup="true"
+        [attr.aria-expanded]="optionsOpen()"
+        (click)="optionsOpen.set(!optionsOpen())"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="1" />
+          <circle cx="12" cy="12" r="1" />
+          <circle cx="19" cy="12" r="1" />
+        </svg>
+      </button>
+    }
+  </div>
+  @if (store.ready()) {
+    <p class="summary">
+      {{
+        open().length
+          ? summary()
+          : lastTime().when
+            ? 'Last plan finished ' + lastTime().when
+            : 'No plan yet'
+      }}
+    </p>
+  }
+  @if (optionsOpen()) {
+    <div class="options-menu">
+      <button type="button" class="btn btn-ghost" (click)="startNewPlan()">Start a new plan</button>
+      <p class="k-muted k-small">Cooked meals move to History. Meals still to cook stay.</p>
+    </div>
+  }
+  <app-sync-note />
+</header>
+
+<div class="page body">
+  @if (!store.ready()) {
+    @if (store.loadFailed()) {
+      <p class="k-notice" role="alert">The plan couldn't load. Check your connection and reload.</p>
+    } @else {
+      <p class="k-muted loading" role="status">Loading the plan…</p>
+    }
+  } @else if (!open().length) {
+    <section class="empty">
+      <h2 class="h">Nothing planned yet</h2>
+      @if (canPlan()) {
+        <p>Pick 4 or 5 dinners for the next week or so. Leftovers cover the other nights.</p>
+        <button type="button" class="btn btn-primary" (click)="adding.set(true)">Add a meal</button>
+      } @else {
+        <p>The plan is empty for now.</p>
+      }
+    </section>
+    <app-meal-queue [now]="now()" />
+    @if (lastTime().names.length) {
+      <h2 class="k-label">Cooked last time</h2>
+      <ul class="last-time">
+        @for (name of lastTime().names; track $index) {
+          <li>{{ name }}</li>
+        }
+      </ul>
+    }
+  } @else {
+    @if (allCooked()) {
+      <section class="empty">
+        <h2 class="h">Everything’s cooked</h2>
+        @if (canPlan()) {
+          <p>Start a new plan when you’re ready. Cooked meals move to History.</p>
+          <button type="button" class="btn btn-primary" (click)="startNewPlan()">
+            Start a new plan
+          </button>
+        }
+      </section>
+    }
+    <app-meal-queue [now]="now()" (addMeal)="adding.set(true)" />
+  }
+</div>
+
+@if (canPlan() && store.ready() && open().length) {
+  <button type="button" class="btn btn-primary fab" (click)="adding.set(true)">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    Add a meal
+  </button>
+}
+
+<app-add-meal-sheet [(open)]="adding" [now]="now()" />
