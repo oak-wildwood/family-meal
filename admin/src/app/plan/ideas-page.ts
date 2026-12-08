@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { tagLabel } from '@shared/recipes/display';
 import { KitchenStore, MealRef } from '../kitchen/kitchen-store';
 import { lastHad } from '../kitchen/plan';
-import { lastHadLine, lastHadWords } from '../kitchen/relative-time';
+import { capitalize, lastHadLine, lastHadWords } from '../kitchen/relative-time';
 import { SyncNote } from '../kitchen/sync-note';
 
 type Filter = 'all' | 'stale' | 'goTos' | `tag:${string}`;
@@ -94,7 +94,7 @@ export class IdeasPage {
           key: `g:${g.id}`,
           ref: { goToId: g.id },
           name: g.name,
-          line: g.note ? `${capitalizeFirst(when)} · ${g.note}` : capitalizeFirst(when),
+          line: g.note ? `${capitalize(when)} · ${g.note}` : capitalize(when),
           last,
           onShelf: true,
         };
@@ -106,8 +106,12 @@ export class IdeasPage {
     void this.store.load();
   }
 
-  protected setFilter(filter: Filter | string): void {
-    this.filter.set(this.filter() === filter ? 'all' : (filter as Filter));
+  protected setFilter(filter: Filter): void {
+    this.filter.set(this.filter() === filter ? 'all' : filter);
+  }
+
+  protected tagFilter(tag: string): Filter {
+    return `tag:${tag}`;
   }
 
   protected add(row: IdeaRow): void {
@@ -138,8 +142,4 @@ export class IdeasPage {
 /** Longest since last had first; never had first of all. */
 function byStaleness(a: IdeaRow, b: IdeaRow): number {
   return (a.last ?? '').localeCompare(b.last ?? '');
-}
-
-function capitalizeFirst(text: string): string {
-  return text[0].toUpperCase() + text.slice(1);
 }

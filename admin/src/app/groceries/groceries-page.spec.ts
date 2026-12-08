@@ -69,3 +69,49 @@ describe('GroceriesPage', () => {
     expect(el.querySelector('.summary')!.textContent).toContain('offline');
   });
 });
+
+describe('GroceriesPage copy and share', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const copyButton = (el: HTMLElement) =>
+    [...el.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Copy')!;
+
+  it('copies the list as plain text and says so, then clears the note', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { fixture, el } = await render(storyKitchen);
+    vi.useFakeTimers();
+    copyButton(el).click();
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text.split('\n')).toContain('Milk'.toLowerCase());
+    expect(text).not.toContain('paper towels');
+    expect(el.querySelector('[role="status"].sr-only')!.textContent).toContain('Copied');
+    vi.advanceTimersByTime(2500);
+    fixture.detectChanges();
+    expect(el.querySelector('.toast')).toBeNull();
+  });
+
+  it('says when the list could not be copied', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { fixture, el } = await render(storyKitchen);
+    copyButton(el).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('.toast')!.textContent).toContain('Couldn’t copy the list');
+  });
+
+  it('opens the share sheet with the list where the browser has one', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const { el } = await render(storyKitchen);
+    [...el.querySelectorAll('button')]
+      .find((b) => b.textContent!.trim() === 'Share the list')!
+      .click();
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'Groceries' }));
+    delete (navigator as { share?: unknown }).share;
+  });
+});

@@ -58,8 +58,8 @@
       <button
         type="button"
         class="chip"
-        [attr.aria-pressed]="filter() === 'tag:' + tag"
-        (click)="setFilter('tag:' + tag)"
+        [attr.aria-pressed]="filter() === tagFilter(tag)"
+        (click)="setFilter(tagFilter(tag))"
       >
         {{ tagLabel(tag) }}
       </button>
