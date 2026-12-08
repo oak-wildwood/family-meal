@@ -1,6 +1,6 @@
 # 0008: The household app is its own Angular app, served under /admin on the same site
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Amends:** [0007](0007-households-and-roles.md) (where admin mode lives)
 
