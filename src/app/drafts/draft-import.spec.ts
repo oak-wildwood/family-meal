@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { DraftImport, ImportError } from './draft-import';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve));

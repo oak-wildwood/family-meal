@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { AuthService } from './auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { NoAccessPage } from './no-access-page';
 
 async function render(reason?: string, next?: string) {

@@ -7,7 +7,7 @@ import {
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { of } from 'rxjs';
 import { expect, userEvent, within } from 'storybook/test';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { failWith, neverRespond, storySupabaseConfig } from '../../storybook/http';
 import { storyRouter } from '../../storybook/router';
 import { HouseholdPage } from './household-page';

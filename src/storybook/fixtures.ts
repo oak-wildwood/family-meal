@@ -1,5 +1,5 @@
-import type { Recipe } from '../app/recipes/recipe.model';
-import type { RecipeSummaryRow } from '../app/recipes/recipe-store';
+import type { Recipe } from '@shared/recipes/recipe.model';
+import type { RecipeSummaryRow } from '@shared/recipes/recipe-store';
 
 /*
  * Invented recipes for stories only (AGENTS.md: fixtures use invented data). Never copy a

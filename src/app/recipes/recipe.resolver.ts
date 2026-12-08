@@ -2,11 +2,11 @@ import { inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RedirectCommand, ResolveFn, Router } from '@angular/router';
 import { map } from 'rxjs';
-import { SITE_ORIGIN } from '../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 import { JsonLdService } from './json-ld.service';
-import { toJsonLd } from './recipe-json-ld';
-import { RecipeStore } from './recipe-store';
-import { Recipe } from './recipe.model';
+import { toJsonLd } from '@shared/recipes/recipe-json-ld';
+import { RecipeStore } from '@shared/recipes/recipe-store';
+import { Recipe } from '@shared/recipes/recipe.model';
 
 /**
  * Loads the recipe from Supabase and sets JSON-LD, title and description before the

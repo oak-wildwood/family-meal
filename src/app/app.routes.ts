@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 import { NoAccessPage } from './auth/no-access-page';
-import { adminGuard } from './auth/role.guard';
+import { adminGuard } from '@shared/auth/role.guard';
 import { SignInPage } from './auth/sign-in-page';
 import { CookMode } from './cook-mode/cook-mode';
 import { RecipeList } from './recipe-list/recipe-list';
-import { RecipePage } from './recipes/recipe-page/recipe-page';
+import { RecipePage } from '@shared/recipes/recipe-page/recipe-page';
 import { recipeResolver } from './recipes/recipe.resolver';
 import { SharePage } from './share/share-page';
 

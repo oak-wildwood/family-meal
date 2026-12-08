@@ -3,7 +3,7 @@ import { storyRouter } from '../../storybook/router';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { summaryRows } from '../../storybook/fixtures';
 import { failWith, neverRespond, respondWith, storySupabaseConfig } from '../../storybook/http';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { RecipeList } from './recipe-list';
 
 const meta: Meta<RecipeList> = {

@@ -2,7 +2,7 @@ import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
-import { RecipeStore } from './app/recipes/recipe-store';
+import { RecipeStore } from '@shared/recipes/recipe-store';
 
 // Resolves to undefined when bootstrap fails, so that failure is logged once, here.
 const app = bootstrapApplication(App, appConfig).catch((err) => {

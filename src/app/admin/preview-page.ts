@@ -15,7 +15,7 @@ import { Draft } from '../drafts/draft.model';
 import { DraftPreview } from '../import/preview/draft-preview';
 import { PublishSheet, SlugTaken } from '../import/publish/publish-sheet';
 import { Published } from '../import/publish/published';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 
 /** How long typing pauses before the slug is checked. */
 const CHECK_MS = 300;

@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { formatQuantity } from '../../recipes/recipe-json-ld';
+import { formatQuantity } from '@shared/recipes/recipe-json-ld';
 import type { DraftIngredient } from '../../drafts/draft.model';
 
 /** A standard ingredient name and how many recipes use it. */

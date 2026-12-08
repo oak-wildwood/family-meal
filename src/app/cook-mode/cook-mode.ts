@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { formatClock, groupIngredients } from '../recipes/display';
-import { formatQuantity } from '../recipes/recipe-json-ld';
-import { Ingredient, Recipe } from '../recipes/recipe.model';
+import { formatClock, groupIngredients } from '@shared/recipes/display';
+import { formatQuantity } from '@shared/recipes/recipe-json-ld';
+import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
 import * as T from './cook-timers';
 import { stepIngredients } from './step-ingredients';
 

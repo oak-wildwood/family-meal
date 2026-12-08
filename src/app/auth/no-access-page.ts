@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from './auth.service';
-import { NoAccessReason } from './role.guard';
+import { AuthService } from '@shared/auth/auth.service';
+import { NoAccessReason } from '@shared/auth/role.guard';
 
 const COPY: Record<NoAccessReason, { title: string; text: string }> = {
   admin: {

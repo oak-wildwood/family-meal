@@ -3,7 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import { DraftImport, ImportError, ImportResult } from '../drafts/draft-import';
 import { DraftStore } from '../drafts/draft-store';
 import { Draft } from '../drafts/draft.model';
-import { SITE_ORIGIN } from '../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 import { ImportPage } from './import-page';
 
 const DRAFT: Draft = {

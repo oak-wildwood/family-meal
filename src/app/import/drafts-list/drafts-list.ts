@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Logo } from '../../logo/logo';
+import { Logo } from '@shared/logo/logo';
 import type { DraftSummary } from '../../drafts/draft.model';
 import { importedWhen, sourceLabel } from '../draft-labels';
 

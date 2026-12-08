@@ -2,9 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
-import { RecipeSummaryRow } from '../recipes/recipe-store';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService } from '@shared/auth/auth.service';
+import { RecipeSummaryRow } from '@shared/recipes/recipe-store';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { RecipeList } from './recipe-list';
 
 /** As the database sends them: Home maps these with toSummary. */

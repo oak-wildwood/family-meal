@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService, Role } from '../auth/auth.service';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService, Role } from '@shared/auth/auth.service';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import {
   HouseholdError,
   HouseholdStore,

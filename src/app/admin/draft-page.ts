@@ -12,8 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { photoUrl } from '../recipes/recipe-store';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { photoUrl } from '@shared/recipes/recipe-store';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { PhotoFileError, preparePhoto } from '../drafts/photo-file';
 import { progressOf } from '../drafts/draft-progress';
 import { Autosave, DraftStore } from '../drafts/draft-store';

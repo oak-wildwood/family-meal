@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { PHOTO_BUCKET } from '../../app/recipes/recipe-store';
+import { PHOTO_BUCKET } from '@shared/recipes/recipe-store';
 
 /**
  * Copies an imported recipe's main photo into the `recipe-photos` bucket, so a draft (and

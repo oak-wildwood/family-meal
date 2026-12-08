@@ -9,11 +9,11 @@ import {
 } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
-import { Logo } from '../logo/logo';
-import { formatMinutes, tagLabel } from '../recipes/display';
-import { RecipeSummaryRow, RecipeStore, toSummary } from '../recipes/recipe-store';
-import { RecipeSummary } from '../recipes/recipe.model';
+import { AuthService } from '@shared/auth/auth.service';
+import { Logo } from '@shared/logo/logo';
+import { formatMinutes, tagLabel } from '@shared/recipes/display';
+import { RecipeSummaryRow, RecipeStore, toSummary } from '@shared/recipes/recipe-store';
+import { RecipeSummary } from '@shared/recipes/recipe.model';
 
 /**
  * Home: every recipe, with search and a tag filter. Server-rendered with the full

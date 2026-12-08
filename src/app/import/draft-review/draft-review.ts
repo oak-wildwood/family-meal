@@ -12,8 +12,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { normalizeText } from '../../drafts/draft-progress';
 import { splitStepTitle } from '../../drafts/step-title';
-import { tagLabel } from '../../recipes/display';
-import { formatQuantity } from '../../recipes/recipe-json-ld';
+import { tagLabel } from '@shared/recipes/display';
+import { formatQuantity } from '@shared/recipes/recipe-json-ld';
 import type {
   DetailField,
   Draft,

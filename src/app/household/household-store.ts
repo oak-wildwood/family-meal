@@ -1,8 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AuthService, Role } from '../auth/auth.service';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService, Role } from '@shared/auth/auth.service';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 
 /** Someone in the household, with the email they sign in with (there are no profiles). */
 export interface Person {

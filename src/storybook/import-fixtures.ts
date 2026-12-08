@@ -1,5 +1,5 @@
 import type { PublishedRef } from '../app/import/import-link/import-link.model';
-import type { Recipe } from '../app/recipes/recipe.model';
+import type { Recipe } from '@shared/recipes/recipe.model';
 import type { DraftProgress, DraftSummary } from '../app/drafts/draft.model';
 
 /*

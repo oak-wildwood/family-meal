@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import manifest from '../../../public/recipes/index.json';
-import { Recipe, RecipeSummary } from './recipe.model';
+import { Recipe, RecipeSummary } from '@shared/recipes/recipe.model';
 
 /**
  * The manifest must match the recipe files it is generated from. Pages now
