@@ -18,6 +18,14 @@
       }
     } catch (e) {}
   </script>
+  <script>
+    // Supabase's default invite email signs the person in and lands here, on the Site URL,
+    // with the session (or an error) in the fragment. Hand it to the household app's welcome
+    // page, which sets the password (docs/household-invites.md).
+    if (/[#&](access_token|error_code)=/.test(location.hash) && location.pathname === '/') {
+      location.replace('/admin/welcome' + location.hash);
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png">
   <link rel="apple-touch-icon" href="/icons/icon-180.png">

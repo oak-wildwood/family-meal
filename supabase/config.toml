@@ -31,16 +31,11 @@ file_size_limit = "5MiB"
 
 [auth]
 enabled = true
-# The local app. `npm run supabase:config` overrides it with the production site through
+# The local app. Supabase's invite email sends people here after checking its link, and the
+# site's index.html forwards them to the welcome page. `npm run supabase:config` overrides it with the production site through
 # SUPABASE_AUTH_SITE_URL, so the hosted project never gets a localhost address.
 site_url = "http://127.0.0.1:4200"
 # One owner account (ADR 0001). A public sign-up would let anyone become a
 # signed-in user, and the write policies trust any signed-in user who owns the
 # row, so sign-ups stay off. The hosted project needs the same setting.
 enable_signup = false
-
-# The invite email links to the app's own welcome page with a one-time token hash (#101),
-# which the page verifies. `npm run supabase:config` sends it to the hosted project too.
-[auth.email.template.invite]
-subject = "You're invited to Family Meal"
-content_path = "./supabase/templates/invite.html"
