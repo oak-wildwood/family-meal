@@ -23,7 +23,7 @@ async function render(auth = fakeAuth(), fragment = '') {
     providers: [
       provideRouter([]),
       { provide: AuthService, useValue: auth },
-      { provide: INVITE_FRAGMENT, useValue: fragment },
+      { provide: INVITE_FRAGMENT, useValue: () => fragment },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

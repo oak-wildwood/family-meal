@@ -18,11 +18,16 @@ type Step = 'checking' | 'ready' | 'failed';
 export const MIN_PASSWORD = 8;
 
 /**
- * The address fragment the welcome page reads the invite from. Tests and stories provide one.
+ * Reads the address fragment the welcome page takes the invite from. A function, so each
+ * visit reads the address as it is then, not as it was on the app's first visit. Tests and
+ * stories provide one.
  */
-export const INVITE_FRAGMENT = new InjectionToken<string>('INVITE_FRAGMENT', {
+export const INVITE_FRAGMENT = new InjectionToken<() => string>('INVITE_FRAGMENT', {
   providedIn: 'root',
-  factory: () => inject(DOCUMENT).location?.hash ?? '',
+  factory: () => {
+    const document = inject(DOCUMENT);
+    return () => document.location?.hash ?? '';
+  },
 });
 
 /**
@@ -45,7 +50,7 @@ export class WelcomePage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
-  private readonly fragment = inject(INVITE_FRAGMENT);
+  private readonly readFragment = inject(INVITE_FRAGMENT);
 
   protected readonly minLength = MIN_PASSWORD;
   protected readonly signInPath = SIGN_IN_PATH;
@@ -62,13 +67,14 @@ export class WelcomePage {
   }
 
   private async start(): Promise<void> {
-    if (!/[#&](access_token|error_code)=/.test(this.fragment)) {
+    const fragment = this.readFragment();
+    if (!/[#&](access_token|error_code)=/.test(fragment)) {
       if (this.auth.signedIn()) this.step.set('ready');
       else this.fail('Open the invite link from your email to set up your account.');
       return;
     }
     try {
-      await this.auth.acceptInvite(this.fragment);
+      await this.auth.acceptInvite(fragment);
       // The fragment holds the session: drop it from the address.
       this.location.replaceState('/admin/welcome');
       this.step.set('ready');

@@ -7,7 +7,10 @@ const auth = (overrides: Record<string, unknown>) =>
   applicationConfig({
     providers: [
       // An invented redirect: what Supabase sends after its invite link.
-      { provide: INVITE_FRAGMENT, useValue: '#access_token=story&refresh_token=story&type=invite' },
+      {
+        provide: INVITE_FRAGMENT,
+        useValue: () => '#access_token=story&refresh_token=story&type=invite',
+      },
       {
         provide: AuthService,
         useValue: {
