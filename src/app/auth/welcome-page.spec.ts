@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
-import { AuthService, SignInError } from './auth.service';
+import { AuthService, SignInError } from '@shared/auth/auth.service';
 import { WelcomePage } from './welcome-page';
 
 function fakeAuth(overrides: Record<string, unknown> = {}) {

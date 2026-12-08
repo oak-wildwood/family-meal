@@ -6,12 +6,12 @@ import {
   type StoryObj,
 } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '../drafts/draft.model';
 import { storyRouter } from '../../storybook/router';
 import { draftList, storyToday } from '../../storybook/import-fixtures';
-import { ThemeToggle } from '../theme-toggle/theme-toggle';
+import { ThemeToggle } from '@shared/theme-toggle/theme-toggle';
 import { DraftsPage } from './drafts-page';
 
 /**

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService } from '@shared/auth/auth.service';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { HouseholdPage } from './household-page';
 import { HouseholdError, HouseholdStore, Invite, Person } from './household-store';
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '../drafts/draft.model';
 import { DraftsPage, UNDO_MS } from './drafts-page';

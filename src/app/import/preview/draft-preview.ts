@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { Recipe } from '../../recipes/recipe.model';
-import { RecipePage } from '../../recipes/recipe-page/recipe-page';
+import { Recipe } from '@shared/recipes/recipe.model';
+import { RecipePage } from '@shared/recipes/recipe-page/recipe-page';
 
 /**
  * A draft shown as its public page will look: the real recipe page, under a marker that

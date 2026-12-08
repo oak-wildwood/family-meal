@@ -7,8 +7,8 @@ import {
 import { dangerouslyDeleteByTag } from '@vercel/functions';
 import express from 'express';
 import { join } from 'node:path';
-import { supabaseConfigFromEnv } from './app/supabase-config';
-import { DEFAULT_SITE_ORIGIN } from './app/site-origin';
+import { supabaseConfigFromEnv } from '@shared/supabase-config';
+import { DEFAULT_SITE_ORIGIN } from '@shared/site-origin';
 import { handleImport } from './server/import/import-recipe';
 import { MAX_PHOTO_BYTES } from './server/import/photo';
 import { safeFetch, safeFetchBytes } from './server/import/safe-fetch';

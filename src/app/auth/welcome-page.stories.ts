@@ -1,6 +1,6 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { storyRouter } from '../../storybook/router';
-import { AuthService, SignInError } from './auth.service';
+import { AuthService, SignInError } from '@shared/auth/auth.service';
 import { WelcomePage } from './welcome-page';
 
 const auth = (overrides: Record<string, unknown>) =>

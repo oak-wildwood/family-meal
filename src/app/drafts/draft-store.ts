@@ -1,10 +1,10 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
-import { AuthService } from '../auth/auth.service';
-import { PHOTO_BUCKET } from '../recipes/recipe-store';
-import { REFRESH_PATH } from '../refresh-path';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService } from '@shared/auth/auth.service';
+import { PHOTO_BUCKET } from '@shared/recipes/recipe-store';
+import { REFRESH_PATH } from '@shared/refresh-path';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { progressOf } from './draft-progress';
 import { Draft, DraftContent, DraftOriginal, DraftSummary, SourceKind } from './draft.model';
 

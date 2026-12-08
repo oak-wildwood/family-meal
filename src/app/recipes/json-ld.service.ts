@@ -1,5 +1,5 @@
 import { DOCUMENT, Injectable, RendererFactory2, inject } from '@angular/core';
-import { serializeJsonLd } from './recipe-json-ld';
+import { serializeJsonLd } from '@shared/recipes/recipe-json-ld';
 
 const SCRIPT_ID = 'recipe-json-ld';
 

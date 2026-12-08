@@ -1,4 +1,4 @@
-import type { Ingredient, Step } from '../recipes/recipe.model';
+import type { Ingredient, Step } from '@shared/recipes/recipe.model';
 
 /**
  * Finds the ingredients each step uses by matching ingredient names against the step text.

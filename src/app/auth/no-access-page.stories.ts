@@ -1,6 +1,6 @@
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { storyRouter } from '../../storybook/router';
-import { AuthService } from './auth.service';
+import { AuthService } from '@shared/auth/auth.service';
 import { NoAccessPage } from './no-access-page';
 
 const meta: Meta<NoAccessPage> = {

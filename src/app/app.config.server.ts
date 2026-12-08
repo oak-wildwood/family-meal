@@ -2,7 +2,7 @@ import { mergeApplicationConfig, ApplicationConfig, TransferState, inject } from
 import { provideServerRendering, withRoutes } from '@angular/ssr';
 import { appConfig } from './app.config';
 import { serverRoutes } from './app.routes.server';
-import { SUPABASE_CONFIG, SUPABASE_CONFIG_STATE, supabaseConfigFromEnv } from './supabase-config';
+import { SUPABASE_CONFIG, SUPABASE_CONFIG_STATE, supabaseConfigFromEnv } from '@shared/supabase-config';
 
 const serverConfig: ApplicationConfig = {
   providers: [

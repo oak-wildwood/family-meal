@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { SITE_ORIGIN } from '../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 import { ownRecipePath, readShare } from './shared-link';
 
 /**

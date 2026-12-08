@@ -10,7 +10,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { SITE_ORIGIN } from '../../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 
 /** The slug is already used by another recipe, with a free variant to offer. */
 export interface SlugTaken {

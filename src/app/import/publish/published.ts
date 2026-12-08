@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_ORIGIN } from '../../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 
 /**
  * After publishing: the recipe is live, with its link to open or copy (#61, board "Preview

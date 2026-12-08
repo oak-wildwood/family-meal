@@ -1,4 +1,4 @@
-import type { SupabaseConfig } from '../../app/supabase-config';
+import type { SupabaseConfig } from '@shared/supabase-config';
 
 /** Where Vercel's daily cron calls (vercel.json `crons`). */
 export const KEEP_AWAKE_PATH = '/api/keep-awake';

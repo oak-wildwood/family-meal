@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Recipe } from '../recipes/recipe.model';
+import { Recipe } from '@shared/recipes/recipe.model';
 import { CookMode } from './cook-mode';
 
 const RECIPE: Recipe = {

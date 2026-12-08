@@ -97,6 +97,8 @@ wire, explain and review.
   then `npm run icons`. Never hand-edit the PNGs in `public/icons/`.
 - **Phone first.** Every screen must work at 360px wide with no horizontal scroll, 44px touch
   targets, inputs at 16px or larger (iOS zooms otherwise) and `env(safe-area-inset-*)` padding.
+- **Shared code lives in `src/shared/`, imported as `@shared/*`** (ADR 0008). It never imports
+  from either app; `src/shared/boundaries.spec.ts` checks that.
 - **Slugs are permanent once deployed.** The URL may already be shared or saved in AnyList.
 
 ## The Factory

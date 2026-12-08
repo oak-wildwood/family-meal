@@ -8,7 +8,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
-import { loadSupabaseConfig } from './supabase-config';
+import { loadSupabaseConfig } from '@shared/supabase-config';
 
 export const appConfig: ApplicationConfig = {
   providers: [

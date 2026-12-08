@@ -7,10 +7,10 @@ import {
   convertToParamMap,
 } from '@angular/router';
 import { Observable, firstValueFrom, of, throwError } from 'rxjs';
-import { SITE_ORIGIN } from '../site-origin';
-import { RecipeStore } from './recipe-store';
+import { SITE_ORIGIN } from '@shared/site-origin';
+import { RecipeStore } from '@shared/recipes/recipe-store';
 import { recipeResolver } from './recipe.resolver';
-import { Recipe } from './recipe.model';
+import { Recipe } from '@shared/recipes/recipe.model';
 
 const RECIPE: Recipe = {
   slug: 'test-soup',

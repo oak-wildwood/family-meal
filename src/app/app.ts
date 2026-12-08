@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ThemeToggle } from './theme-toggle/theme-toggle';
-import { UpdateToast } from './app-update/update-toast';
+import { ThemeToggle } from '@shared/theme-toggle/theme-toggle';
+import { UpdateToast } from '@shared/app-update/update-toast';
 
 @Component({
   selector: 'app-root',

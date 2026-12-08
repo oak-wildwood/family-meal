@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { SITE_ORIGIN } from '../site-origin';
+import { SITE_ORIGIN } from '@shared/site-origin';
 import { SharePage } from './share-page';
 
 describe('SharePage', () => {

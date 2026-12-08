@@ -1,4 +1,4 @@
-import { Ingredient, Step } from '../recipes/recipe.model';
+import { Ingredient, Step } from '@shared/recipes/recipe.model';
 import { stepIngredients } from './step-ingredients';
 
 const items = (ingredients: Ingredient[], text: string) =>

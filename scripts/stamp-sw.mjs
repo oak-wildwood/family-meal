@@ -1,5 +1,5 @@
 // Stamps the built service worker with this build's id, so each deploy is a changed
-// worker the browser installs and offers as an update (public/sw.js, src/app/app-update).
+// worker the browser installs and offers as an update (public/sw.js, src/shared/app-update).
 // Runs after `ng build` (npm run build). The id is a hash of the built file names,
 // which carry content hashes, so a build that changes nothing keeps the same id.
 import { createHash } from 'node:crypto';

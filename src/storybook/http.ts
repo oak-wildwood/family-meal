@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { NEVER, of, throwError } from 'rxjs';
-import { SUPABASE_CONFIG } from '../app/supabase-config';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 
 /** A Supabase config that points nowhere; stories answer every request themselves. */
 export const storySupabaseConfig = {

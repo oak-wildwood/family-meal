@@ -18,7 +18,7 @@ export function recipeTag(slug: string): string {
   return `recipe-${slug}`;
 }
 
-export { REFRESH_PATH } from '../../app/refresh-path';
+export { REFRESH_PATH } from '@shared/refresh-path';
 
 export interface RefreshDeps {
   supabaseUrl: string;

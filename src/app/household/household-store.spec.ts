@@ -1,8 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { AuthService } from '../auth/auth.service';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { AuthService } from '@shared/auth/auth.service';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { HouseholdError, HouseholdStore, dashboardUsersUrl } from './household-store';
 
 const SUPABASE = 'https://project.example.test';

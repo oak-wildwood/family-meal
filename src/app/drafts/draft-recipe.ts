@@ -1,5 +1,5 @@
-import { photoUrl } from '../recipes/recipe-store';
-import { Ingredient, Recipe, Step } from '../recipes/recipe.model';
+import { photoUrl } from '@shared/recipes/recipe-store';
+import { Ingredient, Recipe, Step } from '@shared/recipes/recipe.model';
 import { Draft } from './draft.model';
 
 /**

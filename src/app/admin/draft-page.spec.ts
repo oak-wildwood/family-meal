@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DraftStore } from '../drafts/draft-store';
 import { Draft, DraftContent } from '../drafts/draft.model';
-import { SITE_ORIGIN } from '../site-origin';
-import { SUPABASE_CONFIG } from '../supabase-config';
+import { SITE_ORIGIN } from '@shared/site-origin';
+import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { DraftPage } from './draft-page';
 
 const DRAFT: Draft = {

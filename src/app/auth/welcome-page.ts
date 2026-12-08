@@ -9,8 +9,8 @@ import {
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService, SignInError } from './auth.service';
-import { NO_ACCESS_PATH, SIGN_IN_PATH } from './role.guard';
+import { AuthService, SignInError } from '@shared/auth/auth.service';
+import { NO_ACCESS_PATH, SIGN_IN_PATH } from '@shared/auth/role.guard';
 
 type Step = 'checking' | 'ready' | 'failed';
 
