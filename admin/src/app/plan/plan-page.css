@@ -96,3 +96,60 @@
   padding: 0 22px;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
 }
+
+/* ---- Laptop and tablet: the planning workspace ---- */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 16px max(24px, env(safe-area-inset-right)) 32px max(24px, env(safe-area-inset-left));
+}
+
+.workspace.wide {
+  grid-template-columns: minmax(320px, 1.3fr) repeat(3, minmax(220px, 1fr));
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+.column {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.column-title {
+  margin: 0 0 10px;
+}
+
+.queue-column .body {
+  margin-top: 0;
+}
+
+.queue-column.dropping {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+.drop-hint {
+  margin: 12px 0 0;
+}
+
+.pane-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.wide-head {
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+
+.wide-head .title-row .k-pill {
+  white-space: nowrap;
+}

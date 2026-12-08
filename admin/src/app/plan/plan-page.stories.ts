@@ -80,3 +80,21 @@ export const AddMeal: Story = {
     await expect(await body.findByRole('button', { name: 'Create go-to “Nachos”' })).toBeVisible();
   },
 };
+
+/** The laptop planning workspace: the queue, Ideas, the pantry and Recently cooked. */
+export const LaptopWorkspace: Story = {
+  decorators: [withKitchen(storyKitchen)],
+  args: { layout: 'wide' },
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: { modes: { 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+  },
+};
+
+/** Tablet width: the queue and one pane beside it. */
+export const TabletSplit: Story = {
+  decorators: [withKitchen(storyKitchen)],
+  args: { layout: 'split' },
+  globals: { viewport: { value: 'tablet', isRotated: false } },
+  parameters: { chromatic: { modes: { 'light tablet': { theme: 'light', viewport: 'tablet' } } } },
+};
