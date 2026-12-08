@@ -127,14 +127,27 @@ describe('DraftsPage', () => {
     expect(el.querySelector('[role="alert"]')?.textContent).toContain("couldn't be put back");
   });
 
-  it('signs out and leaves for the recipe list', async () => {
-    const { el, auth, navigateByUrl, settle } = await render();
-    const button = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent?.trim() === 'Sign out',
+  const buttonNamed = (el: HTMLElement, name: string) =>
+    [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === name,
     )!;
-    button.click();
+
+  it('signs out from the Account sheet and leaves for the recipe list', async () => {
+    const { el, auth, navigateByUrl, settle } = await render();
+    buttonNamed(el, 'Account').click();
+    await settle();
+    buttonNamed(el, 'Sign out').click();
     await settle();
     expect(auth.signOut).toHaveBeenCalledTimes(1);
     expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
+  });
+
+  it('opens the Household page from the Account sheet', async () => {
+    const { el, navigateByUrl, settle } = await render();
+    buttonNamed(el, 'Account').click();
+    await settle();
+    buttonNamed(el, 'Household').click();
+    await settle();
+    expect(navigateByUrl).toHaveBeenCalledWith('/admin/household');
   });
 });

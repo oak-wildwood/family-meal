@@ -34,3 +34,10 @@ site_url = "http://127.0.0.1:4200"
 # signed-in user, and the write policies trust any signed-in user who owns the
 # row, so sign-ups stay off. The hosted project needs the same setting.
 enable_signup = false
+
+# The invite email links to the app's own welcome page with a one-time token hash (#101),
+# which the page verifies. The hosted project needs the same template: Authentication →
+# Emails → Invite user (docs/decisions/0007-households-and-roles.md).
+[auth.email.template.invite]
+subject = "You're invited to Family Meal"
+content_path = "./supabase/templates/invite.html"

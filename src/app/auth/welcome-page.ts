@@ -1,0 +1,109 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  PendingTasks,
+  afterNextRender,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService, SignInError } from './auth.service';
+import { NO_ACCESS_PATH, SIGN_IN_PATH } from './role.guard';
+
+type Step = 'checking' | 'ready' | 'failed';
+
+/** Shortest password the form takes; Supabase's own minimum is 6. */
+export const MIN_PASSWORD = 8;
+
+/**
+ * Where an invite email lands (#101): `/admin/welcome?token_hash=…`. It verifies the
+ * one-time token, which signs the invited person in, asks them to choose a password, then
+ * claims the invite (through the role lookup) and opens what their role allows.
+ *
+ * Reloading after the token is used still works: the session is kept, so the form shows.
+ */
+@Component({
+  selector: 'app-welcome-page',
+  imports: [RouterLink],
+  templateUrl: './welcome-page.html',
+  styleUrl: './sign-in-page.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class WelcomePage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /** `?token_hash=` from the invite email, bound by withComponentInputBinding. */
+  readonly tokenHash = input<string>(undefined, { alias: 'token_hash' });
+
+  protected readonly minLength = MIN_PASSWORD;
+  protected readonly signInPath = SIGN_IN_PATH;
+  protected readonly step = signal<Step>('checking');
+  protected readonly problem = signal<string | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly email = () => this.auth.session()?.email ?? null;
+
+  constructor() {
+    // Admin pages render in the browser only; this runs once, with the inputs bound.
+    // PendingTasks keeps the app "unstable" until the token is checked.
+    const tasks = inject(PendingTasks);
+    afterNextRender(() => void tasks.run(() => this.start()));
+  }
+
+  private async start(): Promise<void> {
+    const token = this.tokenHash();
+    if (!token) {
+      if (this.auth.signedIn()) this.step.set('ready');
+      else this.fail('Open the invite link from your email to set up your account.');
+      return;
+    }
+    try {
+      await this.auth.acceptInvite(token);
+      // The token works once: drop it from the address so a reload doesn't try it again.
+      this.location.replaceState('/admin/welcome');
+      this.step.set('ready');
+    } catch (error) {
+      this.fail(error instanceof SignInError ? error.message : 'The invite couldn’t be checked.');
+    }
+  }
+
+  private fail(message: string): void {
+    this.problem.set(message);
+    this.step.set('failed');
+  }
+
+  protected async submit(event: Event, password: string, again: string): Promise<void> {
+    event.preventDefault();
+    if (this.busy()) return;
+    if (password.length < MIN_PASSWORD) {
+      this.problem.set(`Use at least ${MIN_PASSWORD} characters.`);
+      return;
+    }
+    if (password !== again) {
+      this.problem.set('The two passwords don’t match.');
+      return;
+    }
+    this.busy.set(true);
+    this.problem.set(null);
+    try {
+      await this.auth.setPassword(password);
+      const role = await this.auth.ensureRole();
+      const target =
+        role === 'admin'
+          ? '/admin'
+          : role === 'member'
+            ? '/'
+            : `${NO_ACCESS_PATH}?reason=${role === 'none' ? 'household' : 'unchecked'}`;
+      await this.router.navigateByUrl(target, { replaceUrl: true });
+    } catch (error) {
+      this.problem.set(
+        error instanceof SignInError ? error.message : 'The password couldn’t be saved.',
+      );
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

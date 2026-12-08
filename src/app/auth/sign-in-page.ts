@@ -4,7 +4,7 @@ import { AuthService, SignInError } from './auth.service';
 import { afterSignIn } from './role.guard';
 
 /**
- * The owner's sign-in. The design leaves sign-in out of scope (#61's brief), so this
+ * Sign-in for the household. The design leaves sign-in out of scope (#61's brief), so this
  * is a plain form in the site's existing styles.
  */
 @Component({
@@ -18,7 +18,7 @@ export class SignInPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  /** The owner page that sent us here, bound from the query by withComponentInputBinding. */
+  /** The admin page that sent us here, bound from the query by withComponentInputBinding. */
   readonly next = input<string>();
 
   protected readonly busy = signal(false);

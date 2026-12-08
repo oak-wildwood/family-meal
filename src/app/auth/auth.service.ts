@@ -111,13 +111,60 @@ export class AuthService {
           { headers: await this.headers() },
         ),
       );
-      state = rows[0]?.role ?? 'none';
+      state = rows[0]?.role ?? (await this.claimInvite()) ?? 'none';
     } catch {
       state = 'unknown';
     }
     // Someone else may have signed in meanwhile; their own lookup answers for them.
     if (this.current()?.userId === userId) this.roleFound.set({ userId, state });
     return state;
+  }
+
+  /**
+   * Turns an invite for this account's verified email into a membership (#101), the first
+   * time an invited person signs in. Their role, or null when there is no invite.
+   */
+  private async claimInvite(): Promise<Role | null> {
+    return firstValueFrom(
+      this.http.post<Role | null>(
+        `${this.config.url}/rest/v1/rpc/claim_invite`,
+        {},
+        {
+          headers: await this.headers(),
+        },
+      ),
+    );
+  }
+
+  /**
+   * Signs in with the one-time token from an invite email (#101). The invite email links to
+   * `/admin/welcome?token_hash=…`, and verifying the token confirms the email and starts a
+   * session. The token works once, so a second visit to the same link fails.
+   */
+  async acceptInvite(tokenHash: string): Promise<void> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<TokenResponse>(
+          this.authUrl('verify'),
+          { type: 'invite', token_hash: tokenHash },
+          { headers: { apikey: this.config.anonKey } },
+        ),
+      );
+      this.store(toSession(res));
+    } catch (error) {
+      throw new SignInError(inviteMessage(error));
+    }
+  }
+
+  /** Sets the signed-in account's password, as an invited person's first step. */
+  async setPassword(password: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.put(this.authUrl('user'), { password }, { headers: await this.headers() }),
+      );
+    } catch (error) {
+      throw new SignInError(passwordMessage(error));
+    }
   }
 
   async signIn(email: string, password: string): Promise<void> {
@@ -248,4 +295,27 @@ function signInMessage(error: unknown): string {
     if (error.status === 0) return 'Can’t reach the server. Check your connection.';
   }
   return 'Sign-in failed. Try again.';
+}
+
+function inviteMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse && error.status === 0)
+    return 'You’re offline. Open the invite link again when you’re connected.';
+  if (error instanceof HttpErrorResponse && error.status < 500)
+    return 'This invite link has expired or was already used. Ask the household’s admin to send a new one.';
+  return 'The invite couldn’t be checked. Try the link again in a minute.';
+}
+
+function passwordMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) return 'You’re offline. Try again when you’re connected.';
+    if (error.status === 422) {
+      const detail = error.error?.msg ?? error.error?.message;
+      return typeof detail === 'string' && detail
+        ? `That password wasn’t accepted: ${detail}`
+        : 'That password wasn’t accepted. Try a longer one.';
+    }
+  }
+  if (error instanceof Error && error.message === 'Signed out')
+    return 'The invite session ended. Open the invite link again.';
+  return 'The password couldn’t be saved. Try again in a minute.';
 }

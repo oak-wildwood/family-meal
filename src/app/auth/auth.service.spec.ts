@@ -146,11 +146,26 @@ describe('AuthService', () => {
       http.verify();
     });
 
-    it('is none for an account in no household', async () => {
+    it('claims an invite when the account is in no household yet', async () => {
       const { auth, http } = setup(session(now() + 3600));
       const found = auth.ensureRole();
       await tick();
       http.expectOne(ROLE_URL).flush([]);
+      await tick();
+      const claim = http.expectOne(`${SUPABASE}/rest/v1/rpc/claim_invite`);
+      expect(claim.request.method).toBe('POST');
+      claim.flush('member');
+      expect(await found).toBe('member');
+      expect(auth.role()).toBe('member');
+    });
+
+    it('is none for an account in no household and with no invite', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const found = auth.ensureRole();
+      await tick();
+      http.expectOne(ROLE_URL).flush([]);
+      await tick();
+      http.expectOne(`${SUPABASE}/rest/v1/rpc/claim_invite`).flush(null);
       expect(await found).toBe('none');
       expect(auth.role()).toBeNull();
       expect(auth.roleState()).toBe('none');
@@ -198,6 +213,49 @@ describe('AuthService', () => {
       http.match(() => true).forEach((r) => r.flush({}));
       await out;
       expect(auth.role()).toBeNull();
+    });
+  });
+
+  describe('invites', () => {
+    it('signs in with the invite token', async () => {
+      const { auth, http } = setup();
+      const done = auth.acceptInvite('hash-1');
+      const req = http.expectOne(`${SUPABASE}/auth/v1/verify`);
+      expect(req.request.body).toEqual({ type: 'invite', token_hash: 'hash-1' });
+      req.flush(token('invited'));
+      await done;
+      expect(auth.signedIn()).toBe(true);
+    });
+
+    it('says plainly when the invite link is spent', async () => {
+      const { auth, http } = setup();
+      const done = auth.acceptInvite('old');
+      http
+        .expectOne(() => true)
+        .flush({ error_code: 'otp_expired' }, { status: 403, statusText: 'Forbidden' });
+      await expect(done).rejects.toThrow('expired or was already used');
+      expect(auth.signedIn()).toBe(false);
+    });
+
+    it('sets the password, and passes on why one was refused', async () => {
+      const { auth, http } = setup(session(now() + 3600));
+      const ok = auth.setPassword('long-enough-1');
+      await tick();
+      const req = http.expectOne(`${SUPABASE}/auth/v1/user`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ password: 'long-enough-1' });
+      req.flush({});
+      await ok;
+
+      const weak = auth.setPassword('password1');
+      await tick();
+      http
+        .expectOne(() => true)
+        .flush(
+          { code: 'weak_password', msg: 'Password is known to be weak' },
+          { status: 422, statusText: 'Unprocessable' },
+        );
+      await expect(weak).rejects.toThrow('known to be weak');
     });
   });
 });

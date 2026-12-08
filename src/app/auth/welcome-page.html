@@ -1,0 +1,61 @@
+<main class="page">
+  <a class="backlink" routerLink="/">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    All recipes
+  </a>
+
+  @switch (step()) {
+    @case ('checking') {
+      <h1 class="h title">Welcome</h1>
+      <p class="muted" role="status">Checking your invite…</p>
+    }
+    @case ('failed') {
+      <h1 class="h title">This invite didn’t work</h1>
+      <p class="error" role="alert">{{ problem() }}</p>
+      <p class="muted">Already set a password? <a [routerLink]="signInPath">Sign in</a> instead.</p>
+    }
+    @case ('ready') {
+      <h1 class="h title">Choose a password</h1>
+      <p class="muted">
+        You’re joining the household{{ email() ? ' as ' + email() : '' }}. Pick a password to sign
+        in with next time.
+      </p>
+      <form class="form" (submit)="submit($event, password.value, again.value)">
+        <label class="field">
+          <span>New password</span>
+          <input
+            #password
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            [attr.minlength]="minLength"
+            required
+          />
+        </label>
+        <label class="field">
+          <span>Type it again</span>
+          <input #again type="password" name="again" autocomplete="new-password" required />
+        </label>
+
+        @if (problem(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+
+        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+          {{ busy() ? 'Saving…' : 'Save and continue' }}
+        </button>
+      </form>
+    }
+  }
+</main>
