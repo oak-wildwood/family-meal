@@ -56,18 +56,21 @@ export class KitchenApi {
             `ingredients?select=id,name,is_staple&household_id=eq.${household.id}&order=name.asc`,
           )
         : Promise.resolve([]),
-      this.get<
-        {
-          id: string;
-          slug: string;
-          name: string;
-          tags: string[];
-          leftover_meals: number;
-          recipe_ingredients: { ingredient_id: string }[];
-        }[]
-      >(
-        'recipes?select=id,slug,name,tags,leftover_meals,recipe_ingredients(ingredient_id)&order=name.asc',
-      ),
+      // Recipes are public, so scope them to this household like its ingredients.
+      household
+        ? this.get<
+            {
+              id: string;
+              slug: string;
+              name: string;
+              tags: string[];
+              leftover_meals: number;
+              recipe_ingredients: { ingredient_id: string }[];
+            }[]
+          >(
+            `recipes?select=id,slug,name,tags,leftover_meals,recipe_ingredients(ingredient_id)&household_id=eq.${household.id}&order=name.asc`,
+          )
+        : Promise.resolve([]),
       this.get<
         {
           id: string;

@@ -463,7 +463,8 @@ export class KitchenStore {
           refusedOne = true;
           console.error('A kitchen change was refused', op, error);
         }
-        this.outbox.update((o) => o.slice(1));
+        // By identity: if the user switched mid-send, the outbox is now someone else's.
+        this.outbox.update((o) => (o[0] === op ? o.slice(1) : o));
         this.persist();
       }
     } finally {

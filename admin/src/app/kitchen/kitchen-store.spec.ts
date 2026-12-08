@@ -42,14 +42,16 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 describe('KitchenStore', () => {
   let api: FakeApi;
   let store: KitchenStore;
+  let session: ReturnType<typeof signal<{ userId: string }>>;
 
   beforeEach(async () => {
     localStorage.clear();
+    session = signal({ userId: 'u1' });
     api = new FakeApi();
     TestBed.configureTestingModule({
       providers: [
         { provide: KitchenApi, useValue: api },
-        { provide: AuthService, useValue: { session: signal({ userId: 'u1' }) } },
+        { provide: AuthService, useValue: { session } },
       ],
     });
     store = TestBed.inject(KitchenStore);
@@ -105,6 +107,28 @@ describe('KitchenStore', () => {
     finish(structuredClone(base));
     await loading;
     expect(store.kitchen().groceries.map((g) => g.name)).toEqual(['Bagels']);
+  });
+
+  it('keeps the next user’s waiting change when the user switches mid-send', async () => {
+    const theirs: KitchenOp = { method: 'DELETE', path: 'grocery_items?id=eq.x' };
+    localStorage.setItem(
+      'family-meal.kitchen.v1.u2',
+      JSON.stringify({ kitchen: base, outbox: [theirs] }),
+    );
+    let finish!: () => void;
+    const send = api.send.bind(api);
+    api.send = (op) =>
+      op.path === 'grocery_items' && op.method === 'POST'
+        ? new Promise<void>((r) => (finish = r))
+        : send(op);
+    store.addGrocery('Bagels');
+    await settle();
+    session.set({ userId: 'u2' });
+    void store.load();
+    finish();
+    await settle();
+    await settle();
+    expect(api.sent).toContainEqual(theirs);
   });
 
   it('ticking a plan line marks it Have in the pantry', async () => {
