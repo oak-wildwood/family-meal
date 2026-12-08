@@ -19,7 +19,8 @@
     "image:strip": "node scripts/strip-jpeg-metadata.mjs",
     "verify": "npm run test:ci && npm run build && npm run recipe:check:all",
     "storybook": "ng run family-meal:storybook",
-    "build-storybook": "ng run family-meal:build-storybook"
+    "build-storybook": "ng run family-meal:build-storybook",
+    "supabase:config": "SUPABASE_AUTH_SITE_URL=https://family-meal-ten.vercel.app supabase config push"
   },
   "private": true,
   "packageManager": "npm@11.21.0",

@@ -17,16 +17,25 @@ only what the public sees from their next visit.
 ## One-time setup on the hosted project
 
 The invite email must link to the site's own Welcome page, which verifies the one-time token.
-The local stack gets this from `supabase/config.toml`. The hosted project needs it set by hand:
+`supabase/config.toml` declares that template (`supabase/templates/invite.html`) and the Site
+URL, and one command sends them to the hosted project. From the repo, on the machine where
+`supabase link` was run:
 
-- **Authentication → URL Configuration → Site URL**: the production site,
-  `https://family-meal-ten.vercel.app`.
-- **Authentication → Emails → Invite user**: replace the link in the message body with the one
-  in `supabase/templates/invite.html`:
+    npm run supabase:config
 
-  ```html
-  <a href="{{ .SiteURL }}/admin/welcome?token_hash={{ .TokenHash }}&type=invite">Accept the invite</a>
-  ```
+It shows what will change and asks before writing anything (the default is no). Expect:
+
+- **Site URL**: the production site, `https://family-meal-ten.vercel.app`. The script sets it
+  through `SUPABASE_AUTH_SITE_URL`, so the hosted project never gets the file's localhost value.
+- **Invite email**: the subject and the body from `supabase/templates/invite.html`.
+- Possibly **sign-ups off** and a **5 MiB upload limit**, if the hosted project still has
+  Supabase's defaults. Both match what the app expects.
+
+The CLI (3.x) says settings the file doesn't declare, such as redirect URLs, SMTP and rate
+limits, keep their hosted values. To see the list without being asked anything, run
+`SUPABASE_AUTH_SITE_URL=https://family-meal-ten.vercel.app supabase config diff` first. If it
+lists settings beyond the ones above, answer no and add their hosted values to `config.toml`
+(or ask) before pushing. Run the push again whenever the template changes.
 
 The default template sends people through Supabase's own redirect instead, which lands on the
 home page signed in but without a password, so they couldn't sign in again later.
