@@ -1,0 +1,123 @@
+<header class="k-screen-head page">
+  <div class="title-row">
+    <h1 class="h">Groceries</h1>
+    @if (ready() && list().toBuy) {
+      <button type="button" class="k-pill icon-pill" (click)="copy()">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+        </svg>
+        Copy
+      </button>
+    }
+  </div>
+  <p class="summary">{{ ready() ? summary() : 'Loading…' }}</p>
+  <p class="sr-only" role="status">
+    @switch (copied()) {
+      @case ('copied') {
+        Copied {{ list().toBuy }} items
+      }
+      @case ('failed') {
+        Couldn’t copy the list
+      }
+    }
+  </p>
+</header>
+
+<div class="body page">
+  @if (copied(); as result) {
+    <p class="toast" aria-hidden="true">
+      {{
+        result === 'copied'
+          ? 'Copied ' + list().toBuy + ' items as plain text'
+          : 'Couldn’t copy the list'
+      }}
+    </p>
+  }
+  @if (offline()) {
+    <div class="k-notice offline" role="status">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path
+          d="M2 8.5a15 15 0 0 1 4-2.6M10 5.1A15 15 0 0 1 22 8.5M5 12.5a10 10 0 0 1 5-2.4M15.5 10.6A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"
+        />
+      </svg>
+      <span>You are offline. Ticks are saved here and sync when you reconnect.</span>
+    </div>
+  }
+  @if (store.sync() === 'failed') {
+    <p class="k-notice" role="alert">
+      A change didn’t save, so the list was reloaded.
+      <button type="button" class="link" (click)="store.clearFailure()">OK</button>
+    </p>
+  }
+
+  @if (!ready()) {
+    <p class="k-muted" role="status">Loading the list…</p>
+  } @else {
+    @for (group of list().sections; track group.section) {
+      <section>
+        <h2 class="k-label">{{ group.section }}</h2>
+        <ul class="card">
+          @for (line of group.lines; track line.key) {
+            <li>
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: line }" />
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="all-done">
+        <h2 class="h">{{ list().ticked.length ? 'All ticked' : 'Nothing to buy' }}</h2>
+        <p class="k-muted">
+          Items show up here when the plan needs them or the pantry runs low. Add anything else
+          below.
+        </p>
+      </div>
+    }
+
+    @if (list().ticked.length) {
+      <section class="ticked">
+        <div class="ticked-head">
+          <h2 class="k-label">Ticked</h2>
+          <button type="button" class="link" (click)="store.clearTicked()">Clear ticked</button>
+        </div>
+        <ul class="plain">
+          @for (line of list().ticked; track line.key) {
+            <li>
+              <ng-container *ngTemplateOutlet="row; context: { $implicit: line }" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (canShare && list().toBuy) {
+      <button type="button" class="btn btn-ghost share" (click)="share()">Share the list</button>
+    }
+  }
+</div>
+
+<form class="quick-add" (submit)="$event.preventDefault(); add(item)">
+  <label class="field">
+    <span class="sr-only">Add an item</span>
+    <input #item type="text" placeholder="Add an item" autocomplete="off" enterkeyhint="done" />
+  </label>
+  <button type="submit" class="go" aria-label="Add item">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+  </button>
+</form>
+
+<ng-template #row let-line>
+  <button type="button" class="line" [attr.aria-pressed]="line.ticked" (click)="toggle(line)">
+    <span class="box" aria-hidden="true">
+      @if (line.ticked) {
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      }
+    </span>
+    <span class="words">
+      <span class="name">{{ capitalize(line.name) }}</span>
+      @if (line.why && !line.ticked) {
+        <span class="why">{{ line.why }}</span>
+      }
+    </span>
+  </button>
+</ng-template>

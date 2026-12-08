@@ -23,6 +23,7 @@ export interface Tab {
 export const TABS: Tab[] = [
   { label: 'Plan', path: '/admin/plan', icon: 'plan' },
   { label: 'Pantry', path: '/admin/pantry', icon: 'pantry' },
+  { label: 'Groceries', path: '/admin/groceries', icon: 'groceries' },
   { label: 'Recipes', path: '/admin/recipes', icon: 'recipes' },
 ];
 
