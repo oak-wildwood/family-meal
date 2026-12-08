@@ -28,12 +28,14 @@ It shows what will change and asks before writing anything (the default is no). 
 - **Site URL**: the production site, `https://family-meal-ten.vercel.app`. The script sets it
   through `SUPABASE_AUTH_SITE_URL`, so the hosted project never gets the file's localhost value.
 - **Invite email**: the subject and the body from `supabase/templates/invite.html`.
-- Possibly **sign-ups off** and a **5 MB upload limit**, if the hosted project still has
+- Possibly **sign-ups off** and a **5 MiB upload limit**, if the hosted project still has
   Supabase's defaults. Both match what the app expects.
 
-Settings the file doesn't declare, such as redirect URLs, SMTP and rate limits, keep their hosted
-values. If the list shows anything else, answer no and ask before pushing. Run it again
-whenever the template changes.
+The CLI (3.x) says settings the file doesn't declare, such as redirect URLs, SMTP and rate
+limits, keep their hosted values. To see the list without being asked anything, run
+`SUPABASE_AUTH_SITE_URL=https://family-meal-ten.vercel.app supabase config diff` first. If it
+lists settings beyond the ones above, answer no and add their hosted values to `config.toml`
+(or ask) before pushing. Run the push again whenever the template changes.
 
 The default template sends people through Supabase's own redirect instead, which lands on the
 home page signed in but without a password, so they couldn't sign in again later.
