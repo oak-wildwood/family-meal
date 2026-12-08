@@ -1,12 +1,12 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
 import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsPage, UNDO_MS } from './drafts-page';
-import { KitchenStore } from '../kitchen/kitchen-store';
-import { EMPTY_KITCHEN, PlanRecipe } from '../kitchen/kitchen.model';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { RecipeStore, RecipeSummaryRow } from '@shared/recipes/recipe-store';
 
 const SUMMARY: DraftSummary = {
   id: 'draft-1',
@@ -37,16 +37,16 @@ describe('DraftsPage', () => {
     };
   });
 
-  const SOUP: PlanRecipe = {
-    id: 'recipe-1',
+  const SOUP: RecipeSummaryRow = {
     slug: 'test-lentil-soup',
     name: 'Test Lentil Soup',
     tags: [],
-    leftoverMeals: 0,
-    ingredientIds: [],
+    total_minutes: 30,
+    recipe_ingredients: [],
   };
+  const LIST_URL = 'https://db.example.test/rest/v1/recipes';
 
-  async function render(opts: { embedded?: boolean; recipes?: PlanRecipe[] } = {}) {
+  async function render(opts: { embedded?: boolean; recipes?: RecipeSummaryRow[] } = {}) {
     let drafts = [SUMMARY];
     const store = {
       list: vi.fn(async () => drafts),
@@ -65,10 +65,9 @@ describe('DraftsPage', () => {
         provideRouter([]),
         { provide: DraftStore, useValue: store },
         { provide: AuthService, useValue: auth },
-        {
-          provide: KitchenStore,
-          useValue: { kitchen: signal({ ...EMPTY_KITCHEN, recipes: opts.recipes ?? [] }) },
-        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: RecipeStore, useValue: { listRequest: () => ({ url: LIST_URL }) } },
       ],
     });
     const router = TestBed.inject(Router);
@@ -76,6 +75,10 @@ describe('DraftsPage', () => {
     const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(DraftsPage);
     if (opts.embedded) fixture.componentRef.setInput('embedded', true);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    if (opts.embedded) http.expectOne(LIST_URL).flush(opts.recipes ?? []);
+    else http.expectNone(LIST_URL);
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
