@@ -21,7 +21,7 @@
   </header>
 }
 
-<div class="body" [class.page]="!embedded()">
+<div class="body" [class.page]="!embedded()" [class.embedded]="embedded()">
   <label class="k-field">
     <span class="sr-only">Search all recipes</span>
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -128,7 +128,12 @@
 </div>
 
 <ng-template #item let-row>
-  <li class="row">
+  <li
+    class="row"
+    [class.draggable]="embedded()"
+    [attr.draggable]="embedded() ? 'true' : null"
+    (dragstart)="dragStart($event, row)"
+  >
     <span class="text">
       <span class="name">{{ row.name }}</span>
       <span class="k-muted k-small">{{ row.line }}</span>

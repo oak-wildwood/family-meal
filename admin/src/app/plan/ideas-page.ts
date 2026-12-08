@@ -7,6 +7,9 @@ import { lastHad } from '../kitchen/plan';
 import { capitalize, lastHadLine, lastHadWords } from '../kitchen/relative-time';
 import { SyncNote } from '../kitchen/sync-note';
 
+/** The drag data type for a meal dragged from Ideas onto the queue. */
+export const MEAL_DRAG_TYPE = 'application/x-family-meal';
+
 type Filter = 'all' | 'stale' | 'goTos' | `tag:${string}`;
 
 interface IdeaRow {
@@ -117,6 +120,14 @@ export class IdeasPage {
   protected add(row: IdeaRow): void {
     this.store.addMeal(row.ref);
     this.added.update((keys) => [...keys, row.key]);
+  }
+
+  /** In the laptop workspace, a row can be dragged onto the queue (see PlanPage). */
+  protected dragStart(event: DragEvent, row: IdeaRow): void {
+    if (!this.embedded() || !event.dataTransfer) return;
+    event.dataTransfer.setData(MEAL_DRAG_TYPE, JSON.stringify(row.ref));
+    event.dataTransfer.setData('text/plain', row.name);
+    event.dataTransfer.effectAllowed = 'copy';
   }
 
   protected toggleShelf(row: IdeaRow): void {
