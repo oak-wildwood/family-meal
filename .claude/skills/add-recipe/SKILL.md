@@ -22,7 +22,7 @@ Done when you hold the title, servings, times, every ingredient line, every step
 
 ## 2. Write `public/recipes/<slug>.json`
 
-The schema is `Recipe` in `src/app/recipes/recipe.model.ts`; the seed recipe in the same folder
+The schema is `Recipe` in `src/shared/recipes/recipe.model.ts`; the seed recipe in the same folder
 is a worked example. Pick the slug as kebab-case of the name; it is **permanent** once
 deployed, so check `public/recipes/index.json` and choose one that's free.
 

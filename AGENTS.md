@@ -119,7 +119,7 @@ A scheduled cloud session raises how closely the import and refine screens (#61)
 design boards, one kept change at a time, and lands each night's work as one PR. Its prompt is
 `docs/hill-climb/nightly.md`. `node scripts/hill/score.mjs` scores the Storybook stories against
 the boards in `docs/design/import-refine/`, and `node scripts/hill/guard.mjs` keeps it inside
-`src/app/import/`. Neither script, nor the boards, may be changed by the climb itself.
+`admin/src/app/import/`. Neither script, nor the boards, may be changed by the climb itself.
 
 ## Working in this repo
 
@@ -131,6 +131,17 @@ That starts the built SSR server and checks the JSON-LD in the raw HTML of every
 (`npm run recipe:check -- <slug>` for one). Add `-- --local` to read from the local Supabase stack.
 
 The spike pages on the `gh-pages` branch stay until issue #1 is closed. Don't touch that branch.
+
+### Two apps (ADR 0008)
+
+The public recipe site is the SSR app in `src/app/`. The household app (drafts, import,
+editing, the household, the plan, the pantry and groceries) is a client-only app in
+`admin/src/app/`, built into the site's output at `/admin/` and served from the same origin.
+`npm start` serves the site; `npm run start:admin` serves the household app on port 4300 and
+proxies `/api` to the site's dev server. `npm run build` builds both. A link between the two
+apps is a full page load (`href`, or the admin app's `leaveApp` fallback route), never a router
+navigation. Each app has its own manifest and service worker; the share target is the admin
+app's.
 
 ### Storybook
 

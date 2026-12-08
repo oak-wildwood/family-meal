@@ -1,0 +1,153 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { AuthService } from '@shared/auth/auth.service';
+import { DraftRow, DraftStore } from '../drafts/draft-store';
+import { DraftSummary } from '@shared/drafts/draft.model';
+import { DraftsPage, UNDO_MS } from './drafts-page';
+
+const SUMMARY: DraftSummary = {
+  id: 'draft-1',
+  name: 'Test Soup',
+  sourceKind: 'pasted',
+  sourceUrl: null,
+  createdAt: '2026-11-29T10:00:00Z',
+  progress: {
+    copied: [],
+    empty: [],
+    toConfirm: [],
+    gaps: [],
+    left: 0,
+    canPublish: true,
+    blockedReason: null,
+  },
+};
+const ROW = { id: 'draft-1' } as DraftRow;
+
+describe('DraftsPage', () => {
+  beforeAll(() => {
+    // jsdom has no <dialog> behavior.
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.open = false;
+    };
+  });
+
+  async function render() {
+    let drafts = [SUMMARY];
+    const store = {
+      list: vi.fn(async () => drafts),
+      delete: vi.fn(async () => {
+        drafts = [];
+        return ROW;
+      }),
+      restore: vi.fn(async () => {
+        drafts = [SUMMARY];
+      }),
+    };
+    const auth = { signOut: vi.fn(async () => undefined) };
+    TestBed.configureTestingModule({
+      imports: [DraftsPage],
+      providers: [
+        provideRouter([]),
+        { provide: DraftStore, useValue: store },
+        { provide: AuthService, useValue: auth },
+      ],
+    });
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateByUrl = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(DraftsPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const settle = async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { fixture, el, store, auth, navigate, navigateByUrl, settle };
+  }
+
+  it('opens a draft for review', async () => {
+    const { el, navigate } = await render();
+    el.querySelector<HTMLButtonElement>('.draft-link')!.click();
+    expect(navigate).toHaveBeenCalledWith(['/admin/drafts', 'draft-1']);
+  });
+
+  it('deletes from the ⋯ menu without asking, and puts the draft back on Undo', async () => {
+    const { el, store, settle } = await render();
+    el.querySelector<HTMLButtonElement>('[aria-label="More for Test Soup"]')!.click();
+    await settle();
+    const menu = el.querySelector('dialog')!;
+    expect(menu.open).toBe(true);
+    menu.querySelector<HTMLButtonElement>('.btn')!.click();
+    await settle();
+    expect(store.delete).toHaveBeenCalledWith('draft-1');
+    expect(el.querySelector('.draft-link')).toBeNull();
+    expect(el.querySelector('.toast')?.textContent).toContain('Deleted Test Soup');
+
+    el.querySelector<HTMLButtonElement>('.toast button')!.click();
+    await settle();
+    expect(store.restore).toHaveBeenCalledWith(ROW);
+    expect(el.querySelector('.draft-link')).not.toBeNull();
+  });
+
+  it('takes the undo away after a while', async () => {
+    const { fixture, el, settle } = await render();
+    vi.useFakeTimers();
+    try {
+      const flush = async (ms = 0) => {
+        await vi.advanceTimersByTimeAsync(ms);
+        fixture.detectChanges();
+      };
+      el.querySelector<HTMLButtonElement>('[aria-label="More for Test Soup"]')!.click();
+      await flush();
+      el.querySelector('dialog')!.querySelector<HTMLButtonElement>('.btn')!.click();
+      await flush();
+      expect(el.querySelector('.toast')).not.toBeNull();
+      await flush(UNDO_MS);
+      expect(el.querySelector('.toast')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+    await settle();
+  });
+
+  it('says so when the undo fails, even though the list reloads', async () => {
+    const { el, store, settle } = await render();
+    store.restore.mockRejectedValueOnce(new Error('offline'));
+    el.querySelector<HTMLButtonElement>('[aria-label="More for Test Soup"]')!.click();
+    await settle();
+    el.querySelector('dialog')!.querySelector<HTMLButtonElement>('.btn')!.click();
+    await settle();
+    el.querySelector<HTMLButtonElement>('.toast button')!.click();
+    await settle();
+    expect(store.list).toHaveBeenCalledTimes(2);
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain("couldn't be put back");
+  });
+
+  const buttonNamed = (el: HTMLElement, name: string) =>
+    [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+
+  it('signs out from the Account sheet and leaves for the recipe list', async () => {
+    const { el, auth, navigateByUrl, settle } = await render();
+    buttonNamed(el, 'Account').click();
+    await settle();
+    buttonNamed(el, 'Sign out').click();
+    await settle();
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+    expect(navigateByUrl).toHaveBeenCalledWith('/', { replaceUrl: true });
+  });
+
+  it('opens the Household page from the Account sheet', async () => {
+    const { el, navigateByUrl, settle } = await render();
+    buttonNamed(el, 'Account').click();
+    await settle();
+    buttonNamed(el, 'Household').click();
+    await settle();
+    expect(navigateByUrl).toHaveBeenCalledWith('/admin/household');
+  });
+});

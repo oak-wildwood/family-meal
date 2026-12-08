@@ -19,7 +19,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 
 const ALLOWED = [
-  /^src\/app\/import\//, // the import and refine screens and their stories
+  /^admin\/src\/app\/import\//, // the import and refine screens and their stories
   /^src\/storybook\/import-[\w-]+\.ts$/, // invented fixtures for those stories
 ];
 const FLYTRAP_CAP = 100_000; // characters of diff Flytrap will review

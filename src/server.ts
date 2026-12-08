@@ -163,6 +163,13 @@ app.use(
   }),
 );
 
+// The household app (ADR 0008) is static and client-only: every /admin/ page is its
+// index.html. On Vercel, vercel.json does this; here it is for running the build locally.
+app.get(/^\/admin(\/.*)?$/, (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(join(browserDistFolder, 'admin', 'index.html'));
+});
+
 app.use((req, res, next) => {
   // Cache tags let publishing clear a recipe's cached pages (server/cache/page-cache.ts).
   const tags = cacheTagsFor(req.path);

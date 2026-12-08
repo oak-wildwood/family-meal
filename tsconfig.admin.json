@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/admin",
+    "types": ["node"]
+  },
+  "include": ["admin/src/**/*.ts", "src/shared/**/*.ts"],
+  "exclude": ["**/*.spec.ts", "**/*.stories.ts"]
+}

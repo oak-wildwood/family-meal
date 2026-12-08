@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/admin-spec",
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["admin/src/**/*.d.ts", "admin/src/**/*.spec.ts"]
+}

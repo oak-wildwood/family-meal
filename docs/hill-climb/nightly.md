@@ -17,7 +17,7 @@ and report through outputs, and a story for each state. Fetching, Supabase, auth
 saving belong to #61's feature work, not to you. A component you write should be easy for that
 work to wire up later; the next paragraph says how to shape its inputs.
 
-When `src/app/drafts/draft.model.ts` exists on `main`, it is the contract: type every component
+When `src/shared/drafts/draft.model.ts` exists on `main`, it is the contract: type every component
 input with its shapes (`Draft`, `DraftContent`, `DraftIngredient`, `DraftStep`, `DraftSummary`,
 `DraftProgress`) and use `draftProgress()` for the summary and the Publish reason, rather than
 inventing parallel types. Import them; never edit that file (it is outside the fence). Wiring the
@@ -28,7 +28,7 @@ shaped like the data the brief describes.
 
 `node scripts/hill/guard.mjs` fails if the branch touches anything except:
 
-- `src/app/import/**` (components, their styles, their `*.stories.ts`, their specs)
+- `admin/src/app/import/**` (components, their styles, their `*.stories.ts`, their specs)
 - `src/storybook/import-*.ts` (invented fixtures for those stories)
 
 So you never edit the scorer, the boards, `fm.css`, `.storybook/`, AGENTS.md, the workflows,
@@ -89,7 +89,7 @@ Then:
       `/tmp/hill-base.json`. If the guard fails only because the diff is over its size limit,
       the night's PR is full: discard this change as for `REJECT` and stop trying (step 4). Don't
       shrink code to make room, and don't keep the change for a second PR tonight.
-      `REJECT`: discard the change (`git checkout -- . && git clean -fd src/app/import
+      `REJECT`: discard the change (`git checkout -- . && git clean -fd admin/src/app/import
 src/storybook`) and note what you tried so you don't repeat it.
 4. Stop trying when any of these happens:
    - 60 tries tonight, or 6 hours since you started;

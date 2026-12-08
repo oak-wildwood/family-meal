@@ -26,21 +26,14 @@
                 "ignore": ["recipes/**"]
               }
             ],
-            "styles": [
-              "node_modules/@fontsource-variable/newsreader/opsz.css",
-              "src/styles.css"
-            ],
+            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "ssr": {
               "entry": "src/server.ts"
             },
             "security": {
-              "allowedHosts": [
-                "family-meal-ten.vercel.app",
-                "localhost",
-                "127.0.0.1"
-              ]
+              "allowedHosts": ["family-meal-ten.vercel.app", "localhost", "127.0.0.1"]
             }
           },
           "configurations": {
@@ -99,6 +92,76 @@
             "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"],
             "outputDir": "storybook-static",
             "statsJson": true
+          }
+        }
+      }
+    },
+    "admin": {
+      "projectType": "application",
+      "schematics": {},
+      "root": "admin",
+      "sourceRoot": "admin/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/admin",
+            "browser": "admin/src/main.ts",
+            "index": "admin/src/index.html",
+            "tsConfig": "tsconfig.admin.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "admin/public"
+              }
+            ],
+            "styles": ["node_modules/@fontsource-variable/newsreader/opsz.css", "src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4300,
+            "proxyConfig": "admin/proxy.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "admin:build:production"
+            },
+            "development": {
+              "buildTarget": "admin:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.admin.spec.json"
           }
         }
       }

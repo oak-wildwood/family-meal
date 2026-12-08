@@ -1,4 +1,4 @@
-import { splitStepTitle } from '../../app/drafts/step-title';
+import { splitStepTitle } from '@shared/drafts/step-title';
 import { splitIngredientLine } from './ingredient-line';
 import { ImportedRecipe } from './recipe-ld';
 

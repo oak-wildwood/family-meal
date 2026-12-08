@@ -18,7 +18,7 @@
   </a>
   <a class="wordmark h" routerLink="/"><app-logo [size]="28" />Family Meal</a>
   @if (canEdit()) {
-    <a class="btn btn-ghost edit" [routerLink]="['/admin/recipes', r.slug, 'edit']">
+    <a class="btn btn-ghost edit" href="/admin/recipes/{{ r.slug }}/edit">
       <svg
         width="18"
         height="18"
