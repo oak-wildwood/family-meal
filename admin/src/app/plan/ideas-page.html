@@ -1,0 +1,157 @@
+@if (!embedded()) {
+  <header class="k-screen-head page">
+    <a class="backlink" routerLink="/admin/plan">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      Plan
+    </a>
+    <div class="title-row"><h1 class="h">Ideas</h1></div>
+    <p class="summary">Pick dinners for the plan</p>
+    <app-sync-note />
+  </header>
+}
+
+<div class="body" [class.page]="!embedded()">
+  <label class="k-field">
+    <span class="sr-only">Search all recipes</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+    <input
+      #search
+      type="search"
+      placeholder="Search all recipes"
+      autocomplete="off"
+      (input)="query.set(search.value)"
+    />
+  </label>
+
+  <div class="chips" role="group" aria-label="Filter">
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="filter() === 'stale'"
+      (click)="setFilter('stale')"
+    >
+      Not had in a while
+    </button>
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="filter() === 'goTos'"
+      (click)="setFilter('goTos')"
+    >
+      Go-tos
+    </button>
+    @for (tag of tags(); track tag) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="filter() === 'tag:' + tag"
+        (click)="setFilter('tag:' + tag)"
+      >
+        {{ tagLabel(tag) }}
+      </button>
+    }
+  </div>
+
+  @if (!ready()) {
+    <p class="k-muted" role="status">Loading ideas…</p>
+  } @else {
+    @if (filter() !== 'goTos') {
+      <h2 class="k-label">{{ query().trim() ? 'Recipes' : 'Recipes on the shelf' }}</h2>
+      @if (recipes().length) {
+        <ul class="rows">
+          @for (row of recipes(); track row.key) {
+            <ng-container *ngTemplateOutlet="item; context: { $implicit: row }" />
+          }
+        </ul>
+      } @else {
+        <p class="k-muted">
+          {{
+            query().trim()
+              ? 'No recipe matches “' + query().trim() + '”.'
+              : 'Nothing on the shelf yet. Search for a recipe and keep it in Ideas.'
+          }}
+        </p>
+      }
+    }
+    @if (goTos().length || filter() === 'goTos') {
+      <h2 class="k-label">Go-tos</h2>
+      <ul class="rows">
+        @for (row of goTos(); track row.key) {
+          <ng-container *ngTemplateOutlet="item; context: { $implicit: row }" />
+        }
+      </ul>
+    }
+    @if (creating()) {
+      <form
+        class="new-go-to"
+        (submit)="$event.preventDefault(); createGoTo(name.value, note.value, items.value)"
+      >
+        <h2 class="h">New go-to</h2>
+        <label class="k-field"
+          ><span class="sr-only">Name</span
+          ><input #name placeholder="Name, like Pizza night" required
+        /></label>
+        <label class="k-field"
+          ><span class="sr-only">Note</span
+          ><input #note placeholder="Note (optional), like frozen wontons"
+        /></label>
+        <label class="k-field">
+          <span class="sr-only">Grocery items it needs, separated by commas</span>
+          <input #items placeholder="Needs (optional): pizza dough, mozzarella" />
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" (click)="creating.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save go-to</button>
+        </div>
+      </form>
+    } @else {
+      <button type="button" class="btn btn-ghost new" (click)="creating.set(true)">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        New go-to
+      </button>
+    }
+  }
+</div>
+
+<ng-template #item let-row>
+  <li class="row">
+    <span class="text">
+      <span class="name">{{ row.name }}</span>
+      <span class="k-muted k-small">{{ row.line }}</span>
+    </span>
+    @if (row.key.startsWith('r:')) {
+      <button
+        type="button"
+        class="shelf"
+        [attr.aria-pressed]="row.onShelf"
+        [attr.aria-label]="
+          (row.onShelf ? 'Take off the Ideas shelf: ' : 'Keep in Ideas: ') + row.name
+        "
+        (click)="toggleShelf(row)"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+      </button>
+    }
+    @if (added().includes(row.key)) {
+      <span class="done">Added</span>
+    } @else {
+      <button type="button" class="k-pill" (click)="add(row)">
+        Add<span class="sr-only"> {{ row.name }} to the plan</span>
+      </button>
+    }
+  </li>
+</ng-template>

@@ -64,6 +64,17 @@ export const routes: Routes = [
         title: 'Plan · Family Meal',
       },
       {
+        path: 'plan/ideas',
+        loadComponent: () => import('./plan/ideas-page').then((m) => m.IdeasPage),
+        canActivate: [adminGuard],
+        title: 'Ideas · Family Meal',
+      },
+      {
+        path: 'plan/history',
+        loadComponent: () => import('./plan/history-page').then((m) => m.HistoryPage),
+        title: 'History · Family Meal',
+      },
+      {
         path: 'recipes',
         loadComponent: () => import('./pages/drafts-page').then((m) => m.DraftsPage),
         canActivate: [adminGuard],
