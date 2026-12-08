@@ -44,7 +44,7 @@
     </ul>
   }
 
-  <main class="main">
+  <main class="main" (click)="onPageTap($event)">
     <div class="step-copy" aria-live="polite">
       <p class="label">Step {{ index() + 1 }}{{ s.title ? ' · ' + s.title : '' }}</p>
       <p class="text">{{ s.text }}</p>

@@ -75,6 +75,31 @@ describe('CookMode', () => {
     expect(el.querySelector('.counter')!.textContent).toContain('2 of 3');
   });
 
+  it('pages on a tap in the step area: left third back, the rest forward', async () => {
+    const main = el.querySelector<HTMLElement>('.main')!;
+    main.getBoundingClientRect = () => ({ left: 0, width: 360 }) as DOMRect;
+    const tap = async (target: Element, clientX: number) => {
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX }));
+      await settle();
+    };
+    const counter = () => el.querySelector('.counter')!.textContent;
+
+    await tap(el.querySelector('.text')!, 300);
+    expect(counter()).toContain('2 of 3');
+    await tap(el.querySelector('.text')!, 60);
+    expect(counter()).toContain('1 of 3');
+    // The step's own controls keep their meaning.
+    await tap(button('All ingredients'), 300);
+    expect(counter()).toContain('1 of 3');
+    await tap(el.querySelector('.text')!, 300);
+    await tap(el.querySelector('.timer')!, 300);
+    expect(counter()).toContain('2 of 3');
+    // A stray tap on the last step stays put; Finish leaves.
+    await tap(el.querySelector('.text')!, 300);
+    await tap(el.querySelector('.text')!, 300);
+    expect(counter()).toContain('3 of 3');
+  });
+
   it('runs a step timer that keeps going on other steps', async () => {
     button('Next').click();
     await settle();
