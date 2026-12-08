@@ -13,3 +13,4 @@ status changed.
 | [0005](0005-import-runs-in-the-ssr-server.md) | Importing a recipe runs in the SSR server; drafts live in Postgres | Accepted |
 | [0006](0006-production-stays-on-vercel.md) | Production stays on Vercel; Kubernetes is local practice | Accepted |
 | [0007](0007-households-and-roles.md) | Households and roles: admin, member and public viewer | Accepted |
+| [0008](0008-admin-is-its-own-app.md) | The household app is its own Angular app, served under /admin on the same site | Proposed |
