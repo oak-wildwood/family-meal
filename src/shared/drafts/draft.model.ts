@@ -6,7 +6,8 @@
 
 /** Where a draft came from. Only a Claude card may mark a step "I wrote this myself". */
 /** 'recipe' is an edit of a published recipe (#28), opened with `edit_recipe`. */
-export type SourceKind = 'site' | 'claude-card' | 'pasted' | 'recipe';
+/** 'go-to' is a go-to being made into a recipe, opened with `promote_go_to`. */
+export type SourceKind = 'site' | 'claude-card' | 'pasted' | 'recipe' | 'go-to';
 
 /** One ingredient line, split the way the recipe page and the JSON-LD need it. */
 export interface DraftIngredient {

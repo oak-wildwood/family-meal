@@ -7,6 +7,7 @@ import { domainOf } from './import-link/import-link.model';
 export function sourceLabel(kind: SourceKind, url: string | null): string {
   if (kind === 'claude-card') return 'Recipe card from Claude';
   if (kind === 'recipe') return 'Published recipe';
+  if (kind === 'go-to') return 'Go-to';
   if (kind === 'pasted' || !url) return 'Pasted text';
   return domainOf(url);
 }

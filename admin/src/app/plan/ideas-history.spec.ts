@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { DraftStore } from '../drafts/draft-store';
 import { KitchenStore } from '../kitchen/kitchen-store';
 import {
   STORY_NOW,
@@ -7,7 +9,7 @@ import {
   storyKitchen,
 } from '../../../../src/storybook/kitchen-fixtures';
 import { HistoryPage } from './history-page';
-import { IdeasPage } from './ideas-page';
+import { IdeasPage, promoteProblem } from './ideas-page';
 
 async function setUp(role: 'admin' | 'member' = 'admin') {
   localStorage.clear();
@@ -60,6 +62,67 @@ describe('IdeasPage', () => {
       'Sheet-pan gnocchi',
       'Chicken curry',
     ]);
+  });
+});
+
+describe('IdeasPage, making a go-to a recipe', () => {
+  async function render(promoteGoTo: (id: string) => Promise<string>) {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        ...kitchenProviders(storyKitchen),
+        { provide: DraftStore, useValue: { promoteGoTo } },
+      ],
+    });
+    await TestBed.inject(KitchenStore).load();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(IdeasPage);
+    fixture.componentRef.setInput('now', STORY_NOW);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector<HTMLButtonElement>(
+      'button[aria-label="Make a recipe from Pizza night"]',
+    )!;
+    return { fixture, el, button, navigate };
+  }
+
+  it('offers it on go-tos only', async () => {
+    const { el } = await render(async () => 'draft-1');
+    expect(el.querySelectorAll('.promote').length).toBe(3);
+  });
+
+  it('opens the draft made from the go-to', async () => {
+    const promote = vi.fn(async () => 'draft-1');
+    const { fixture, button, navigate } = await render(promote);
+    button.click();
+    await fixture.whenStable();
+    expect(promote).toHaveBeenCalledWith('pizza');
+    expect(navigate).toHaveBeenCalledWith(['/admin/drafts', 'draft-1']);
+  });
+
+  it('says so when the draft could not be opened', async () => {
+    const { fixture, el, button, navigate } = await render(async () => {
+      throw new HttpErrorResponse({ status: 0 });
+    });
+    button.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      'You’re offline. Make Pizza night a recipe',
+    );
+    expect(button.disabled).toBe(false);
+  });
+
+  it('says why when retrying would not help', () => {
+    const refused = (hint: string) =>
+      new HttpErrorResponse({ status: 400, error: { hint, message: 'x' } });
+    expect(promoteProblem(refused('go_to_not_found'), 'Pizza night')).toContain(
+      'isn’t a go-to anymore',
+    );
+    expect(promoteProblem(refused('not_admin'), 'Pizza night')).toContain('Only an admin');
+    expect(promoteProblem(new Error('boom'), 'Pizza night')).toContain('Try again in a minute');
   });
 });
 

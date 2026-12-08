@@ -205,6 +205,21 @@ export class DraftStore {
     );
   }
 
+  /**
+   * Starts a recipe from a go-to: a draft with the go-to's name, note and grocery items, or
+   * the one already open for it. Resolves to the draft's id. Publishing that draft replaces
+   * the go-to with the new recipe in the plan, History and Ideas.
+   */
+  async promoteGoTo(goToId: string): Promise<string> {
+    return firstValueFrom(
+      this.http.post<string>(
+        this.rpc('promote_go_to'),
+        { p_go_to_id: goToId },
+        { headers: await this.auth.headers() },
+      ),
+    );
+  }
+
   /** Whether a slug is well formed and free. The publish sheet asks as the owner types. */
   async slugAvailable(slug: string): Promise<boolean> {
     return firstValueFrom(

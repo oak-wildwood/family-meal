@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { AuthService, Role } from '@shared/auth/auth.service';
+import { DraftStore } from '../../admin/src/app/drafts/draft-store';
 import { KitchenApi, KitchenOp } from '../../admin/src/app/kitchen/kitchen-api';
 import { EMPTY_KITCHEN, Kitchen, PlanMeal } from '../../admin/src/app/kitchen/kitchen.model';
 
@@ -292,6 +293,8 @@ export function kitchenProviders(
         },
       },
     },
+    // "Make it a recipe" on a go-to; stories never open the draft page.
+    { provide: DraftStore, useValue: { promoteGoTo: async () => 'story-draft' } },
     {
       provide: AuthService,
       useValue: {

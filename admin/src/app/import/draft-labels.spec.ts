@@ -10,6 +10,7 @@ describe('sourceLabel', () => {
       'Recipe card from Claude',
     );
     expect(sourceLabel('pasted', null)).toBe('Pasted text');
+    expect(sourceLabel('go-to', null)).toBe('Go-to');
   });
 });
 
