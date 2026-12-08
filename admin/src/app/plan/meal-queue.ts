@@ -1,5 +1,7 @@
 import {
   ChangeDetectionStrategy,
+  Injector,
+  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
@@ -57,6 +59,7 @@ interface Card {
 })
 export class MealQueue {
   private readonly store = inject(KitchenStore);
+  private readonly injector = inject(Injector);
   private readonly auth = inject(AuthService);
   private readonly menuDialog = viewChild.required<ElementRef<HTMLDialogElement>>('menu');
   private readonly list = viewChild<ElementRef<HTMLOListElement>>('list');
@@ -124,7 +127,6 @@ export class MealQueue {
   protected readonly justCooked = signal<{ id: string; name: string } | null>(null);
   private undoTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /** The drag in progress: which meal, and where it would land. */
   /** The card being dragged and the gap it would drop into (0 to the queue's length). */
   protected readonly dragging = signal<{ id: string; from: number; to: number } | null>(null);
 
@@ -207,8 +209,13 @@ export class MealQueue {
     if (!next) return;
     this.store.setOrder(next.map((m) => m.id));
     // Keep focus on the handle the meal moved with.
-    queueMicrotask(() =>
-      this.list()?.nativeElement.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)?.focus(),
+    // After the re-render, which moves the card's node.
+    afterNextRender(
+      () =>
+        this.list()
+          ?.nativeElement.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)
+          ?.focus(),
+      { injector: this.injector },
     );
   }
 

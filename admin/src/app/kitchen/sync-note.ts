@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { KitchenStore } from './kitchen-store';
 
 /**
- * A quiet line saying whether changes reached the database: nothing when they did, "Saving…",
- * "Offline · changes save on this phone", or a save that failed.
+ * A quiet line saying whether changes reached the database: nothing when they did (or are
+ * on their way), "Offline · changes save on this phone", or a save that failed.
  */
 @Component({
   selector: 'app-sync-note',

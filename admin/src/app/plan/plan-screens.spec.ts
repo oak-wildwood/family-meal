@@ -126,7 +126,7 @@ describe('PlanPage states', () => {
   it('hides planning from a member', async () => {
     const el = await page(emptyPlanKitchen, 'member');
     expect(el.textContent).toContain('The plan is empty for now.');
-    expect(el.textContent).not.toContain('Browse ideas');
+    expect(button(el, 'Add a meal')).toBeUndefined();
     expect(el.querySelector('.fab')).toBeNull();
   });
 });
