@@ -1,5 +1,6 @@
 import { PlanMeal } from './kitchen.model';
 import {
+  dropIndex,
   cookedThisPlan,
   history,
   inTheFridge,
@@ -92,5 +93,21 @@ describe('the plan', () => {
     expect(moved(q, 'b', -1)?.map((m) => m.id)).toEqual(['b', 'a']);
     expect(moved(q, 'a', -1)).toBeNull();
     expect(placed(q, 'a', 5).map((m) => m.id)).toEqual(['b', 'a']);
+  });
+});
+
+describe('dropIndex', () => {
+  it('moves down to just before the marked card', () => {
+    // From 0, the line before card 2 means it lands between cards 1 and 2: index 1.
+    expect(dropIndex(0, 2)).toBe(1);
+    expect(dropIndex(0, 4)).toBe(3);
+  });
+  it('moves up to the marked slot', () => {
+    expect(dropIndex(3, 0)).toBe(0);
+    expect(dropIndex(3, 1)).toBe(1);
+  });
+  it('ignores the gaps on either side of the card', () => {
+    expect(dropIndex(2, 2)).toBeNull();
+    expect(dropIndex(2, 3)).toBeNull();
   });
 });

@@ -72,6 +72,10 @@
   box-shadow: 0 -3px 0 var(--accent);
 }
 
+.card.drop-after {
+  box-shadow: 0 3px 0 var(--accent);
+}
+
 .handle {
   flex: none;
   width: 40px;

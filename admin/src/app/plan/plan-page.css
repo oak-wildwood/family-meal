@@ -3,7 +3,7 @@
   padding-bottom: 96px;
 }
 
-/* The theme toggle and Account sit fixed at the top right; keep the title row clear of them. */
+/* The options button sits on the page background, not a filled circle. */
 .options {
   background: transparent;
 }

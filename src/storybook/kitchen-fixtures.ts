@@ -1,5 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Provider, computed, signal } from '@angular/core';
+import {
+  computed,
+  EnvironmentProviders,
+  provideAppInitializer,
+  Provider,
+  signal,
+} from '@angular/core';
 import { AuthService, Role } from '@shared/auth/auth.service';
 import { KitchenApi, KitchenOp } from '../../admin/src/app/kitchen/kitchen-api';
 import { EMPTY_KITCHEN, Kitchen, PlanMeal } from '../../admin/src/app/kitchen/kitchen.model';
@@ -255,7 +261,7 @@ export const emptyKitchen: Kitchen = {
 export function kitchenProviders(
   kitchen: Kitchen,
   { role = 'admin', offline = false }: { role?: Role; offline?: boolean } = {},
-): Provider[] {
+): (Provider | EnvironmentProviders)[] {
   const userId = `story-${role}`;
   const session = signal({ userId });
   // What this "phone" saved last time: the same kitchen, and offline, one change still to send.
@@ -268,8 +274,12 @@ export function kitchenProviders(
         },
       ]
     : [];
-  localStorage.setItem(`family-meal.kitchen.v1.${userId}`, JSON.stringify({ kitchen, outbox }));
   return [
+    // Written when the story (or test) starts, not when its file loads, so stories that share
+    // a role don't overwrite each other's saved copy.
+    provideAppInitializer(() =>
+      localStorage.setItem(`family-meal.kitchen.v1.${userId}`, JSON.stringify({ kitchen, outbox })),
+    ),
     {
       provide: KitchenApi,
       useValue: {

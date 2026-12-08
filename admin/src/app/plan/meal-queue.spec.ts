@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { KitchenStore } from '../kitchen/kitchen-store';
+import { queued } from '../kitchen/plan';
 import {
   STORY_NOW,
   kitchenProviders,
@@ -83,5 +84,66 @@ describe('MealQueue', () => {
     const { el } = await render('member');
     expect(el.querySelector('.handle')).toBeNull();
     expect(el.querySelectorAll('.cook')).toHaveLength(4);
+  });
+});
+
+describe('MealQueue dragging', () => {
+  /** Lays the cards out 100px apart, as jsdom has no layout. */
+  function layOut(el: HTMLElement) {
+    el.querySelectorAll<HTMLElement>('.queue > li').forEach((li, i) => {
+      li.getBoundingClientRect = () => ({ top: i * 100, height: 100 }) as DOMRect;
+    });
+  }
+
+  function drag(el: HTMLElement, fixture: { detectChanges(): void }, id: string, y: number) {
+    const handle = el.querySelector<HTMLElement>(`[data-handle="${id}"]`)!;
+    handle.setPointerCapture = () => undefined;
+    const pointer = (type: string, clientY = 0) =>
+      Object.assign(new Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientY });
+    handle.dispatchEvent(pointer('pointerdown'));
+    const list = el.querySelector('.queue')!;
+    list.dispatchEvent(pointer('pointermove', y));
+    fixture.detectChanges();
+    const line = [...el.querySelectorAll('.drop-before, .drop-after')].map((n) => ({
+      id: n.getAttribute('data-meal-id'),
+      after: n.classList.contains('drop-after'),
+    }));
+    list.dispatchEvent(pointer('pointerup'));
+    fixture.detectChanges();
+    return line;
+  }
+
+  it('drops a card dragged down just before the card the line marks', async () => {
+    localStorage.clear();
+    const { fixture, el, store } = await render();
+    layOut(el);
+    const ids = queued(store.kitchen().meals).map((m) => m.id);
+    // Above the middle of the third card: the line sits before it.
+    const line = drag(el, fixture, ids[0], 240);
+    expect(line).toEqual([{ id: ids[2], after: false }]);
+    expect(queued(store.kitchen().meals).map((m) => m.id)).toEqual([
+      ids[1],
+      ids[0],
+      ...ids.slice(2),
+    ]);
+  });
+
+  it('drops a card after the last one', async () => {
+    localStorage.clear();
+    const { fixture, el, store } = await render();
+    layOut(el);
+    const ids = queued(store.kitchen().meals).map((m) => m.id);
+    const line = drag(el, fixture, ids[0], ids.length * 100 + 50);
+    expect(line).toEqual([{ id: ids.at(-1)!, after: true }]);
+    expect(queued(store.kitchen().meals).map((m) => m.id)).toEqual([...ids.slice(1), ids[0]]);
+  });
+
+  it('leaves a card where it is when dropped beside itself', async () => {
+    localStorage.clear();
+    const { fixture, el, store } = await render();
+    layOut(el);
+    const ids = queued(store.kitchen().meals).map((m) => m.id);
+    expect(drag(el, fixture, ids[1], 160)).toEqual([]);
+    expect(queued(store.kitchen().meals).map((m) => m.id)).toEqual(ids);
   });
 });

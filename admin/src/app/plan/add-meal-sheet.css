@@ -1,16 +1,4 @@
-.k-sheet {
-  width: 100%;
-  max-width: 560px;
-  max-height: 88dvh;
-  margin: auto auto 0;
-  padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
-  border: 0;
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
-  color: var(--text);
-}
-
+/* The shared sheet (admin.css), laid out as a column for the search and its lists. */
 .k-sheet[open] {
   display: flex;
   flex-direction: column;

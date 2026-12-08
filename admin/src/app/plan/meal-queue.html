@@ -23,12 +23,14 @@
     (pointerup)="dragEnd()"
     (pointercancel)="dragEnd()"
   >
-    @for (card of cards(); track card.meal.id; let i = $index) {
+    @for (card of cards(); track card.meal.id; let i = $index, last = $last) {
       <li
         class="card"
+        [attr.data-meal-id]="card.meal.id"
         [class.stub]="card.isGoTo"
         [class.lifted]="dragging()?.id === card.meal.id"
-        [class.drop-before]="dragging() && dragging()!.id !== card.meal.id && dragging()!.to === i"
+        [class.drop-before]="dropLine(i)"
+        [class.drop-after]="last && dropLine(i, true)"
       >
         @if (canPlan()) {
           <button

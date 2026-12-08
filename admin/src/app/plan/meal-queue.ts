@@ -7,7 +7,6 @@ import {
   effect,
   inject,
   input,
-  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -23,13 +22,14 @@ import {
   mealKey,
   moved,
   pantryNeeds,
+  dropIndex,
   placed,
   queued,
 } from '../kitchen/plan';
 import { lastHadWords } from '../kitchen/relative-time';
 
 /** How long Undo stays after marking a meal cooked. */
-export const UNDO_MS = 8000;
+export const COOKED_UNDO_MS = 8000;
 
 /** A queued meal as its card shows it. */
 interface Card {
@@ -65,8 +65,6 @@ export class MealQueue {
   readonly roomy = input(false);
   /** The time "last had" is counted from; fixed in stories. */
   readonly now = input<Date>(new Date());
-  /** Asks the page to open the Add a meal sheet (from the empty state). */
-  readonly addMeal = output<void>();
 
   protected readonly canPlan = computed(() => this.auth.role() === 'admin');
   private readonly index = computed(() => new MealIndex(this.store.kitchen()));
@@ -127,7 +125,8 @@ export class MealQueue {
   private undoTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** The drag in progress: which meal, and where it would land. */
-  protected readonly dragging = signal<{ id: string; to: number } | null>(null);
+  /** The card being dragged and the gap it would drop into (0 to the queue's length). */
+  protected readonly dragging = signal<{ id: string; from: number; to: number } | null>(null);
 
   constructor() {
     effect(() => {
@@ -147,7 +146,7 @@ export class MealQueue {
     this.store.setCooked(card.meal.id, true);
     this.clearUndo();
     this.justCooked.set({ id: card.meal.id, name: card.name });
-    this.undoTimer = setTimeout(() => this.justCooked.set(null), UNDO_MS);
+    this.undoTimer = setTimeout(() => this.justCooked.set(null), COOKED_UNDO_MS);
   }
 
   protected undoCooked(): void {
@@ -216,7 +215,8 @@ export class MealQueue {
   protected dragStart(event: PointerEvent, id: string): void {
     if (event.button !== 0) return;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    this.dragging.set({ id, to: this.queue().findIndex((m) => m.id === id) });
+    const from = this.queue().findIndex((m) => m.id === id);
+    this.dragging.set({ id, from, to: from });
   }
 
   protected dragMove(event: PointerEvent): void {
@@ -224,7 +224,7 @@ export class MealQueue {
     const list = this.list()?.nativeElement;
     if (!drag || !list) return;
     const cards = [...list.querySelectorAll<HTMLElement>(':scope > li')];
-    let to = cards.length - 1;
+    let to = cards.length;
     for (let i = 0; i < cards.length; i++) {
       const box = cards[i].getBoundingClientRect();
       if (event.clientY < box.top + box.height / 2) {
@@ -235,13 +235,22 @@ export class MealQueue {
     if (to !== drag.to) this.dragging.set({ ...drag, to });
   }
 
+  /** Whether to draw the drop line before card `i` (or, with `after`, after the last card). */
+  protected dropLine(i: number, after = false): boolean {
+    const drag = this.dragging();
+    if (!drag) return false;
+    const slot = after ? i + 1 : i;
+    return drag.to === slot && dropIndex(drag.from, slot) !== null;
+  }
+
   protected dragEnd(): void {
     const drag = this.dragging();
     this.dragging.set(null);
     if (!drag) return;
     const from = this.queue().findIndex((m) => m.id === drag.id);
-    if (from === drag.to) return;
-    this.store.setOrder(placed(this.queue(), drag.id, drag.to).map((m) => m.id));
+    const to = dropIndex(from, drag.to);
+    if (to === null) return;
+    this.store.setOrder(placed(this.queue(), drag.id, to).map((m) => m.id));
   }
 
   private clearUndo(): void {
