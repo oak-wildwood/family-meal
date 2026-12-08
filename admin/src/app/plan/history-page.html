@@ -1,0 +1,55 @@
+@if (!embedded()) {
+  <header class="k-screen-head page">
+    <a class="backlink" routerLink="/admin/plan">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      Plan
+    </a>
+    <div class="title-row"><h1 class="h">History</h1></div>
+    <p class="summary">What you cooked, newest first</p>
+  </header>
+}
+
+<div [class.page]="!embedded()">
+  @if (!ready()) {
+    <p class="k-muted" role="status">Loading history…</p>
+  } @else if (!groups().length) {
+    <p class="k-muted">Nothing cooked yet. Meals you mark cooked show up here.</p>
+  }
+  @for (g of groups(); track g.group) {
+    <h2 class="k-label">{{ g.group }}</h2>
+    <ul class="rows">
+      @for (row of g.rows; track row.meal.id) {
+        <li class="row">
+          <span class="text">
+            <span class="name">{{ row.name }}</span>
+            @if (row.goTo) {
+              <span class="k-muted k-small">Go-to</span>
+            } @else if (row.meal.hasLeftovers) {
+              <span class="k-muted k-small">Leftovers</span>
+            }
+          </span>
+          @if (canPlan()) {
+            @if (again().includes(row.meal.id)) {
+              <span class="done">On the plan</span>
+            } @else {
+              <button type="button" class="k-pill" (click)="planAgain(row.meal)">
+                Plan again<span class="sr-only">: {{ row.name }}</span>
+              </button>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

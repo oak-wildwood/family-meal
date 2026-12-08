@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
 import { KitchenStore } from '../kitchen/kitchen-store';
 import { MealIndex, history, planSummary, queued } from '../kitchen/plan';
@@ -14,7 +15,7 @@ import { MealQueue } from './meal-queue';
  */
 @Component({
   selector: 'app-plan-page',
-  imports: [MealQueue, AddMealSheet, SyncNote],
+  imports: [RouterLink, MealQueue, AddMealSheet, SyncNote],
   templateUrl: './plan-page.html',
   styleUrl: './plan-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

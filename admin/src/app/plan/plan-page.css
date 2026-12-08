@@ -29,6 +29,17 @@
 .options-menu .btn {
   width: 100%;
   min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.empty-actions .btn {
+  min-height: 48px;
 }
 
 .body {

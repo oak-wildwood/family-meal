@@ -51,7 +51,7 @@ export const routes: Routes = [
   },
   { path: 'admin/sign-in', component: SignInPage, title: 'Sign in · Family Meal' },
   { path: 'admin/no-access', component: NoAccessPage, title: 'Not for this account · Family Meal' },
-  // The tabbed household app: Plan (home), then Recipes (the drafts list, admin only).
+  // The tabbed household app: Plan (home), Pantry, Groceries, then Recipes (the drafts list, admin only).
   {
     path: 'admin',
     loadComponent: () => import('./shell/household-shell').then((m) => m.HouseholdShell),
@@ -62,6 +62,27 @@ export const routes: Routes = [
         path: 'plan',
         loadComponent: () => import('./plan/plan-page').then((m) => m.PlanPage),
         title: 'Plan · Family Meal',
+      },
+      {
+        path: 'plan/ideas',
+        loadComponent: () => import('./plan/ideas-page').then((m) => m.IdeasPage),
+        canActivate: [adminGuard],
+        title: 'Ideas · Family Meal',
+      },
+      {
+        path: 'plan/history',
+        loadComponent: () => import('./plan/history-page').then((m) => m.HistoryPage),
+        title: 'History · Family Meal',
+      },
+      {
+        path: 'pantry',
+        loadComponent: () => import('./pantry/pantry-page').then((m) => m.PantryPage),
+        title: 'Pantry · Family Meal',
+      },
+      {
+        path: 'groceries',
+        loadComponent: () => import('./groceries/groceries-page').then((m) => m.GroceriesPage),
+        title: 'Groceries · Family Meal',
       },
       {
         path: 'recipes',

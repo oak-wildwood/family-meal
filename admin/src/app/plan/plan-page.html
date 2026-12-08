@@ -1,7 +1,7 @@
 <header class="k-screen-head page">
   <div class="title-row">
     <h1 class="h">Plan</h1>
-    @if (canPlan() && open().length) {
+    @if (store.ready()) {
       <button
         type="button"
         class="iconbtn options"
@@ -31,8 +31,18 @@
   }
   @if (optionsOpen()) {
     <div class="options-menu">
-      <button type="button" class="btn btn-ghost" (click)="startNewPlan()">Start a new plan</button>
-      <p class="k-muted k-small">Cooked meals move to History. Meals still to cook stay.</p>
+      @if (canPlan()) {
+        <a class="btn btn-ghost" routerLink="/admin/plan/ideas">Ideas</a>
+      }
+      <a class="btn btn-ghost" routerLink="/admin/plan/history">History</a>
+      @if (canPlan() && open().length) {
+        <button type="button" class="btn btn-ghost" (click)="startNewPlan()">
+          Start a new plan
+        </button>
+        <p class="k-muted k-small">
+          Start a new plan: cooked meals move to History. Meals still to cook stay.
+        </p>
+      }
     </div>
   }
   <app-sync-note />
@@ -50,7 +60,10 @@
       <h2 class="h">Nothing planned yet</h2>
       @if (canPlan()) {
         <p>Pick 4 or 5 dinners for the next week or so. Leftovers cover the other nights.</p>
-        <button type="button" class="btn btn-primary" (click)="adding.set(true)">Add a meal</button>
+        <div class="empty-actions">
+          <a class="btn btn-primary" routerLink="/admin/plan/ideas">Browse ideas</a>
+          <button type="button" class="btn btn-ghost" (click)="adding.set(true)">Add a meal</button>
+        </div>
       } @else {
         <p>The plan is empty for now.</p>
       }
