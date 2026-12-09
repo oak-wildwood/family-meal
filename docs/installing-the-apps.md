@@ -5,7 +5,7 @@ Family Meal is two installable apps on one site ([ADR 0008](decisions/0008-admin
 | App                                    | Address   | Icon                      | Share sheet                                   |
 | -------------------------------------- | --------- | ------------------------- | --------------------------------------------- |
 | Family Meal (the recipes)              | `/`       | White plate on brown      | No                                            |
-| Household (plan, pantry, import, edit) | `/admin/` | Amber plate on near-black | Yes: "Household" imports a shared recipe link |
+| Household (plan, pantry, import, edit) | `/admin/` | White plate on sage green | Yes: "Household" imports a shared recipe link |
 
 The recipe site's scope (`/`) contains the household app's (`/admin/`). Chrome won't offer to
 install the inner app once the outer one is installed, so the order matters.

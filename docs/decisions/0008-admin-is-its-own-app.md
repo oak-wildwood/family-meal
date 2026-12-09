@@ -123,7 +123,7 @@ it with an external rewrite. The browser still sees one origin, so the Edit link
   the outer app can capture its links ([web.dev](https://web.dev/articles/building-multiple-pwas-on-the-same-domain)).
   So on a phone, install the household app from `/admin`, then the site from `/`; with the
   site's icon already there, remove it first. Each app has its own `id`, name and icon (the
-  household's is the same mark, amber on near-black), so the two icons are told apart.
+  household's is the same mark, white on sage green), so the two icons are told apart.
   `docs/installing-the-apps.md` has the steps.
 - **Two apps to keep in step.** Shared code changes are seen by both builds and both test runs;
   `npm run verify` builds both. Storybook stays one, with stories from both apps.
