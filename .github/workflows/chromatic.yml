@@ -2,25 +2,30 @@ name: Storybook
 
 # Builds Storybook on every pull request, so a story that no longer compiles fails here.
 # With the CHROMATIC_PROJECT_TOKEN secret set (forks never get it), the build is also
-# published to Chromatic, which snapshots every story in the modes set in
+# published to Chromatic on pushes to main and on pull requests labeled `chromatic`. Add the
+# label when a PR is ready for visual review, so fix-up pushes before then don't spend the
+# free plan's monthly snapshots. Chromatic snapshots every story in the modes set in
 # .storybook/preview.ts and asks for review of anything that changed. TurboSnap
 # (`onlyChanged`) snapshots only the stories a change can affect, to save the monthly
 # snapshot quota, and needs the full git history to work that out.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: storybook-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   storybook:
+    # Adding any other label doesn't need a rebuild.
+    if: github.event.action != 'labeled' || github.event.label.name == 'chromatic'
+    # At job level, so a skipped run for another label doesn't cancel a build in progress.
+    concurrency:
+      group: storybook-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -36,7 +41,9 @@ jobs:
       - run: npm ci
       - run: npm run build-storybook
       - name: Publish to Chromatic
-        if: env.CHROMATIC_PROJECT_TOKEN != ''
+        if: >-
+          env.CHROMATIC_PROJECT_TOKEN != '' && (github.event_name == 'push' ||
+          contains(github.event.pull_request.labels.*.name, 'chromatic'))
         uses: chromaui/action@df09ff8de0f60dcdc46d077557721963da1e3fa4 # v18.15.3
         with:
           projectToken: ${{ env.CHROMATIC_PROJECT_TOKEN }}

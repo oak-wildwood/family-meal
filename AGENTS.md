@@ -151,7 +151,9 @@ the invented recipes in `src/storybook/fixtures.ts` (Chromatic publishes them, s
 rule applies) and never reach the network: `src/storybook/http.ts` answers requests. Run
 `npm run storybook`; `npm run build-storybook` is what CI builds. Chromatic snapshots each
 story in the modes in `.storybook/preview.ts` (phone, light and dark); every extra mode
-multiplies the snapshot count against the free plan's monthly cap.
+multiplies the snapshot count against the free plan's monthly cap. Chromatic runs only on pushes
+to `main` and on PRs labeled `chromatic`: add the label once a PR with visual changes is ready
+for review (after Flytrap fixes, not before), since every push to a labeled PR spends snapshots.
 
 ### Spelling
 
