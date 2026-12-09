@@ -23,8 +23,16 @@ const targets = [
   { src: 'scripts/icons/admin-icon.svg', out: 'admin/public/icons/icon-192.png', size: 192 },
   { src: 'scripts/icons/admin-icon.svg', out: 'admin/public/icons/icon-180.png', size: 180 },
   { src: 'scripts/icons/admin-icon.svg', out: 'admin/public/icons/icon-48.png', size: 48 },
-  { src: 'scripts/icons/admin-icon-maskable.svg', out: 'admin/public/icons/icon-maskable-512.png', size: 512 },
-  { src: 'scripts/icons/admin-icon-maskable.svg', out: 'admin/public/icons/icon-maskable-192.png', size: 192 },
+  {
+    src: 'scripts/icons/admin-icon-maskable.svg',
+    out: 'admin/public/icons/icon-maskable-512.png',
+    size: 512,
+  },
+  {
+    src: 'scripts/icons/admin-icon-maskable.svg',
+    out: 'admin/public/icons/icon-maskable-192.png',
+    size: 192,
+  },
 ];
 
 for (const { src, out, size } of targets) {

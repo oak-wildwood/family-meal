@@ -2,9 +2,9 @@
 
 Family Meal is two installable apps on one site ([ADR 0008](decisions/0008-admin-is-its-own-app.md)):
 
-| App | Address | Icon | Share sheet |
-|---|---|---|---|
-| Family Meal (the recipes) | `/` | White plate on brown | No |
+| App                                    | Address   | Icon                      | Share sheet                                   |
+| -------------------------------------- | --------- | ------------------------- | --------------------------------------------- |
+| Family Meal (the recipes)              | `/`       | White plate on brown      | No                                            |
 | Household (plan, pantry, import, edit) | `/admin/` | Amber plate on near-black | Yes: "Household" imports a shared recipe link |
 
 The recipe site's scope (`/`) contains the household app's (`/admin/`). Chrome won't offer to
@@ -34,4 +34,4 @@ Household and pasting it.
   installed before its own icon shipped, or after the site's. Remove both, then follow the
   steps above in order.
 - **Edit on a recipe opens inside the Family Meal window:** expected. Both apps share one site,
-  so the recipe app shows the editor in its own window; publishing brings you back to the recipe.
+  so the recipe app shows the editor in its own window. After publishing, **Open recipe** takes you back.
