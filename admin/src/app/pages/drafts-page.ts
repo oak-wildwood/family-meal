@@ -17,9 +17,14 @@ import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsList } from '../import/drafts-list/drafts-list';
 import { httpResource } from '@angular/common/http';
 import { RecipeStore, RecipeSummaryRow } from '@shared/recipes/recipe-store';
+import { ImportPage } from './import-page';
 
 /** How long Undo stays after a delete (#61: no confirm, an undo instead). */
 export const UNDO_MS = 8000;
+
+/** Matches from the width where the Recipes tab splits into a list and an import pane. */
+const WIDE: MediaQueryList | null =
+  typeof matchMedia === 'function' ? matchMedia('(min-width: 960px)') : null;
 
 /**
  * The Recipes tab: the owner's drafts (#68), then every published recipe. Opens a draft for
@@ -32,7 +37,7 @@ export const UNDO_MS = 8000;
  */
 @Component({
   selector: 'app-drafts-page',
-  imports: [DraftsList, RouterLink],
+  imports: [DraftsList, ImportPage, RouterLink],
   template: `
     @if (!embedded()) {
       <button
@@ -50,67 +55,78 @@ export const UNDO_MS = 8000;
     } @else if (actionProblem(); as message) {
       <p class="notice" role="alert">{{ message }}</p>
     }
-    @if (embedded()) {
-      <div class="recipe-tabs" role="group" aria-label="Recipes">
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="tab() === 'published'"
-          (click)="tab.set('published')"
-        >
-          Published{{ published().length ? ' · ' + published().length : '' }}
-        </button>
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="tab() === 'drafts'"
-          (click)="tab.set('drafts')"
-        >
-          Drafts{{ drafts()?.length ? ' · ' + drafts()!.length : '' }}
-        </button>
-      </div>
-    }
-    @if (!embedded() || tab() === 'drafts') {
-      @if (drafts(); as list) {
-        <app-drafts-list
-          [class.fit]="embedded()"
-          [drafts]="list"
-          [deleted]="deleted()"
-          [now]="now"
-          (openDraft)="open($event)"
-          (draftMenu)="menuFor.set($event)"
-          (undoDelete)="undo()"
-          (importRecipe)="startImport()"
-        />
-      } @else if (!failed()) {
-        <p class="loading" role="status">Loading drafts…</p>
-      }
-    } @else {
-      <section class="published" aria-labelledby="published-title">
-        <h1 id="published-title" class="sr-only">Published</h1>
-        @if (publishedList.error()) {
-          <p class="k-muted">The recipes couldn't load. Check your connection and reload.</p>
-        } @else if (publishedList.isLoading() && !published().length) {
-          <p class="k-muted" role="status">Loading recipes…</p>
-        } @else {
-          <ul class="published-list">
-            @for (recipe of published(); track recipe.slug) {
-              <li class="published-row">
-                <a class="published-name" [href]="'/recipes/' + recipe.slug">{{ recipe.name }}</a>
-                <a
-                  class="chip"
-                  [routerLink]="['/admin/recipes', recipe.slug, 'edit']"
-                  [attr.aria-label]="'Edit ' + recipe.name"
-                  >Edit</a
-                >
-              </li>
-            } @empty {
-              <li class="k-muted published-none">No published recipes yet.</li>
-            }
-          </ul>
+    <div class="recipes-split" [class.wide]="split()">
+      <div class="recipes-pane">
+        @if (embedded()) {
+          <div class="recipe-tabs" role="group" aria-label="Recipes">
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="tab() === 'published'"
+              (click)="tab.set('published')"
+            >
+              Published{{ published().length ? ' · ' + published().length : '' }}
+            </button>
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="tab() === 'drafts'"
+              (click)="tab.set('drafts')"
+            >
+              Drafts{{ drafts()?.length ? ' · ' + drafts()!.length : '' }}
+            </button>
+          </div>
         }
-      </section>
-    }
+        @if (!embedded() || tab() === 'drafts') {
+          @if (drafts(); as list) {
+            <app-drafts-list
+              [class.fit]="embedded()"
+              [drafts]="list"
+              [deleted]="deleted()"
+              [now]="now"
+              (openDraft)="open($event)"
+              (draftMenu)="menuFor.set($event)"
+              (undoDelete)="undo()"
+              (importRecipe)="startImport()"
+            />
+          } @else if (!failed()) {
+            <p class="loading" role="status">Loading drafts…</p>
+          }
+        } @else {
+          <section class="published" aria-labelledby="published-title">
+            <h1 id="published-title" class="sr-only">Published</h1>
+            @if (publishedList.error()) {
+              <p class="k-muted">The recipes couldn't load. Check your connection and reload.</p>
+            } @else if (publishedList.isLoading() && !published().length) {
+              <p class="k-muted" role="status">Loading recipes…</p>
+            } @else {
+              <ul class="published-list">
+                @for (recipe of published(); track recipe.slug) {
+                  <li class="published-row">
+                    <a class="published-name" [href]="'/recipes/' + recipe.slug">{{
+                      recipe.name
+                    }}</a>
+                    <a
+                      class="chip"
+                      [routerLink]="['/admin/recipes', recipe.slug, 'edit']"
+                      [attr.aria-label]="'Edit ' + recipe.name"
+                      >Edit</a
+                    >
+                  </li>
+                } @empty {
+                  <li class="k-muted published-none">No published recipes yet.</li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+      @if (split()) {
+        <section class="import-pane" aria-label="Import a recipe">
+          <app-import-page [embedded]="true" />
+        </section>
+      }
+    </div>
     <dialog #menu class="menu" aria-labelledby="menu-title" (close)="menuFor.set(null)">
       @if (menuDraft(); as draft) {
         <h2 id="menu-title" class="h">{{ draft.name }}</h2>
@@ -175,7 +191,17 @@ export class DraftsPage {
   /** The Account sheet is open. */
   protected readonly accountOpen = signal(false);
 
+  /**
+   * A wide screen (960px up) in the Recipes tab: the lists keep the left pane and import
+   * takes the right, so the drafts stay in view. A phone opens import as its own screen.
+   */
+  private readonly wide = signal(WIDE?.matches ?? false);
+  protected readonly split = computed(() => this.embedded() && this.wide());
+
   constructor() {
+    const onWide = (event: MediaQueryListEvent) => this.wide.set(event.matches);
+    WIDE?.addEventListener('change', onWide);
+    inject(DestroyRef).onDestroy(() => WIDE?.removeEventListener('change', onWide));
     inject(DestroyRef).onDestroy(() => this.clearUndo());
     // The ⋯ menu is a modal sheet, open while `menuFor` names a draft.
     effect(() => {

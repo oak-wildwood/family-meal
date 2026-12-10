@@ -139,3 +139,19 @@ export const RecipesTabDrafts: Story = {
     await canvas.findByRole('heading', { name: 'Drafts' });
   },
 };
+
+/** Desktop: the drafts in a left pane and the import form beside them. */
+export const RecipesTabDesktop: Story = {
+  name: 'Recipes tab, desktop with import',
+  args: { embedded: true },
+  decorators: [withDrafts(draftList)],
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: { modes: { 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('button', { name: /Drafts/ }));
+    await canvas.findByRole('heading', { name: 'Import a recipe' });
+  },
+};

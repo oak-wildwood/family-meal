@@ -144,3 +144,15 @@
 .section-head.title .h {
   font-size: 22px;
 }
+
+/*
+ * The Recipes tab on a wide screen sets --import-button to none: its import form sits
+ * beside the list. The bar stays only while it holds the undo toast.
+ */
+.bar > .btn-block {
+  display: var(--import-button, inline-flex);
+}
+
+.bar:not(:has(.toast)) {
+  display: var(--import-button, flex);
+}
