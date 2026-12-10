@@ -70,6 +70,17 @@
   margin-top: 8px;
 }
 
+/* Tablet and laptop: a small centered dialog, not a sheet along the bottom of the window. */
+@media (min-width: 700px) {
+  .menu {
+    width: calc(100% - 48px);
+    max-width: 400px;
+    margin: auto;
+    padding: 20px 24px 24px;
+    border-radius: 20px;
+  }
+}
+
 .loading {
   padding: 48px 16px;
   color: var(--muted);
