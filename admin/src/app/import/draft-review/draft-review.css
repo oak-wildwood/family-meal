@@ -579,13 +579,18 @@ button.summary-row {
   :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: 72px 1fr;
     align-content: start;
   }
 
+  /*
+   * The header and bar span both rows, top-aligned: a sticky grid item only moves within its
+   * own grid area, so a first-row-only area would let them scroll away.
+   */
   .top.sticky {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / -1;
+    align-self: start;
     min-height: 72px;
     padding-left: 32px;
     border-bottom: 1px solid var(--line);
@@ -594,7 +599,8 @@ button.summary-row {
   /* The bar joins the header row, clear of the app's fixed theme toggle on the right. */
   .bar {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / -1;
+    align-self: start;
     position: sticky;
     top: 0;
     z-index: 5;
@@ -646,7 +652,11 @@ button.summary-row {
 
   #draft-top > .summary {
     grid-column: 1;
-    /* Spans every row, so it stays in view down the whole draft. */
+    /*
+     * Spans every row, so it stays in view down the whole draft. 1 / -1 would only cover
+     * explicit rows; the right-hand column has about six items, so 30 leaves plenty of room,
+     * and the spare rows take no height (row-gap is 0).
+     */
     grid-row: 1 / span 30;
     position: sticky;
     top: 104px;
