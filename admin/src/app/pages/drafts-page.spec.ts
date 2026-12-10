@@ -6,7 +6,7 @@ import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsPage, UNDO_MS } from './drafts-page';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { RecipeStore, RecipeSummaryRow } from '@shared/recipes/recipe-store';
+import { RecipeStore, RecipeSummaryRow, toSummary } from '@shared/recipes/recipe-store';
 
 const SUMMARY: DraftSummary = {
   id: 'draft-1',
@@ -67,7 +67,13 @@ describe('DraftsPage', () => {
         { provide: AuthService, useValue: auth },
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: RecipeStore, useValue: { listRequest: () => ({ url: LIST_URL }) } },
+        {
+          provide: RecipeStore,
+          useValue: {
+            listRequest: () => ({ url: LIST_URL }),
+            toSummaries: (rows: RecipeSummaryRow[]) => rows.map((row) => toSummary(row)),
+          },
+        },
       ],
     });
     const router = TestBed.inject(Router);

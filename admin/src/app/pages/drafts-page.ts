@@ -16,7 +16,7 @@ import { DraftRow, DraftStore } from '../drafts/draft-store';
 import { DraftSummary } from '@shared/drafts/draft.model';
 import { DraftsList } from '../import/drafts-list/drafts-list';
 import { httpResource } from '@angular/common/http';
-import { RecipeStore, RecipeSummaryRow, toSummary } from '@shared/recipes/recipe-store';
+import { RecipeStore, RecipeSummaryRow } from '@shared/recipes/recipe-store';
 
 /** How long Undo stays after a delete (#61: no confirm, an undo instead). */
 export const UNDO_MS = 8000;
@@ -156,7 +156,7 @@ export class DraftsPage {
   /** Which list the Recipes tab shows. Published first: that's the recipe collection. */
   protected readonly tab = signal<'published' | 'drafts'>('published');
   protected readonly published = computed(() =>
-    this.publishedList.hasValue() ? this.publishedList.value().map(toSummary) : [],
+    this.publishedList.hasValue() ? this.recipes.toSummaries(this.publishedList.value()) : [],
   );
   protected readonly drafts = signal<DraftSummary[] | null>(null);
   /** The list couldn't load. */

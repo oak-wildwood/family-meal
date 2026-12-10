@@ -52,3 +52,34 @@ export const SignedIn: Story = {
     }),
   ],
 };
+
+/** Wide stories skip the project's phone modes, so each costs one snapshot (AGENTS.md). */
+const phoneOff = { 'light phone': { disable: true }, 'dark phone': { disable: true } };
+
+const admin = applicationConfig({
+  providers: [
+    {
+      provide: AuthService,
+      useValue: { signedIn: () => true, role: () => 'admin', ensureRole: async () => 'admin' },
+    },
+  ],
+});
+
+/** Desktop: search in the header, a Browse column of tags with counts, a three-column grid. */
+export const Desktop: Story = {
+  decorators: [withHttp(respondWith(summaryRows)), admin],
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: { modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+  },
+};
+
+/** Tablet: tag chips wrap above a two-column grid. */
+export const Tablet: Story = {
+  args: { tag: 'vegetarian' },
+  decorators: [withHttp(respondWith(summaryRows)), admin],
+  globals: { viewport: { value: 'tablet', isRotated: false } },
+  parameters: {
+    chromatic: { modes: { ...phoneOff, 'light tablet': { theme: 'light', viewport: 'tablet' } } },
+  },
+};

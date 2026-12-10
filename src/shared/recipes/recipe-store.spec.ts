@@ -113,6 +113,17 @@ describe('toSummary', () => {
       ingredients: ['brown lentils, rinsed', 'Salt, to taste'],
     });
   });
+
+  it("adds the photo's absolute URL for Home's cards", () => {
+    const summary = toSummary({ ...ROW, image_path: 'uploads/soup.jpg' }, SUPABASE);
+    expect(summary.image).toBe(
+      `${SUPABASE}/storage/v1/object/public/recipe-photos/uploads/soup.jpg`,
+    );
+  });
+
+  it('has no photo without a path', () => {
+    expect(toSummary({ ...ROW, image_path: null }, SUPABASE).image).toBeUndefined();
+  });
 });
 
 describe('RecipeStore', () => {

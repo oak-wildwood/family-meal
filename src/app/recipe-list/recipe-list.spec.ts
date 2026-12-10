@@ -14,6 +14,7 @@ const ROWS: RecipeSummaryRow[] = [
     name: 'Red lentil dal',
     tags: ['vegetarian', 'soup'],
     total_minutes: 45,
+    image_path: 'uploads/dal.jpg',
     recipe_ingredients: [
       { position: 1, item: 'red lentils' },
       { position: 2, item: 'ginger' },
@@ -37,6 +38,9 @@ const ROWS: RecipeSummaryRow[] = [
     recipe_ingredients: [{ position: 1, item: 'black beans' }],
   },
 ];
+
+/** A chip's tag name, without the count the desktop Browse column shows beside it. */
+const label = (chip: Element) => chip.childNodes[0].textContent!.trim();
 
 describe('RecipeList', () => {
   let fixture: ComponentFixture<RecipeList>;
@@ -81,13 +85,22 @@ describe('RecipeList', () => {
 
   it('builds tag chips, most-used first, with All current', () => {
     const chips = [...el.querySelectorAll('.chips .chip')];
-    expect(chips.map((c) => c.textContent!.trim())).toEqual([
-      'All',
-      'Soup',
-      'Vegetarian',
-      'Seafood',
-    ]);
+    expect(chips.map(label)).toEqual(['All', 'Soup', 'Vegetarian', 'Seafood']);
     expect(chips[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('counts the recipes under each tag for the Browse column', () => {
+    const counts = [...el.querySelectorAll('.chips .tag-count')].map((c) => c.textContent!.trim());
+    expect(counts).toEqual(['3', '2', '2', '1']);
+  });
+
+  it("shows a recipe's photo on its card, and the logo when it has none", () => {
+    const thumbs = [...el.querySelectorAll('.thumb')];
+    expect(thumbs[0].querySelector('img')!.getAttribute('src')).toBe(
+      'https://p.example.test/storage/v1/object/public/recipe-photos/uploads/dal.jpg',
+    );
+    expect(thumbs[1].querySelector('img')).toBeNull();
+    expect(thumbs[1].querySelector('app-logo')).not.toBeNull();
   });
 
   it('filters by the tag in the URL', async () => {
@@ -95,7 +108,7 @@ describe('RecipeList', () => {
     await fixture.whenStable();
     expect(names()).toEqual(['Clam chowder']);
     const current = el.querySelector('.chips [aria-current=page]')!;
-    expect(current.textContent!.trim()).toBe('Seafood');
+    expect(label(current)).toBe('Seafood');
   });
 
   it('ignores a tag no recipe has', async () => {

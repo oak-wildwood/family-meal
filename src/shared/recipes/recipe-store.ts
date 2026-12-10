@@ -42,9 +42,10 @@ export interface StepRow {
 }
 
 /** Only what Home shows and searches. */
-export type RecipeSummaryRow = Pick<RecipeRow, 'slug' | 'name' | 'tags' | 'total_minutes'> & {
-  recipe_ingredients: Pick<IngredientRow, 'position' | 'item'>[];
-};
+export type RecipeSummaryRow = Pick<RecipeRow, 'slug' | 'name' | 'tags' | 'total_minutes'> &
+  Partial<Pick<RecipeRow, 'image_path'>> & {
+    recipe_ingredients: Pick<IngredientRow, 'position' | 'item'>[];
+  };
 
 const RECIPE_SELECT = [
   'slug,name,description,servings,prep_minutes,cook_minutes,total_minutes',
@@ -53,7 +54,7 @@ const RECIPE_SELECT = [
   'recipe_steps(position,title,text,timer_minutes)',
 ].join(',');
 
-const SUMMARY_SELECT = 'slug,name,tags,total_minutes,recipe_ingredients(position,item)';
+const SUMMARY_SELECT = 'slug,name,tags,total_minutes,image_path,recipe_ingredients(position,item)';
 
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
@@ -88,13 +89,14 @@ export function toRecipe(row: RecipeRow, supabaseUrl: string): Recipe {
   };
 }
 
-export function toSummary(row: RecipeSummaryRow): RecipeSummary {
+export function toSummary(row: RecipeSummaryRow, supabaseUrl?: string): RecipeSummary {
   return {
     slug: row.slug,
     name: row.name,
     tags: row.tags,
     totalMinutes: row.total_minutes,
     ingredients: [...row.recipe_ingredients].sort(byPosition).map((line) => line.item),
+    ...(row.image_path && supabaseUrl && { image: photoUrl(supabaseUrl, row.image_path) }),
   };
 }
 
@@ -125,9 +127,14 @@ export class RecipeStore {
       .pipe(map(([row]) => (row ? toRecipe(row, this.config.url) : null)));
   }
 
-  /** For Home's httpResource; parse the response with `toSummary`. */
+  /** For Home's httpResource; parse the response with `toSummaries`. */
   listRequest(): HttpResourceRequest {
     return { url: this.listUrl(), headers: this.headers };
+  }
+
+  /** Home's rows as summaries, with each photo's absolute URL. */
+  toSummaries(rows: RecipeSummaryRow[]): RecipeSummary[] {
+    return rows.map((row) => toSummary(row, this.config.url));
   }
 
   /**
