@@ -163,4 +163,86 @@ describe('DraftReview', () => {
       text: 'Cover it with cold water.',
     });
   });
+
+  describe('editing lines', () => {
+    beforeAll(() => {
+      // jsdom has no modal dialogs; opening one is the browser's job, not this spec's.
+      HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      };
+    });
+
+    function setField(el: HTMLElement, id: string, value: string) {
+      const box = el.querySelector<HTMLInputElement>(id)!;
+      box.value = value;
+      box.dispatchEvent(new Event('input'));
+    }
+
+    it('opens a confirmed line from anywhere on its row and saves a new amount', () => {
+      const { fixture, el, emitted } = render();
+      const row = el.querySelector<HTMLButtonElement>('#draft-ing-0')!;
+      expect(row.tagName).toBe('BUTTON');
+      expect(row.getAttribute('aria-label')).toBe('Edit 1 cup brown lentils, rinsed');
+      row.click();
+      fixture.detectChanges();
+      expect(el.querySelector('#ing-sheet-title')?.textContent?.trim()).toBe('Edit ingredient');
+      setField(el, '#ing-qty', '2');
+      setField(el, '#ing-unit', 'cups');
+      fixture.detectChanges();
+      el.querySelector<HTMLButtonElement>('.sheet button[type="submit"]')!.click();
+      expect(emitted.at(-1)!.ingredients[0]).toMatchObject({
+        qty: 2,
+        unit: 'cups',
+        item: 'brown lentils, rinsed',
+      });
+      expect(emitted.at(-1)!.ingredients.length).toBe(reviewDraft.content.ingredients.length);
+    });
+
+    it('adds a new line at the end, under the last heading, once it is saved', () => {
+      const { fixture, el, emitted, button } = render();
+      button('Add ingredient').click();
+      fixture.detectChanges();
+      expect(el.querySelector('#ing-sheet-title')?.textContent?.trim()).toBe('Add ingredient');
+      expect(el.querySelector('.sheet .imported')).toBeNull();
+      expect(emitted.length).toBe(0);
+      setField(el, '#ing-qty', '2');
+      setField(el, '#ing-unit', 'cans');
+      setField(el, '#ing-item', 'kidney beans, drained');
+      setField(el, '#ing-pantry', 'kidney beans');
+      fixture.detectChanges();
+      [...el.querySelectorAll<HTMLElement>('.sheet [role="option"]')]
+        .find((o) => o.textContent?.includes('kidney beans'))!
+        .click();
+      fixture.detectChanges();
+      el.querySelector<HTMLButtonElement>('.sheet button[type="submit"]')!.click();
+      const lines = emitted.at(-1)!.ingredients;
+      expect(lines.length).toBe(reviewDraft.content.ingredients.length + 1);
+      expect(lines.at(-1)).toEqual({
+        qty: 2,
+        unit: 'cans',
+        item: 'kidney beans, drained',
+        group: reviewDraft.content.ingredients.at(-1)!.group,
+        original: '',
+        ingredientName: 'kidney beans',
+        confirmed: true,
+      });
+    });
+
+    it('leaves the draft alone when an add is cancelled', () => {
+      const { fixture, el, emitted, button } = render();
+      button('Add ingredient').click();
+      fixture.detectChanges();
+      expect(
+        [...el.querySelectorAll('.sheet button')].some(
+          (b) => b.textContent?.trim() === 'Remove this line',
+        ),
+      ).toBe(false);
+      [...el.querySelectorAll<HTMLButtonElement>('.sheet button')]
+        .find((b) => b.textContent?.trim() === 'Cancel')!
+        .click();
+      fixture.detectChanges();
+      expect(el.querySelector('.sheet')).toBeNull();
+      expect(emitted.length).toBe(0);
+    });
+  });
 });

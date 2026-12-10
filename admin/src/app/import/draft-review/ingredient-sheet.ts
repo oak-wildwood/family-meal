@@ -32,6 +32,8 @@ export interface PantryName {
 export class IngredientSheet {
   readonly line = input.required<DraftIngredient>();
   readonly pantryNames = input<readonly PantryName[]>([]);
+  /** A line being added, not one already in the draft: no "Remove this line". */
+  readonly isNew = input(false);
 
   readonly save = output<DraftIngredient>();
   readonly dismiss = output<void>();

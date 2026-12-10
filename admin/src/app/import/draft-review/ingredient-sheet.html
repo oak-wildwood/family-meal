@@ -6,7 +6,9 @@
 >
   <span class="grabber" aria-hidden="true"></span>
   <div class="sheet-head">
-    <h2 class="h" id="ing-sheet-title" tabindex="-1" autofocus>Edit ingredient</h2>
+    <h2 class="h" id="ing-sheet-title" tabindex="-1" autofocus>
+      {{ isNew() ? 'Add ingredient' : 'Edit ingredient' }}
+    </h2>
     <button type="button" class="iconbtn" aria-label="Close" (click)="dismiss.emit()">
       <svg
         width="20"
@@ -22,7 +24,9 @@
       </svg>
     </button>
   </div>
-  <p class="hint imported">Imported as “{{ line().original }}”</p>
+  @if (line().original) {
+    <p class="hint imported">Imported as “{{ line().original }}”</p>
+  }
 
   <form class="form" (submit)="$event.preventDefault(); submit()">
     <div class="split">
@@ -142,7 +146,13 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn btn-ghost" (click)="remove.emit()">Remove this line</button>
+      @if (isNew()) {
+        <button type="button" class="btn btn-ghost" (click)="dismiss.emit()">Cancel</button>
+      } @else {
+        <button type="button" class="btn btn-ghost" (click)="remove.emit()">
+          Remove this line
+        </button>
+      }
       <button
         type="submit"
         class="btn btn-primary"
