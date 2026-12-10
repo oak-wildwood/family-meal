@@ -75,3 +75,17 @@ export const PhotoFromSite: Story = {
       ),
   },
 };
+
+/** Wide stories skip the project's phone modes, so each costs one snapshot (AGENTS.md). */
+const phoneOff = { 'light phone': { disable: true }, 'dark phone': { disable: true } };
+
+/** Desktop: Preview and Publish in the header row, the summary as an outline on the left. */
+export const Desktop: Story = {
+  name: 'Desktop · outline beside the draft',
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: {
+      modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } },
+    },
+  },
+};

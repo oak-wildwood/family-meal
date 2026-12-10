@@ -569,3 +569,112 @@ button.summary-row {
   min-height: calc(2lh + 24px);
   resize: none;
 }
+
+/*
+ * Wide screens (960px up, the wide-screen canvas's editor): Preview and Publish move from the
+ * bottom bar up beside the header, "Before it goes public" becomes an outline that stays in
+ * view on the left, and each ingredient line reads across in columns.
+ */
+@media (min-width: 960px) {
+  :host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+  }
+
+  .top.sticky {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 72px;
+    padding-left: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* The bar joins the header row, clear of the app's fixed theme toggle on the right. */
+  .bar {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 0 76px 0 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .bar .why {
+    max-width: 320px;
+  }
+
+  .bar-row .grow {
+    flex: none;
+    padding: 0 28px;
+  }
+
+  .draft {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 820px);
+    column-gap: 48px;
+    /* Spacing comes from margins, so the summary can span spare rows that take no height. */
+    row-gap: 0;
+    align-items: start;
+    padding: 32px 40px 64px;
+  }
+
+  .draft [id] {
+    scroll-margin-top: 96px;
+  }
+
+  /* The name and description join the right-hand column; the summary takes the left. */
+  #draft-top {
+    display: contents;
+  }
+
+  .draft > *,
+  #draft-top > * {
+    grid-column: 2;
+    margin-bottom: 40px;
+  }
+
+  #draft-top > .summary {
+    grid-column: 1;
+    /* Spans every row, so it stays in view down the whole draft. */
+    grid-row: 1 / span 30;
+    position: sticky;
+    top: 104px;
+  }
+
+  .name {
+    font-size: 32px;
+  }
+
+  .section-head .h {
+    font-size: 26px;
+  }
+
+  /* Amount and wording on the left, the pantry name in its own column. */
+  .ing-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: center;
+    column-gap: 16px;
+  }
+
+  .ing-row.is-guess .ing-main > .pill-guess,
+  .ing-actions {
+    grid-column: 1 / -1;
+  }
+
+  .ing-row.is-guess .ing-main > .pill-guess {
+    justify-self: start;
+  }
+
+}
