@@ -304,7 +304,6 @@ export class DraftReview {
     this.editingLine.set(null);
     if (!line) return;
     this.removed.set({ line, index });
-    this.editingLine.set(null);
     this.update({ ingredients: ingredients.filter((_, i) => i !== index) });
   }
 

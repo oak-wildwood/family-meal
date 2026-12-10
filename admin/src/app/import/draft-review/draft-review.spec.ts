@@ -228,6 +228,36 @@ describe('DraftReview', () => {
       });
     });
 
+    it('names an added line in the Removed note, though it has no imported text', () => {
+      const added = {
+        qty: 2,
+        unit: 'cans',
+        item: 'kidney beans',
+        original: '',
+        ingredientName: 'kidney beans',
+        confirmed: true,
+      };
+      const draft = {
+        ...reviewDraft,
+        content: {
+          ...reviewDraft.content,
+          ingredients: [...reviewDraft.content.ingredients, added],
+        },
+      };
+      const { fixture, el, emitted } = render(draft);
+      const index = draft.content.ingredients.length - 1;
+      el.querySelector<HTMLButtonElement>(`#draft-ing-${index}`)!.click();
+      fixture.detectChanges();
+      [...el.querySelectorAll<HTMLButtonElement>('.sheet button')]
+        .find((b) => b.textContent?.trim() === 'Remove this line')!
+        .click();
+      const after = { ...draft, content: emitted.at(-1)! };
+      fixture.componentRef.setInput('draft', after);
+      fixture.componentRef.setInput('progress', progressOf(after));
+      fixture.detectChanges();
+      expect(el.querySelector('.removed')?.textContent).toContain('Removed “2 cans kidney beans”');
+    });
+
     it('leaves the draft alone when an add is cancelled', () => {
       const { fixture, el, emitted, button } = render();
       button('Add ingredient').click();

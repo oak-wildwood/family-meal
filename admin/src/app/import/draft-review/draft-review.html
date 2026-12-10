@@ -217,7 +217,7 @@
     </p>
     @if (removed(); as r) {
       <p class="removed" role="status">
-        <span class="grow">Removed “{{ r.line.original }}”</span>
+        <span class="grow">Removed “{{ r.line.original || qtyAndItem(r.line) }}”</span>
         <button type="button" class="chip" (click)="undoRemove()">Undo</button>
       </p>
     }
