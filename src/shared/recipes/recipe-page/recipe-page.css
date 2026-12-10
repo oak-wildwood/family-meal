@@ -218,7 +218,82 @@ dd {
   color: var(--text);
 }
 
-/* Desktop: the canvas's two-column card. */
+/*
+ * Tablet (700px up): the photo is a wide band on top, then ingredients in a card beside the
+ * steps. Desktop (960px up, the wide-screen canvas): words on the left with the photo beside
+ * them, and the ingredients card stays in view while the steps scroll.
+ */
+@media (min-width: 700px) {
+  .photo {
+    aspect-ratio: 2 / 1;
+  }
+
+  .meta {
+    gap: 16px;
+  }
+
+  /* Prep, cook and total in one bordered strip. */
+  .times {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .times div {
+    padding: 12px 18px;
+  }
+
+  .times div + div {
+    border-left: 1px solid var(--line);
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .start {
+    flex: none;
+    padding: 0 24px;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 36px;
+  }
+
+  .ingredients {
+    padding: 22px 20px 8px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+  }
+
+  .ingredients .list > li:last-child {
+    border-bottom: 0;
+  }
+
+  .main-col {
+    min-width: 0;
+  }
+
+  .timer-hint {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 32px;
+    margin-top: 10px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+  }
+}
+
 @media (min-width: 960px) {
   .wordmark {
     display: inline-flex;
@@ -227,23 +302,48 @@ dd {
     min-height: 44px;
   }
 
+  /* Words left, photo right. With no photo the words take the full width. */
   article {
-    padding-top: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 500px);
+    column-gap: 56px;
+    row-gap: 48px;
+    padding-top: 32px;
+  }
+
+  .intro,
+  .body {
+    grid-column: 1 / -1;
   }
 
   .photo {
-    aspect-ratio: 16 / 7;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    aspect-ratio: 4 / 3;
+  }
+
+  .photo ~ .intro {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
   }
 
   .intro {
-    gap: 24px;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--line);
+    gap: 22px;
+  }
+
+  /* The rule under the header spans both columns, photo included. */
+  .body {
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 64px;
   }
 
   h1 {
-    font-size: 52px;
-    line-height: 1.05;
+    font-size: 56px;
+    line-height: 1.04;
   }
 
   h2 {
@@ -255,54 +355,51 @@ dd {
   }
 
   .meta {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    max-width: 760px;
+    grid-template-columns: auto 1fr;
     align-items: center;
-    gap: 40px;
+    gap: 20px 32px;
   }
 
   .times {
-    display: flex;
-    gap: 40px;
-    border: 0;
-  }
-
-  .times div {
-    padding: 0;
+    grid-column: 1 / -1;
   }
 
   dd {
     font-size: 18px;
   }
 
-  .servings {
-    justify-content: flex-start;
-  }
-
   .actions {
-    margin-left: auto;
-  }
-
-  .body {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 72px;
+    justify-content: flex-end;
   }
 
   .ingredients {
-    flex: 0 0 360px;
+    position: sticky;
+    top: 24px;
+    /* A long list scrolls inside the card rather than running off the screen. */
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 28px 28px 12px;
   }
 
   .main-col {
-    flex: 1;
-    min-width: 0;
     gap: 48px;
   }
 
   .step {
-    gap: 18px;
-    padding: 20px 0;
-    font-size: 18px;
+    gap: 20px;
+    padding: 24px 0;
+    font-size: 19px;
     line-height: 1.6;
+  }
+
+  .step .num {
+    width: 44px;
+    height: 44px;
+    margin-top: -6px;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
   }
 }
