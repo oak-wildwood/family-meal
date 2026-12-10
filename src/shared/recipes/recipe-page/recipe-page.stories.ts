@@ -31,16 +31,23 @@ const photo =
       '</svg>',
   );
 
+/** Wide stories skip the project's phone modes, so each costs one snapshot (AGENTS.md). */
+const phoneOff = { 'light phone': { disable: true }, 'dark phone': { disable: true } };
+
 const desktop = {
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
-    chromatic: { modes: { 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+    chromatic: {
+      modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } },
+    },
   },
 };
 
 const tablet = {
   globals: { viewport: { value: 'tablet', isRotated: false } },
-  parameters: { chromatic: { modes: { 'light tablet': { theme: 'light', viewport: 'tablet' } } } },
+  parameters: {
+    chromatic: { modes: { ...phoneOff, 'light tablet': { theme: 'light', viewport: 'tablet' } } },
+  },
 };
 
 /** Desktop: words beside the photo, ingredients in a card that stays in view. */
