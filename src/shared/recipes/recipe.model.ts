@@ -51,4 +51,6 @@ export interface RecipeSummary {
   totalMinutes: number;
   /** Each ingredient's `item` text, so Home can search by ingredient. */
   ingredients: string[];
+  /** The photo's absolute URL, for Home's cards on wider screens. */
+  image?: string;
 }

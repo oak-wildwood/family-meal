@@ -12,7 +12,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
 import { Logo } from '@shared/logo/logo';
 import { formatMinutes, tagLabel } from '@shared/recipes/display';
-import { RecipeSummaryRow, RecipeStore, toSummary } from '@shared/recipes/recipe-store';
+import { RecipeSummaryRow, RecipeStore } from '@shared/recipes/recipe-store';
 import { RecipeSummary } from '@shared/recipes/recipe.model';
 
 /**
@@ -55,18 +55,23 @@ export class RecipeList {
 
   protected readonly recipes = httpResource<RecipeSummary[]>(() => this.store.listRequest(), {
     defaultValue: [],
-    parse: (rows) => (rows as RecipeSummaryRow[]).map(toSummary),
+    parse: (rows) => this.store.toSummaries(rows as RecipeSummaryRow[]),
   });
   protected readonly query = signal('');
 
-  /** Every tag in use, most-used first, then alphabetical. */
-  protected readonly tags = computed(() => {
+  /** How many recipes carry each tag; the desktop Browse column shows the counts. */
+  protected readonly tagCounts = computed(() => {
     const counts = new Map<string, number>();
     for (const r of this.recipes.value()) {
       for (const t of r.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
     }
-    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+    return counts;
   });
+
+  /** Every tag in use, most-used first, then alphabetical. */
+  protected readonly tags = computed(() =>
+    [...this.tagCounts()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t),
+  );
 
   /** The URL's tag, or null when it names a tag no recipe has. */
   protected readonly selectedTag = computed(() => {

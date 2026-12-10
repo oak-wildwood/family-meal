@@ -38,6 +38,9 @@ const ROWS: RecipeSummaryRow[] = [
   },
 ];
 
+/** A chip's tag name, without the count the desktop Browse column shows beside it. */
+const label = (chip: Element) => chip.childNodes[0].textContent!.trim();
+
 describe('RecipeList', () => {
   let fixture: ComponentFixture<RecipeList>;
   let el: HTMLElement;
@@ -81,12 +84,7 @@ describe('RecipeList', () => {
 
   it('builds tag chips, most-used first, with All current', () => {
     const chips = [...el.querySelectorAll('.chips .chip')];
-    expect(chips.map((c) => c.textContent!.trim())).toEqual([
-      'All',
-      'Soup',
-      'Vegetarian',
-      'Seafood',
-    ]);
+    expect(chips.map(label)).toEqual(['All', 'Soup', 'Vegetarian', 'Seafood']);
     expect(chips[0].getAttribute('aria-current')).toBe('page');
   });
 
@@ -95,7 +93,7 @@ describe('RecipeList', () => {
     await fixture.whenStable();
     expect(names()).toEqual(['Clam chowder']);
     const current = el.querySelector('.chips [aria-current=page]')!;
-    expect(current.textContent!.trim()).toBe('Seafood');
+    expect(label(current)).toBe('Seafood');
   });
 
   it('ignores a tag no recipe has', async () => {
