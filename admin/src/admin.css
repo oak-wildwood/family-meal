@@ -22,6 +22,17 @@
   background: var(--scrim);
 }
 
+/* Tablet and laptop: a centered dialog, not a sheet along the bottom of the window. */
+@media (min-width: 700px) {
+  .k-sheet {
+    width: calc(100% - 48px);
+    max-height: calc(100dvh - 96px);
+    margin: auto;
+    padding: 20px 24px 24px;
+    border-radius: 20px;
+  }
+}
+
 .k-sheet h2 {
   margin: 0 0 8px;
   font-size: 20px;
