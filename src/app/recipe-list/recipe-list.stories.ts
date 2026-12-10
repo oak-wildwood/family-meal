@@ -70,7 +70,7 @@ export const Desktop: Story = {
   decorators: [withHttp(respondWith(summaryRows)), admin],
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
-    chromatic: { modes: { 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+    chromatic: { modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } } },
   },
 };
 
