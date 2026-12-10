@@ -159,6 +159,23 @@ export class DraftReview {
       ? `${missing[0].label} time missing`
       : `${missing.length} times missing`;
   });
+  /** "2 cans kidney beans", for the row's label. */
+  protected readonly qtyAndItem = (line: DraftIngredient) =>
+    [this.qty(line), line.item].filter(Boolean).join(' ');
+  /**
+   * The blank line the sheet opens with for Add ingredient. It goes under the last line's
+   * heading, and joins the draft only when it's saved, so a cancelled add leaves nothing behind.
+   */
+  protected readonly newLine = computed<DraftIngredient>(() => {
+    const group = this.content().ingredients.at(-1)?.group;
+    return {
+      item: '',
+      original: '',
+      ingredientName: null,
+      confirmed: false,
+      ...(group ? { group } : {}),
+    };
+  });
   protected readonly qty = (line: DraftIngredient) =>
     [line.qty === undefined ? null : formatQuantity(line.qty), line.unit].filter(Boolean).join(' ');
 
@@ -244,9 +261,23 @@ export class DraftReview {
   }
 
   protected updateIngredient(index: number, line: DraftIngredient): void {
+    const ingredients = this.content().ingredients;
     this.update({
-      ingredients: this.content().ingredients.map((l, i) => (i === index ? line : l)),
+      ingredients:
+        index >= ingredients.length
+          ? [...ingredients, line]
+          : ingredients.map((l, i) => (i === index ? line : l)),
     });
+  }
+
+  /** The line the sheet edits: one in the draft, or the blank one an add starts from. */
+  protected sheetLine(index: number): DraftIngredient {
+    return this.content().ingredients.at(index) ?? this.newLine();
+  }
+
+  /** Opens the sheet on a blank line past the end; Save adds it. */
+  protected addLine(): void {
+    this.editingLine.set(this.content().ingredients.length);
   }
 
   protected confirm(index: number): void {
@@ -270,9 +301,9 @@ export class DraftReview {
   protected removeLine(index: number): void {
     const ingredients = this.content().ingredients;
     const line = ingredients[index];
+    this.editingLine.set(null);
     if (!line) return;
     this.removed.set({ line, index });
-    this.editingLine.set(null);
     this.update({ ingredients: ingredients.filter((_, i) => i !== index) });
   }
 

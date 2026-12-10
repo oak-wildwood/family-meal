@@ -56,6 +56,12 @@ export const Ready: Story = {
   args: { draft: readyDraft, progress: readyProgress },
 };
 
+/** Not on a board: Add ingredient opens the sheet on a blank line. */
+export const AddLine: Story = {
+  name: 'Ingredients: add a line',
+  args: { section: 'ingredients', editing: reviewDraft.content.ingredients.length },
+};
+
 /** Not on a board: the photo the import copied from the recipe's page. */
 export const PhotoFromSite: Story = {
   name: 'Details: photo copied from the recipe page',

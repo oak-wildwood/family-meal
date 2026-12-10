@@ -212,10 +212,12 @@
         <span class="pill pill-done"><ng-container *ngTemplateOutlet="tick" />All matched</span>
       }
     </div>
-    <p class="hint">Lines stay as imported. Pantry names feed the shopping list.</p>
+    <p class="hint">
+      Tap a line to change its amount or wording. Pantry names feed the shopping list.
+    </p>
     @if (removed(); as r) {
       <p class="removed" role="status">
-        <span class="grow">Removed “{{ r.line.original }}”</span>
+        <span class="grow">Removed “{{ r.line.original || qtyAndItem(r.line) }}”</span>
         <button type="button" class="chip" (click)="undoRemove()">Undo</button>
       </p>
     }
@@ -309,21 +311,23 @@
               </div>
             </div>
           } @else {
-            <div class="ing-row" [id]="'draft-ing-' + entry.index" tabindex="-1">
-              <div class="ing-main">
+            <!-- The whole row opens the edit sheet: amount, unit, wording and pantry name. -->
+            <button
+              type="button"
+              class="ing-row ing-tap"
+              [id]="'draft-ing-' + entry.index"
+              [attr.aria-label]="'Edit ' + qtyAndItem(line)"
+              (click)="editingLine.set(entry.index)"
+            >
+              <span class="ing-main">
                 <span class="ing-line"
                   ><span class="qty">{{ qty(line) }}</span> {{ line.item }}</span
                 >
                 <span class="match"
                   >Pantry <b>{{ line.ingredientName }}</b></span
                 >
-              </div>
-              <button
-                type="button"
-                class="iconbtn plain ing-edit"
-                [attr.aria-label]="'Edit ' + line.item"
-                (click)="editingLine.set(entry.index)"
-              >
+              </span>
+              <span class="ing-edit" aria-hidden="true">
                 <svg
                   width="20"
                   height="20"
@@ -333,16 +337,29 @@
                   stroke-width="2.2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  aria-hidden="true"
                 >
                   <path d="m9 6 6 6-6 6" />
                 </svg>
-              </button>
-            </div>
+              </span>
+            </button>
           }
         }
       }
     </div>
+    <button type="button" class="btn btn-ghost add-line" (click)="addLine()">
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 6v12M6 12h12" /></svg
+      >Add ingredient
+    </button>
   </section>
 
   <!-- Steps: copied vs. your words (rewriting is optional) -->
@@ -730,7 +747,8 @@
 @if (editingLine() !== null) {
   @let index = editingLine()!;
   <app-ingredient-sheet
-    [line]="c.ingredients[index]"
+    [line]="sheetLine(index)"
+    [isNew]="index >= c.ingredients.length"
     [pantryNames]="pantryNames()"
     (save)="saveLine(index, $event)"
     (remove)="removeLine(index)"
