@@ -65,7 +65,8 @@ export class ImportPage {
 
   /**
    * Shown as the right-hand pane of the Recipes tab on a wide screen (the household app's
-   * rail is beside it), so the screens drop their back link and bottom bar.
+   * rail is beside it): the import screen drops its Drafts link, and the bar's buttons sit
+   * under the form.
    */
   readonly embedded = input(false);
 

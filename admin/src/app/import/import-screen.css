@@ -273,17 +273,15 @@ h2.h {
 }
 
 /*
- * Embedded in the Recipes tab's right-hand pane on a wide screen: no back link (the list is
- * beside it), and the bar's buttons sit under the form instead of at the bottom of the window.
+ * Embedded in the Recipes tab's right-hand pane on a wide screen: the bar's buttons sit under
+ * the form instead of at the bottom of the window. (The import screen also drops its Drafts
+ * link, in import-link.css; the paste screen keeps its Back button.)
  */
 :host(.embedded) {
   min-height: 0;
 }
 
-:host(.embedded) .top {
-  display: none;
-}
-
+:host(.embedded) .top,
 :host(.embedded) .body,
 :host(.embedded) .bar {
   padding-left: 0;

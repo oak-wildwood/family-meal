@@ -185,3 +185,8 @@
     transition: width 300ms ease;
   }
 }
+
+/* Embedded beside the drafts list on a wide screen: the list is right there, so no Drafts link. */
+:host(.embedded) .top {
+  display: none;
+}
