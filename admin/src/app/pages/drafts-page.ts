@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  InjectionToken,
   computed,
   effect,
   inject,
@@ -22,9 +23,13 @@ import { ImportPage } from './import-page';
 /** How long Undo stays after a delete (#61: no confirm, an undo instead). */
 export const UNDO_MS = 8000;
 
-/** Matches from the width where the Recipes tab splits into a list and an import pane. */
-const WIDE: MediaQueryList | null =
-  typeof matchMedia === 'function' ? matchMedia('(min-width: 960px)') : null;
+/**
+ * Matches from the width where the Recipes tab splits into a list and an import pane. A token,
+ * so specs (jsdom has no matchMedia) can hand in their own.
+ */
+export const WIDE_SCREEN = new InjectionToken<MediaQueryList | null>('WIDE_SCREEN', {
+  factory: () => (typeof matchMedia === 'function' ? matchMedia('(min-width: 960px)') : null),
+});
 
 /**
  * The Recipes tab: the owner's drafts (#68), then every published recipe. Opens a draft for
@@ -195,13 +200,14 @@ export class DraftsPage {
    * A wide screen (960px up) in the Recipes tab: the lists keep the left pane and import
    * takes the right, so the drafts stay in view. A phone opens import as its own screen.
    */
-  private readonly wide = signal(WIDE?.matches ?? false);
+  private readonly wideQuery = inject(WIDE_SCREEN);
+  private readonly wide = signal(this.wideQuery?.matches ?? false);
   protected readonly split = computed(() => this.embedded() && this.wide());
 
   constructor() {
     const onWide = (event: MediaQueryListEvent) => this.wide.set(event.matches);
-    WIDE?.addEventListener('change', onWide);
-    inject(DestroyRef).onDestroy(() => WIDE?.removeEventListener('change', onWide));
+    this.wideQuery?.addEventListener('change', onWide);
+    inject(DestroyRef).onDestroy(() => this.wideQuery?.removeEventListener('change', onWide));
     inject(DestroyRef).onDestroy(() => this.clearUndo());
     // The ⋯ menu is a modal sheet, open while `menuFor` names a draft.
     effect(() => {
