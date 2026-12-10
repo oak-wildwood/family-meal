@@ -147,7 +147,13 @@ export const RecipesTabDesktop: Story = {
   decorators: [withDrafts(draftList)],
   globals: { viewport: { value: 'desktop', isRotated: false } },
   parameters: {
-    chromatic: { modes: { 'light desktop': { theme: 'light', viewport: 'desktop' } } },
+    chromatic: {
+      modes: {
+        'light phone': { disable: true },
+        'dark phone': { disable: true },
+        'light desktop': { theme: 'light', viewport: 'desktop' },
+      },
+    },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
