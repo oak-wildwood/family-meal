@@ -38,7 +38,7 @@ export function slugProblem(slug: string, taken: SlugTaken | null): string | nul
 @Component({
   selector: 'app-publish-sheet',
   templateUrl: './publish-sheet.html',
-  styleUrls: ['../import-screen.css', './publish-sheet.css'],
+  styleUrls: ['../import-screen.css', './publish-sheet.css', '../sheet-dialog.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PublishSheet {

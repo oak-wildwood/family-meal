@@ -10,7 +10,7 @@ import { SITE_ORIGIN } from '@shared/site-origin';
   selector: 'app-published',
   imports: [RouterLink],
   templateUrl: './published.html',
-  styleUrls: ['../import-screen.css', './published.css'],
+  styleUrls: ['../import-screen.css', '../wide-screen.css', './published.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Published {

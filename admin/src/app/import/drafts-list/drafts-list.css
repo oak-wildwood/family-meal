@@ -156,3 +156,30 @@
 .bar:not(:has(.toast)) {
   display: var(--import-button, flex);
 }
+
+/* Full width on a tablet or laptop: the list sits in one centered column and the Import button
+   keeps its own width. A container query, so the narrow list pane beside the import pane on a
+   laptop keeps the phone layout. */
+:host {
+  container-type: inline-size;
+}
+
+@container (min-width: 700px) {
+  .top,
+  .body,
+  .bar {
+    padding-left: max(24px, calc((100% - 600px) / 2));
+    padding-right: max(24px, calc((100% - 600px) / 2));
+  }
+
+  .bar > .btn-block {
+    align-self: flex-start;
+    width: auto;
+    padding: 0 28px;
+  }
+
+  .toast {
+    left: max(24px, calc((100% - 600px) / 2));
+    right: max(24px, calc((100% - 600px) / 2));
+  }
+}

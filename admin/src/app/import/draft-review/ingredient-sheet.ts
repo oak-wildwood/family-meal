@@ -26,7 +26,7 @@ export interface PantryName {
 @Component({
   selector: 'app-ingredient-sheet',
   templateUrl: './ingredient-sheet.html',
-  styleUrls: ['../import-screen.css', './ingredient-sheet.css'],
+  styleUrls: ['../import-screen.css', './ingredient-sheet.css', '../sheet-dialog.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IngredientSheet {

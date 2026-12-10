@@ -54,3 +54,29 @@ export const Live: StoryObj<Published> = {
   }),
   args: { name: 'Herby Brown Lentil Salad', slug: 'herby-lentil-salad' },
 };
+
+const phoneOff = { 'light phone': { disable: true }, 'dark phone': { disable: true } };
+
+/** On a laptop the message and its buttons sit together in one centered column. */
+export const LiveDesktop: StoryObj<Published> = {
+  ...Live,
+  name: 'Desktop · Published',
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: {
+      modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } },
+    },
+  },
+};
+
+/** On a laptop the publish sheet opens as a centered dialog. */
+export const ConfirmDesktop: Story = {
+  ...Confirm,
+  name: 'Desktop · Publish: confirm the link',
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  parameters: {
+    chromatic: {
+      modes: { ...phoneOff, 'light desktop': { theme: 'light', viewport: 'desktop' } },
+    },
+  },
+};

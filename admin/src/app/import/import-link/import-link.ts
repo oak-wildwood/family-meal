@@ -28,7 +28,7 @@ import {
   selector: 'app-import-link',
   imports: [DatePipe, NgTemplateOutlet, RouterLink],
   templateUrl: './import-link.html',
-  styleUrls: ['../import-screen.css', './import-link.css'],
+  styleUrls: ['../import-screen.css', '../wide-screen.css', './import-link.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImportLink {

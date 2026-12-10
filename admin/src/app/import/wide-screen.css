@@ -1,0 +1,56 @@
+/*
+ * Full-page import screens on a tablet or laptop: the phone layout keeps its order but sits in
+ * one centered column, and the bottom bar's buttons follow the content at their own width
+ * instead of spanning the window. Screens embedded in the Recipes tab's import pane already
+ * get this from :host(.embedded), so they are left alone.
+ */
+@media (min-width: 700px) {
+  :host(:not(.embedded)) {
+    --column: 600px;
+  }
+
+  :host(:not(.embedded)) .top,
+  :host(:not(.embedded)) .body,
+  :host(:not(.embedded)) .bar {
+    padding-left: max(24px, calc((100% - var(--column)) / 2));
+    padding-right: max(24px, calc((100% - var(--column)) / 2));
+  }
+
+  :host(:not(.embedded)) .body {
+    flex: none;
+    padding-top: 40px;
+  }
+
+  /* Outcome screens (It's live, No recipe on this page): the message and its buttons sit
+     together in the middle of the window, not at opposite ends of it. */
+  :host(:not(.embedded)) .body.center {
+    margin-top: auto;
+  }
+
+  :host(:not(.embedded)) .body.center + .bar {
+    margin-bottom: auto;
+    padding-bottom: 72px;
+  }
+
+  :host(:not(.embedded)) .bar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    border-top: 0;
+    background: transparent;
+  }
+
+  :host(:not(.embedded)) .bar .btn-block {
+    width: auto;
+    padding: 0 28px;
+  }
+
+  /* "Add a link to import." and the like read as a note under the button, not beside it. */
+  :host(:not(.embedded)) .bar .bar-why {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
