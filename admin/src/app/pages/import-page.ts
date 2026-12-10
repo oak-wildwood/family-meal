@@ -33,6 +33,7 @@ const STAGE_MS = 1200;
         <p class="notice" role="alert">{{ message }}</p>
       }
       <app-paste-recipe
+        [class.embedded]="embedded()"
         [text]="paste.text"
         [source]="paste.source"
         (makeDraft)="importText($event)"
@@ -43,6 +44,7 @@ const STAGE_MS = 1200;
         <p class="notice" role="alert">{{ message }}</p>
       }
       <app-import-link
+        [class.embedded]="embedded()"
         [state]="state()"
         (importLink)="importLink($event)"
         (pasteText)="startPasting()"
@@ -60,6 +62,13 @@ export class ImportPage {
   private readonly importer = inject(DraftImport);
   private readonly store = inject(DraftStore);
   private readonly router = inject(Router);
+
+  /**
+   * Shown as the right-hand pane of the Recipes tab on a wide screen (the household app's
+   * rail is beside it): the import screen drops its Drafts link, and the bar's buttons sit
+   * under the form.
+   */
+  readonly embedded = input(false);
 
   /** Query params from the share page, bound by withComponentInputBinding. */
   readonly url = input<string>();

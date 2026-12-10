@@ -271,3 +271,31 @@ h2.h {
   border: 0;
   background: var(--line);
 }
+
+/*
+ * Embedded in the Recipes tab's right-hand pane on a wide screen: the bar's buttons sit under
+ * the form instead of at the bottom of the window. (The import screen also drops its Drafts
+ * link, in import-link.css; the paste screen keeps its Back button.)
+ */
+:host(.embedded) {
+  min-height: 0;
+}
+
+:host(.embedded) .top,
+:host(.embedded) .body,
+:host(.embedded) .bar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:host(.embedded) .bar {
+  position: static;
+  align-items: flex-start;
+  border-top: 0;
+  background: transparent;
+}
+
+:host(.embedded) .bar .btn-block {
+  width: auto;
+  padding: 0 28px;
+}

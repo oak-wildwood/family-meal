@@ -152,3 +152,32 @@ app-drafts-list.fit {
 .published-row .chip {
   text-decoration: none;
 }
+
+/*
+ * Wide screens (960px up), Recipes tab: the lists in a left pane, import on the right. The
+ * drafts list's own Import button goes, since the import form is beside it.
+ */
+.recipes-split.wide {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.recipes-split.wide .recipes-pane {
+  border-right: 1px solid var(--line);
+}
+
+.recipes-split.wide .recipe-tabs {
+  padding-right: 16px;
+}
+
+.recipes-split.wide app-drafts-list.fit {
+  --import-button: none;
+}
+
+.import-pane {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 72px 40px 40px;
+}
