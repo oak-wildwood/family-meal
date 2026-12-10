@@ -163,3 +163,24 @@ describe('RecipeList, signed in as the owner', () => {
     expect(link?.getAttribute('href')).toBe('/admin/import');
   });
 });
+
+describe('RecipeList when the list fails to load', () => {
+  it('says so instead of breaking the page', async () => {
+    TestBed.configureTestingModule({
+      imports: [RecipeList],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SUPABASE_CONFIG, useValue: { url: 'https://p.example.test', anonKey: 'k' } },
+      ],
+    });
+    const fixture = TestBed.createComponent(RecipeList);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne((req) => req.url.startsWith('https://p.example.test/rest/v1/recipes?'))
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("The recipe list didn't load");
+  });
+});

@@ -62,7 +62,9 @@ export class RecipeList {
   /** How many recipes carry each tag; the desktop Browse column shows the counts. */
   protected readonly tagCounts = computed(() => {
     const counts = new Map<string, number>();
-    for (const r of this.recipes.value()) {
+    // value() throws while the resource is in an error state, and this runs before the
+    // template's error branch, so read it only once a list has arrived.
+    for (const r of this.recipes.hasValue() ? this.recipes.value() : []) {
       for (const t of r.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
     }
     return counts;
