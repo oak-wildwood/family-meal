@@ -53,6 +53,9 @@ export const SignedIn: Story = {
   ],
 };
 
+/** Wide stories skip the project's phone modes, so each costs one snapshot (AGENTS.md). */
+const phoneOff = { 'light phone': { disable: true }, 'dark phone': { disable: true } };
+
 const admin = applicationConfig({
   providers: [
     {
@@ -76,5 +79,7 @@ export const Tablet: Story = {
   args: { tag: 'vegetarian' },
   decorators: [withHttp(respondWith(summaryRows)), admin],
   globals: { viewport: { value: 'tablet', isRotated: false } },
-  parameters: { chromatic: { modes: { 'light tablet': { theme: 'light', viewport: 'tablet' } } } },
+  parameters: {
+    chromatic: { modes: { ...phoneOff, 'light tablet': { theme: 'light', viewport: 'tablet' } } },
+  },
 };
