@@ -20,7 +20,7 @@ export interface PastedRecipe {
 @Component({
   selector: 'app-paste-recipe',
   templateUrl: './paste-recipe.html',
-  styleUrls: ['../import-screen.css', './paste-recipe.css'],
+  styleUrls: ['../import-screen.css', '../wide-screen.css', './paste-recipe.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasteRecipe {

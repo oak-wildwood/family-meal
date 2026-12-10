@@ -130,3 +130,21 @@
 #publish-title:focus {
   outline: 0;
 }
+
+/* Tablet and laptop: a centered dialog instead of a sheet as wide as the window. */
+@media (min-width: 700px) {
+  .sheet {
+    inset: 0;
+    width: calc(100% - 48px);
+    max-width: 560px;
+    height: fit-content;
+    max-height: calc(100dvh - 96px);
+    margin: auto;
+    padding: 24px 28px 28px;
+    border-radius: 24px;
+  }
+
+  .grabber {
+    display: none;
+  }
+}

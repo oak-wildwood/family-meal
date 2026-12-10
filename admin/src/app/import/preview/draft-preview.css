@@ -43,3 +43,28 @@
 .why svg {
   flex: none;
 }
+
+/* Tablet and laptop: the dock keeps its place at the bottom, with the reason on the left and
+   the two buttons at their own width on the right, instead of two halves of the window. */
+@media (min-width: 700px) {
+  .bar {
+    flex-direction: row;
+    align-items: center;
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+
+  .why {
+    flex: 1;
+    margin: 0;
+  }
+
+  .bar-row {
+    margin-left: auto;
+  }
+
+  .bar-row .grow {
+    flex: none;
+    padding: 0 28px;
+  }
+}
