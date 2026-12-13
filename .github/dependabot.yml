@@ -1,0 +1,28 @@
+# Keeps dependencies current without anyone remembering to. Each weekly run
+# opens at most a couple of grouped PRs, and CI checks them like any other PR.
+#
+# The "chore" prefix makes Dependabot's titles ("chore: bump ...") pass the
+# conventional-commit PR title check.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns: ['*']
+  # Minor and patch updates come as one grouped PR. Major versions come one
+  # per PR, since those are the ones that need reading.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    open-pull-requests-limit: 5
+    groups:
+      deps:
+        update-types: [minor, patch]
