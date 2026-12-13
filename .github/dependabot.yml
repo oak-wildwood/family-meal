@@ -1,8 +1,10 @@
-# Keeps dependencies current without anyone remembering to. Each weekly run
-# opens at most a couple of grouped PRs, and CI checks them like any other PR.
+# Keeps dependencies current without anyone remembering to. Runs weekly.
+# Routine updates arrive grouped, one PR per ecosystem; each major npm
+# version gets its own PR. CI checks them like any other PR.
 #
-# The "chore" prefix makes Dependabot's titles ("chore: bump ...") pass the
-# conventional-commit PR title check.
+# The "chore" prefix gives Dependabot's titles ("chore: bump ...") the type the
+# PR title check wants. A long one, such as a scoped package's major bump, can
+# still go past the check's 66 characters and need retitling by hand.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -24,5 +26,11 @@ updates:
       prefix: chore
     open-pull-requests-limit: 5
     groups:
+      # These families have to move together, majors included, or installs
+      # fail on mismatched peers. Angular majors still need `ng update` by hand.
+      angular:
+        patterns: ['@angular/*', '@angular-devkit/*', '@analogjs/*']
+      storybook:
+        patterns: ['storybook', '@storybook/*', '@chromatic-com/storybook']
       deps:
         update-types: [minor, patch]
