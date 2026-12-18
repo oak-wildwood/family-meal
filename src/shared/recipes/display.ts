@@ -1,18 +1,27 @@
 /** Display helpers for the visible page. Never used for JSON-LD (that's recipe-json-ld.ts). */
 import { Ingredient } from './recipe.model';
 
-export interface IngredientGroup {
+export interface IngredientGroup<T = Ingredient> {
   name?: string;
-  items: Ingredient[];
+  items: T[];
 }
 
 /** Consecutive lines that share a `group` heading, in file order. */
 export function groupIngredients(ingredients: readonly Ingredient[]): IngredientGroup[] {
-  const groups: IngredientGroup[] = [];
-  for (const item of ingredients) {
+  return groupLines(ingredients, (i) => i.group);
+}
+
+/** groupIngredients for anything that knows its line's group (a scaled line, say). */
+export function groupLines<T>(
+  lines: readonly T[],
+  groupOf: (line: T) => string | undefined,
+): IngredientGroup<T>[] {
+  const groups: IngredientGroup<T>[] = [];
+  for (const item of lines) {
     const last = groups.at(-1);
-    if (last && last.name === item.group) last.items.push(item);
-    else groups.push({ name: item.group, items: [item] });
+    const name = groupOf(item);
+    if (last && last.name === name) last.items.push(item);
+    else groups.push({ name, items: [item] });
   }
   return groups;
 }

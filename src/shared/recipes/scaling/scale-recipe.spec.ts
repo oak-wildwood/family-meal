@@ -1,6 +1,13 @@
 import { Recipe } from '../recipe.model';
 import { toJsonLd } from '../recipe-json-ld';
-import { scaleFactor, scaleRecipe, stepText } from './scale-recipe';
+import {
+  asChoice,
+  parseScale,
+  scaleFactor,
+  scaleParam,
+  scaleRecipe,
+  stepText,
+} from './scale-recipe';
 
 /** Invented, like every fixture here. */
 const bars: Recipe = {
@@ -176,5 +183,38 @@ describe('stepText', () => {
 
   it('leaves text with no braces alone', () => {
     expect(stepText(bars.steps[0], bars.ingredients)).toBe(bars.steps[0].text);
+  });
+});
+
+describe('asChoice', () => {
+  it('keeps real choices and reads anything else as 1', () => {
+    expect(asChoice(2 / 3)).toBe(2 / 3);
+    expect(asChoice({ quarts: 3 })).toEqual({ quarts: 3 });
+    expect(asChoice({ factor: 2 })).toEqual({ factor: 2 });
+    for (const bad of [undefined, null, '2', 0, -1, NaN, {}, { quarts: '3' }]) {
+      expect(asChoice(bad)).toBe(1);
+    }
+  });
+});
+
+describe('parseScale and scaleParam', () => {
+  it.each([
+    ['2/3', 2 / 3, '2/3'],
+    ['2', 2, '2'],
+    ['1/2', 0.5, '1/2'],
+    ['1-1/2', 1.5, '1-1/2'],
+  ])('%s', (text, factor, param) => {
+    expect(parseScale(text)).toBe(factor);
+    expect(scaleParam(factor)).toBe(param);
+  });
+
+  it('reads a pot size', () => {
+    expect(parseScale('3qt')).toEqual({ quarts: 3 });
+    expect(scaleParam({ quarts: 3 })).toBe('3qt');
+  });
+
+  it('falls back to the recipe as written', () => {
+    for (const text of [undefined, '', 'big', '0', '-2', '40']) expect(parseScale(text)).toBe(1);
+    expect(scaleParam(1)).toBe('');
   });
 });

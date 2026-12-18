@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '../../auth/auth.service';
 import { SITE_ORIGIN } from '../../site-origin';
 import { Recipe } from '../recipe.model';
@@ -63,6 +64,67 @@ describe('RecipePage', () => {
   it('links Start cooking to cook mode and shows step timers', () => {
     expect(el.querySelector('a.start')!.getAttribute('href')).toBe('/recipes/test-salad/cook');
     expect(el.querySelector('.timer-hint')!.textContent).toContain('2 min');
+  });
+
+  describe('size', () => {
+    const scaledRecipe: Recipe = {
+      ...RECIPE,
+      ingredients: [
+        { key: 'tahini', qty: 0.75, unit: 'cup', item: 'tahini' },
+        ...RECIPE.ingredients.slice(3),
+      ],
+      steps: [{ text: 'Whisk {tahini} of tahini for 30 seconds.' }],
+    };
+
+    it('shows the recipe as written at 1x, with no marks or notes', async () => {
+      fixture.componentRef.setInput('recipe', scaledRecipe);
+      await fixture.whenStable();
+      expect(el.querySelector('.step-text')!.textContent).toContain(
+        'Whisk 3/4 cup of tahini for 30 seconds.',
+      );
+      expect(el.querySelector('.scaled')).toBeNull();
+      expect(el.querySelector('.scale-notes')).toBeNull();
+    });
+
+    it('scales lines, step amounts and servings, marks what changed and passes it to cook mode', async () => {
+      fixture.componentRef.setInput('recipe', scaledRecipe);
+      fixture.componentRef.setInput('size', 2 / 3);
+      await fixture.whenStable();
+      expect(el.querySelector('.serves')!.textContent!.trim()).toBe('2 1/2');
+      expect([...el.querySelectorAll('.scaled')].map((s) => s.textContent!.trim())).toEqual([
+        '1/2 cup',
+        '1/2 cup',
+      ]);
+      expect(el.querySelector('.step-text')!.textContent).toContain(
+        'Whisk 1/2 cup of tahini for 30 seconds.',
+      );
+      expect(el.querySelector('.scale-notes')!.textContent).toContain('Taste and adjust');
+      expect(el.querySelector('a.start')!.getAttribute('href')).toBe(
+        '/recipes/test-salad/cook?scale=2%2F3',
+      );
+    });
+
+    it('renders at 1x when routed, whatever the router binds to size', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter(
+            [{ path: 'recipes/:slug', component: RecipePage, resolve: { recipe: () => RECIPE } }],
+            withComponentInputBinding(),
+          ),
+          { provide: SITE_ORIGIN, useValue: 'https://example.test' },
+        ],
+      });
+      const harness = await RouterTestingHarness.create();
+      for (const url of ['/recipes/test-salad', '/recipes/test-salad?size=2']) {
+        await harness.navigateByUrl(url, RecipePage);
+        const page: HTMLElement = harness.routeNativeElement!;
+        expect(page.querySelector('.serves')!.textContent!.trim()).toBe('4');
+        expect(page.querySelector('a.start')!.getAttribute('href')).toBe(
+          '/recipes/test-salad/cook',
+        );
+      }
+    });
   });
 
   describe('Share', () => {
