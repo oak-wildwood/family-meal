@@ -155,6 +155,27 @@ describe('parsePastedRecipe on a Claude card copied from its share sheet', () =>
       expect.objectContaining({ prepMinutes: 15, cookMinutes: 5, totalMinutes: 20 }),
     );
   });
+
+  it("takes no total from one step's time in the description", () => {
+    const card = LISTED_CARD.replace(
+      'A quick invented noodle soup, about 20 minutes.',
+      'Simmered for about 10 minutes until thick. Serve hot.',
+    );
+    expect(parsePastedRecipe(card)).toEqual(
+      expect.objectContaining({ prepMinutes: null, cookMinutes: 5, totalMinutes: null }),
+    );
+  });
+
+  it('uses an explicit total, and no timers that add up past it', () => {
+    const withTotal = (total: string) =>
+      LISTED_CARD.replace('Serves 2', `Serves 2\nTotal time: ${total}`);
+    expect(parsePastedRecipe(withTotal('30 minutes'))).toEqual(
+      expect.objectContaining({ prepMinutes: 25, cookMinutes: 5, totalMinutes: 30 }),
+    );
+    expect(parsePastedRecipe(withTotal('4 minutes'))).toEqual(
+      expect.objectContaining({ prepMinutes: null, cookMinutes: null, totalMinutes: 4 }),
+    );
+  });
 });
 
 describe('parsePastedRecipe on a plain numbered recipe', () => {

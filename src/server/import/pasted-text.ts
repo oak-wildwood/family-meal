@@ -28,9 +28,13 @@ const STEP_NUMBER = /^\d{1,2}$/;
 const TIMER = /^\d{1,2}:\d{2}(?::\d{2})?$/;
 /** A timer at the end of a step in a card's copied text ("⏱ 6m 30s"). */
 const TRAILING_TIMER = /\s*⏱\s*(?:\d+\s*[hms]\s*)+$/i;
-/** A total time in a card's description: "…and jammy eggs, about 25 minutes". */
+/**
+ * A total time in a card's description, as a clause of its own at the end of a sentence:
+ * "…and jammy eggs, about 25 minutes." Not "Simmered for about 10 minutes until thick",
+ * which is one step's time.
+ */
 const ABOUT_TIME =
-  /\b(?:about|around|roughly|in|under|takes)\s+(\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)(?:\s+\d+\s*(?:minutes?|mins?))?)\b/i;
+  /(?:^|[,.;:–—]\s*)(?:about|around|roughly|ready in|takes(?: about)?)\s+(\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)(?:\s+\d+\s*(?:minutes?|mins?))?)\s*(?:[.!]|$)/i;
 /** A step that runs alongside the one before it, so its timer adds no time. */
 const ALONGSIDE = /^(?:meanwhile|while)\b/i;
 /** A step's number at the start of its line ("2.", "2.Stir" or "Step 2:"), not "2.5 cups". */
