@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { formatClock, groupIngredients } from '@shared/recipes/display';
 import { formatQuantity } from '@shared/recipes/recipe-json-ld';
 import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
+import { stepText } from '@shared/recipes/scaling/scale-recipe';
 import * as T from './cook-timers';
 import { stepIngredients } from './step-ingredients';
 
@@ -53,8 +54,17 @@ export class CookMode {
   protected readonly groups = computed(() => groupIngredients(this.recipe().ingredients));
   /** Ingredients each step uses, worked out once per recipe. */
   private readonly perStep = computed(() =>
-    stepIngredients(this.recipe().ingredients, this.recipe().steps),
+    stepIngredients(
+      this.recipe().ingredients,
+      this.recipe().steps.map((step, i) => ({ ...step, text: this.texts()[i] })),
+    ),
   );
+  /** Each step's text with its amounts filled in. */
+  private readonly texts = computed(() => {
+    const { steps, ingredients } = this.recipe();
+    return steps.map((step) => stepText(step, ingredients));
+  });
+  protected readonly currentText = computed(() => this.texts()[this.index()]);
   protected readonly uses = computed(() => {
     const lines = this.perStep()[this.index()];
     // Butter for the crust and butter for the filling: label each with its group.

@@ -78,6 +78,9 @@ wire, explain and review.
 - **`recipeIngredient` is one string per ingredient line, quantity first** ("1 1/2 cups brown
   lentils, rinsed"). AnyList parses quantity and unit from each string; don't split or merge lines.
 - **`recipeInstructions` is an ordered array of `HowToStep` objects**, one per step.
+- **Step text can hold scaling amounts in braces** (`{butter*1/2}`, `{~1 cup}`; see
+  `src/shared/recipes/scaling/`). Show a step through `stepText` or `scaleRecipe`, never `step.text`
+  as is, or the braces reach the page and the JSON-LD.
 - **`<` is escaped as `\u003c` when serializing JSON-LD.** A `</script>` in recipe text would
   otherwise end the script element early. Angular templates strip `<script>`, so JSON-LD goes
   through `JsonLdService` only.

@@ -163,7 +163,7 @@
                   @if (s.title) {
                     <strong class="step-title">{{ s.title }}</strong>
                   }
-                  {{ s.text }}
+                  {{ stepTexts()[$index] }}
                   @if (s.timerMinutes) {
                     <span class="timer-hint">Timer · {{ formatMinutes(s.timerMinutes) }}</span>
                   }

@@ -1,4 +1,5 @@
 import { Ingredient, Recipe } from './recipe.model';
+import { stepText } from './scaling/scale-recipe';
 
 /** Fractions a cook would write, as [numerator, denominator]. */
 const FRACTIONS: ReadonlyArray<readonly [number, number]> = [
@@ -67,7 +68,7 @@ export function toJsonLd(recipe: Recipe, siteOrigin: string): Record<string, unk
     recipeInstructions: recipe.steps.map((step) => ({
       '@type': 'HowToStep',
       ...(step.title && { name: step.title }),
-      text: step.text,
+      text: stepText(step, recipe.ingredients),
     })),
   };
 }
