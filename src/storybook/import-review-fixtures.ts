@@ -174,6 +174,21 @@ export const readyDraft: Draft = {
 
 export const readyProgress: DraftProgress = progressOf(readyDraft);
 
+/** Ready, except a step asks for 2 cups of lentils while the list has 1 cup. */
+export const amountsDraft: Draft = {
+  ...readyDraft,
+  content: {
+    ...readyDraft.content,
+    steps: readyDraft.content.steps.map((step, i) =>
+      i === 0
+        ? { ...step, text: 'Simmer 2 cups brown lentils in plenty of water until just tender.' }
+        : step,
+    ),
+  },
+};
+
+export const amountsProgress: DraftProgress = progressOf(amountsDraft);
+
 export const pantryNames: PantryName[] = [
   { name: 'parsley', recipes: 6 },
   { name: 'brown lentils', recipes: 3 },

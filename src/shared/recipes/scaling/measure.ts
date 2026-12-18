@@ -317,3 +317,9 @@ export function singular(word: string): string {
 function matchCase(like: string, word: string): string {
   return like[0] === like[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;
 }
+
+/** Every spelling `knownUnit` understands, for finding amounts in text. */
+export function unitSpellings(): string[] {
+  // Single letters ("c", "t", "l") are too easy to misread in prose; "g" is common enough.
+  return Object.keys(ALIASES).filter((u) => u.length > 1 || u === 'g');
+}

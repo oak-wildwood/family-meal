@@ -84,6 +84,17 @@ describe('draftProgress', () => {
     expect(p.gaps.every((g) => !g.required)).toBe(true);
   });
 
+  it('notes a step that asks for more than the list, without blocking Publish', () => {
+    const { content, original } = imported();
+    content.steps[1] = { ...content.steps[1], text: 'Add 2 cups red lentils and the stock.' };
+    content.ingredients[1].confirmed = true;
+    content.cookMinutes = 30;
+    const p = draftProgress(content, original, 'site');
+    expect(p.mismatched).toEqual([{ index: 1, says: '2 cups', listed: '1 cup' }]);
+    expect(p.canPublish).toBe(true);
+    expect(p.left).toBe(0);
+  });
+
   it('blocks Publish on an empty description or step', () => {
     const { content, original } = imported();
     content.ingredients[1].confirmed = true;

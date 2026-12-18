@@ -17,6 +17,7 @@ const SUMMARY: DraftSummary = {
   progress: {
     copied: [],
     empty: [],
+    mismatched: [],
     toConfirm: [],
     gaps: [],
     left: 0,

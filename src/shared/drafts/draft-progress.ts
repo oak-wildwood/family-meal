@@ -7,6 +7,7 @@ import {
   DraftTarget,
   SourceKind,
 } from './draft.model';
+import { findMismatches } from '../recipes/scaling/linker';
 
 /**
  * How text is compared with the original: case, spacing and a trailing full stop
@@ -59,6 +60,17 @@ export function draftProgress(
   });
   const emptySteps = empty.filter((t) => t.kind === 'step').length;
 
+  const lines = content.ingredients.map((l) => ({
+    ...(l.qty != null && { qty: l.qty }),
+    ...(l.unit && { unit: l.unit }),
+    item: l.item,
+  }));
+  const mismatched = findMismatches(lines, content.steps).map((m) => ({
+    index: m.step,
+    says: m.phrase,
+    listed: m.listed ?? '',
+  }));
+
   const toConfirm: DraftTarget[] = [];
   content.ingredients.forEach((line, index) => {
     if (!line.ingredientName?.trim() || !line.confirmed)
@@ -90,6 +102,7 @@ export function draftProgress(
   return {
     copied,
     empty,
+    mismatched,
     toConfirm,
     gaps,
     // Copied text is optional and stays until rewritten, so it isn't counted as left to fix.

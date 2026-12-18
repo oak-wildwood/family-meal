@@ -4,6 +4,7 @@ import { summaryLines } from './summary-text';
 const none: DraftProgress = {
   copied: [],
   empty: [],
+  mismatched: [],
   toConfirm: [],
   gaps: [],
   left: 0,
@@ -85,5 +86,27 @@ describe('summaryLines', () => {
   it('marks optional gaps as optional', () => {
     const lines = summaryLines({ ...none, gaps: [{ field: 'tags', required: false }] });
     expect(lines[0]).toEqual({ kind: 'gap', text: 'Tags missing', sub: 'Optional' });
+  });
+
+  it('names a step that asks for more than the list, as optional', () => {
+    const one = summaryLines({
+      ...none,
+      mismatched: [{ index: 2, says: '2 pounds', listed: '1 pound' }],
+    });
+    expect(one).toEqual([
+      {
+        kind: 'amount',
+        text: 'Step 3 asks for more than the list',
+        sub: 'Optional. Check the amounts match',
+      },
+    ]);
+    const two = summaryLines({
+      ...none,
+      mismatched: [
+        { index: 0, says: '2 cups', listed: '1 cup' },
+        { index: 1, says: '3 cups', listed: '1 cup' },
+      ],
+    });
+    expect(two[0].text).toBe('2 steps ask for more than the list');
   });
 });
