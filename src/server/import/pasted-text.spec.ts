@@ -112,6 +112,40 @@ describe('parsePastedRecipe on a Claude card', () => {
   });
 });
 
+/** The shape of a Claude card's text copied from its share sheet (invented recipe). */
+const LISTED_CARD = `Test Noodle Soup
+
+Serves 2
+
+A quick invented noodle soup.
+
+INGREDIENTS
+• 2 cups test broth
+• 1 bunch test greens
+
+STEPS
+1. Warm broth
+    Bring 2 cups test broth to a simmer. ⏱ 5m
+2. Prep greens
+    Trim 1 bunch test greens and rinse well.
+3. Serve hot.
+4. Ladle into bowls
+    and add the greens.
+5. Finish
+`;
+
+describe('parsePastedRecipe on a Claude card copied from its share sheet', () => {
+  it('reads each numbered heading as the title of the text under it', () => {
+    expect(parsePastedRecipe(LISTED_CARD)?.steps).toEqual([
+      { title: 'Warm broth', text: 'Bring the test broth to a simmer.' },
+      { title: 'Prep greens', text: 'Trim the test greens and rinse well.' },
+      { text: 'Serve hot.' },
+      { text: 'Ladle into bowls and add the greens.' },
+      { text: 'Finish' },
+    ]);
+  });
+});
+
 describe('shortenIngredientLines', () => {
   it('leaves a step alone when it names no whole ingredient line', () => {
     expect(shortenIngredientLines('Melt the butter.', ['1 cup butter'])).toBe('Melt the butter.');
