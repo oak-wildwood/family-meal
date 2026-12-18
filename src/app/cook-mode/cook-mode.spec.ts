@@ -157,6 +157,17 @@ describe('CookMode', () => {
     expect(el.querySelector('.counter')!.textContent).toContain('2 of 3');
   });
 
+  it('cooks at the size in the link', async () => {
+    fixture.componentRef.setInput('scale', '1/2');
+    await settle();
+    button('All ingredients').click();
+    await settle();
+    const sheet = el.querySelector('dialog')!;
+    expect(sheet.textContent).toContain('1 cup');
+    expect(sheet.textContent).toContain('1/2 cup');
+    expect(sheet.textContent).not.toContain('2 cups');
+  });
+
   it('shows the full recipe name on its own line', () => {
     const name = el.querySelector('.name')!;
     expect(name.textContent!.trim()).toBe('Test Soup');

@@ -36,6 +36,9 @@ export interface ScaledEggs {
   text: string;
   /** The eggs without the rest of the line, for a step: "1 jumbo egg". */
   eggs: string;
+  /** The line split the way the page shows it: "1" and "jumbo egg, room temperature". */
+  amount: string;
+  item: string;
   /** "about 1 1/3 large eggs", when the size or count isn't the plain product. */
   note?: string;
 }
@@ -64,20 +67,25 @@ export function scaleEggs(line: Ingredient, factor: number): ScaledEggs {
     // The plain product keeps the line's own words: "6 eggs" stays "eggs", not "large eggs".
     if (plain) {
       const head = line.item.slice(0, line.item.length - rest.length);
-      const eggs = `${best.n} ${head.replace(/\beggs?$/i, best.n > 1 ? 'eggs' : 'egg')}`;
-      return { text: eggs + rest, eggs };
+      const noun = head.replace(/\beggs?$/i, best.n > 1 ? 'eggs' : 'egg');
+      const eggs = `${best.n} ${noun}`;
+      return { text: eggs + rest, eggs, amount: String(best.n), item: noun + rest };
     }
-    const eggs = `${best.n} ${eggWord(best.n, best.size)}`;
-    return { text: eggs + rest, eggs, note: about };
+    const noun = eggWord(best.n, best.size);
+    const eggs = `${best.n} ${noun}`;
+    return { text: eggs + rest, eggs, amount: String(best.n), item: noun + rest, note: about };
   }
 
   // No whole eggs fit: whole eggs of the same size, plus beaten egg for the rest.
   const whole = Math.floor(want + 1e-9);
   const tbsp = Math.round((want - whole) * TBSP_PER_LARGE * (ounces(was) / 2) * 2) / 2;
-  const beaten =
-    tbsp > 0 ? `${formatQuantity(tbsp)} ${tbsp > 1 ? 'tablespoons' : 'tablespoon'} beaten egg` : '';
+  const spoons = `${formatQuantity(tbsp)} ${tbsp > 1 ? 'tablespoons' : 'tablespoon'}`;
+  const beaten = tbsp > 0 ? `${spoons} beaten egg` : '';
   const eggs = [whole ? `${whole} ${eggWord(whole, was)}` : '', beaten].filter(Boolean).join(' + ');
-  return { text: eggs + rest, eggs, note: about };
+  const [amount, item] = whole
+    ? [String(whole), [eggWord(whole, was), beaten].filter(Boolean).join(' + ')]
+    : [spoons, 'beaten egg'];
+  return { text: eggs + rest, eggs, amount, item: item + rest, note: about };
 }
 
 function sizeOf(item: string): Size {

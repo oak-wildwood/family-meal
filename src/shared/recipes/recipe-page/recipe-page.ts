@@ -7,16 +7,17 @@ import {
   computed,
   inject,
   input,
+  model,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { Logo } from '../../logo/logo';
 import { SITE_ORIGIN } from '../../site-origin';
-import { formatMinutes, groupIngredients, sourceHost, tagLabel } from '../display';
+import { formatMinutes, groupLines, sourceHost, tagLabel } from '../display';
 import { formatQuantity, isUrl } from '../recipe-json-ld';
 import { Recipe } from '../recipe.model';
-import { stepText } from '../scaling/scale-recipe';
+import { ScaleChoice, scaleParam, scaleRecipe } from '../scaling/scale-recipe';
 
 /**
  * The recipe page. Renders from the same Recipe as the JSON-LD (set in the
@@ -39,10 +40,30 @@ export class RecipePage {
   /** Bound from the route's `recipe` resolver via withComponentInputBinding. */
   readonly recipe = input.required<Recipe>();
 
-  /** Each step's text with its amounts filled in, at the recipe's own size. */
-  protected readonly stepTexts = computed(() => {
-    const { steps, ingredients } = this.recipe();
-    return steps.map((step) => stepText(step, ingredients));
+  /**
+   * How big to make it. 1 is the recipe as written, which is what the server renders and
+   * the JSON-LD always uses. SLOT(Oak): the servings scaler two-way binds this
+   * (`[(size)]`). Named `size`, not `scale`, so the router never binds a `?scale=` to it.
+   */
+  readonly size = model<ScaleChoice>(1);
+  /** The recipe at that size: lines, step amounts, servings and notes. */
+  protected readonly scaled = computed(() => scaleRecipe(this.recipe(), this.size()));
+  /** "4", or "2 1/2" at 2/3 of 4. */
+  protected readonly servings = computed(() => formatQuantity(this.scaled().servings));
+  /** Each step as text and amounts, so a changed amount can be marked. */
+  protected readonly stepParts = computed(() =>
+    this.scaled().steps.map((step) =>
+      step.parts.map((p) =>
+        typeof p === 'string'
+          ? { text: p, changed: false }
+          : { text: p.amount, changed: p.changed },
+      ),
+    ),
+  );
+  /** "?scale=2/3" for Start cooking, so cook mode opens at the same size. */
+  protected readonly cookParams = computed(() => {
+    const scale = scaleParam(this.size());
+    return scale ? { scale } : {};
   });
 
   private readonly origin = inject(SITE_ORIGIN);
@@ -92,11 +113,12 @@ export class RecipePage {
     this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
   }
 
-  protected readonly groups = computed(() => groupIngredients(this.recipe().ingredients));
+  protected readonly groups = computed(() =>
+    groupLines(this.scaled().ingredients, (s) => s.line.group),
+  );
 
   // The template splits each line the way formatIngredient orders it (quantity,
   // unit, item) so the quantity can be bold; the JSON-LD still uses formatIngredient.
-  protected readonly formatQuantity = formatQuantity;
   protected readonly formatMinutes = formatMinutes;
   protected readonly tagLabel = tagLabel;
   protected readonly sourceHost = sourceHost;

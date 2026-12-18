@@ -59,7 +59,7 @@
               @if (amount(u.line); as a) {
                 <span class="qty">{{ a }}</span>
               }
-              {{ u.line.item }}
+              {{ item(u.line) }}
               @if (u.group) {
                 <span class="uses-group">{{ u.group }}</span>
               }
@@ -125,7 +125,7 @@
                 @if (amount(i); as a) {
                   <span class="qty">{{ a }}</span>
                 }
-                {{ i.item }}
+                {{ item(i) }}
               </li>
             }
           </ul>

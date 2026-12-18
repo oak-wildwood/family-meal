@@ -47,6 +47,41 @@ export const lentilSoup: Recipe = {
   notes: ['Thickens as it sits; loosen leftovers with a splash of broth.'],
 };
 
+/** The lentil soup with amounts in its steps, as published recipes have them. */
+export const lentilSoupLinked: Recipe = {
+  ...lentilSoup,
+  ingredients: lentilSoup.ingredients.map((line, i) => ({
+    ...line,
+    key: [
+      'oil',
+      'onion',
+      'carrot',
+      'garlic',
+      'cumin',
+      'lentil',
+      'broth',
+      'tomato',
+      'lemon',
+      'salt',
+    ][i],
+  })),
+  steps: [
+    {
+      text: 'Heat {oil} of olive oil in a large pot over medium heat. Cook the onion and carrots until soft, 6 to 8 minutes.',
+      timerMinutes: 8,
+    },
+    {
+      text: 'Stir in the garlic and {cumin} of cumin and cook until fragrant, about 1 minute.',
+      timerMinutes: 1,
+    },
+    {
+      text: 'Add the lentils, {broth} of broth and the tomatoes. Bring to a boil, then simmer until the lentils are tender, about 25 minutes.',
+      timerMinutes: 25,
+    },
+    { text: 'Stir in the lemon juice and season with salt and pepper.' },
+  ],
+};
+
 /** Ingredient groups and step titles, which most recipes don't have. */
 export const grainBowl: Recipe = {
   slug: 'roasted-vegetable-grain-bowl',

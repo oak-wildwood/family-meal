@@ -403,3 +403,27 @@ dd {
     font-weight: 600;
   }
 }
+
+/* Scaling: amounts that changed from the recipe as written get a soft highlight. */
+.scaled {
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.scale-note {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+.scale-notes {
+  margin: 0 0 12px;
+  padding: 10px 14px 10px 30px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}

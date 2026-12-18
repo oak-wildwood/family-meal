@@ -81,10 +81,14 @@
       <div class="servings">
         <!-- SLOT(Oak): <app-servings-scaler> replaces this static count. -->
         <span class="label">Servings</span>
-        <span class="serves">{{ r.servings }}</span>
+        <span class="serves">{{ servings() }}</span>
       </div>
       <div class="actions">
-        <a class="btn btn-primary start" [routerLink]="['/recipes', r.slug, 'cook']">
+        <a
+          class="btn btn-primary start"
+          [routerLink]="['/recipes', r.slug, 'cook']"
+          [queryParams]="cookParams()"
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path
               d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"
@@ -129,14 +133,13 @@
             <li>
               <div class="check">
                 <span class="ing">
-                  @if (i.qty !== undefined) {
-                    <span class="qty"
-                      >{{ formatQuantity(i.qty) }}{{ i.unit ? ' ' + i.unit : '' }}</span
-                    >
-                  } @else if (i.unit) {
-                    <span class="qty">{{ i.unit }}</span>
+                  @if (i.amount) {
+                    <span class="qty" [class.scaled]="i.changed">{{ i.amount }}</span>
                   }
                   {{ i.item }}
+                  @if (i.note) {
+                    <span class="scale-note">({{ i.note }})</span>
+                  }
                 </span>
               </div>
             </li>
@@ -151,6 +154,13 @@
           <h2 id="steps-heading" class="h">Steps</h2>
           <span class="progress">{{ r.steps.length }} steps</span>
         </div>
+        @if (scaled().notes.length) {
+          <ul class="scale-notes">
+            @for (n of scaled().notes; track n) {
+              <li>{{ n }}</li>
+            }
+          </ul>
+        }
         <ol class="list">
           @for (s of r.steps; track $index) {
             <li>
@@ -163,7 +173,11 @@
                   @if (s.title) {
                     <strong class="step-title">{{ s.title }}</strong>
                   }
-                  {{ stepTexts()[$index] }}
+                  <!-- One span per piece: whitespace between elements is dropped, so the step's own
+                    spaces are the only ones. -->
+                  @for (p of stepParts()[$index]; track $index) {
+                    <span [class.scaled]="p.changed">{{ p.text }}</span>
+                  }
                   @if (s.timerMinutes) {
                     <span class="timer-hint">Timer · {{ formatMinutes(s.timerMinutes) }}</span>
                   }
