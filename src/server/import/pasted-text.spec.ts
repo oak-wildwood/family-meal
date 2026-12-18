@@ -146,6 +146,32 @@ describe('parsePastedRecipe on a Claude card copied from its share sheet', () =>
   });
 });
 
+describe('parsePastedRecipe on a plain numbered recipe', () => {
+  const recipe = (steps: string) =>
+    parsePastedRecipe(`Test Toast\nIngredients\n1 slice test bread\nSteps\n${steps}`)?.steps;
+
+  it('reads one step per numbered line', () => {
+    expect(recipe('1. Toast the bread.\n2. Butter it.')).toEqual([
+      { text: 'Toast the bread.' },
+      { text: 'Butter it.' },
+    ]);
+  });
+
+  it('joins a wrapped step without taking a title from a full instruction', () => {
+    expect(recipe('1. Preheat the oven to 400°F\nLine a baking sheet.\n2. Bake.')).toEqual([
+      { text: 'Preheat the oven to 400°F Line a baking sheet.' },
+      { text: 'Bake.' },
+    ]);
+  });
+
+  it('reads a number on its own line, or with no space after it', () => {
+    expect(recipe('1.\nToast the bread.\n2.Butter it.')).toEqual([
+      { text: 'Toast the bread.' },
+      { text: 'Butter it.' },
+    ]);
+  });
+});
+
 describe('shortenIngredientLines', () => {
   it('leaves a step alone when it names no whole ingredient line', () => {
     expect(shortenIngredientLines('Melt the butter.', ['1 cup butter'])).toBe('Melt the butter.');

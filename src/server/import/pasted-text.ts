@@ -28,8 +28,8 @@ const STEP_NUMBER = /^\d{1,2}$/;
 const TIMER = /^\d{1,2}:\d{2}(?::\d{2})?$/;
 /** A timer at the end of a step in a card's copied text ("⏱ 6m 30s"). */
 const TRAILING_TIMER = /\s*⏱\s*(?:\d+\s*[hms]\s*)+$/i;
-/** A step's number at the start of its line ("2." or "Step 2:"). */
-const LISTED_STEP = /^(?:\d+[.)]|step \d+[:.]?)\s+/i;
+/** A step's number at the start of its line ("2.", "2.Stir" or "Step 2:"), not "2.5 cups". */
+const LISTED_STEP = /^(?:\d+[.)]|step \d+[:.]?)(?:\s+|$|(?=[a-z]))/i;
 /** Card chrome around the recipe, and the bare domains of the sources Claude searched. */
 const CHROME = /^(content is user-generated and unverified\.?|start cooking)$/i;
 const DOMAIN = /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i;
@@ -122,10 +122,11 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       const text = line.replace(TRAILING_TIMER, '');
       if (LISTED_STEP.test(text)) {
         // "2. Prep bok choy", with the step's text on the lines below it.
+        // A number on its own line ("2.") starts a step whose text is the next line.
         listedSteps = true;
-        headOnly = true;
         const step = text.replace(LISTED_STEP, '').trim();
-        if (step) steps.push(step);
+        headOnly = step !== '';
+        steps.push(step);
         continue;
       }
       if (listedSteps && steps.length > 0) {
@@ -172,9 +173,12 @@ export function readMinutes(value: string): number | null {
   return Math.round(Number(h?.[1] ?? 0) * 60 + Number(m?.[1] ?? 0));
 }
 
-/** A step's first line that reads as a title: a few words, no sentence end, no colon. */
+/**
+ * A step's first line that reads as a title ("Prep bok choy"): a few words, with no
+ * amount, sentence end or colon. "Preheat the oven to 400°F" is a step, not a title.
+ */
 function isTitle(line: string): boolean {
-  return line.split(/\s+/).length <= 8 && !/[.!?:;,]$/.test(line) && !line.includes(':');
+  return line.split(/\s+/).length <= 6 && !/\d/.test(line) && !/[.!?:;,]/.test(line);
 }
 
 function nextLine(lines: readonly string[], i: number): string {
