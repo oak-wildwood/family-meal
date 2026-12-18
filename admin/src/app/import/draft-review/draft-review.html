@@ -84,8 +84,10 @@
         </div>
         @for (line of lines(); track line.kind) {
           <button type="button" class="summary-row" (click)="jumpTo(line.kind)">
-            <span class="ico" [class]="'ico-' + (line.kind === 'empty' ? 'gap' : line.kind)">
-              @switch (line.kind) {
+            @let icon =
+              line.kind === 'empty' ? 'gap' : line.kind === 'amount' ? 'guess' : line.kind;
+            <span class="ico" [class]="'ico-' + icon">
+              @switch (icon) {
                 @case ('rewrite') {
                   <svg
                     width="15"
@@ -434,6 +436,9 @@
         ></textarea>
         @if (copied && sameAsOriginal(step, step.original)) {
           <p class="hint">Same as the original. Fine to publish.</p>
+        }
+        @for (m of mismatchesOf(i); track m.says) {
+          <p class="hint">Says {{ m.says }}; the list has {{ m.listed }}.</p>
         }
         @if (step.original) {
           <details class="original" [open]="copied">

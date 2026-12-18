@@ -118,6 +118,11 @@ export interface DraftProgress {
   copied: DraftTarget[];
   /** An empty description or step. These block Publish. */
   empty: DraftTarget[];
+  /**
+   * Steps that ask for more of an ingredient than the list has ("2 pounds" of a 1 pound
+   * line), the drift that comes from cutting the list down and not the steps. A reminder.
+   */
+  mismatched: { index: number; says: string; listed: string }[];
   /** Ingredient lines whose split or standard name is an unconfirmed guess. These block Publish. */
   toConfirm: DraftTarget[];
   /** Missing details. `required` ones (servings and the three times) block Publish. */

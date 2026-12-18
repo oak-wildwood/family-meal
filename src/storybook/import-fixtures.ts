@@ -39,6 +39,7 @@ function ingredientsLeft(left: number): DraftProgress {
   return {
     copied: [],
     empty: [],
+    mismatched: [],
     toConfirm: Array.from({ length: left }, (_, index) => ({ kind: 'ingredient' as const, index })),
     gaps: [],
     left,

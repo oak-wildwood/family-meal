@@ -6,6 +6,7 @@ import { PHOTO_BUCKET } from '@shared/recipes/recipe-store';
 import { REFRESH_PATH } from '@shared/refresh-path';
 import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { progressOf } from '@shared/drafts/draft-progress';
+import { linkedContent, plainContent } from '@shared/drafts/draft-scaling';
 import {
   Draft,
   DraftContent,
@@ -49,7 +50,8 @@ export function toDraft(row: DraftRow): Draft {
     sourceUrl: row.source_url,
     basedOn: row.based_on,
     original: row.original ?? {},
-    content: row.content,
+    // A draft opened from a recipe has amounts in braces; the editor shows words.
+    content: plainContent(row.content),
     publishedSlug: row.published?.slug ?? null,
     editsSlug: row.edits?.slug ?? null,
     createdAt: row.created_at,
@@ -157,9 +159,12 @@ export class DraftStore {
    * then on. The database checks everything again (copied text, details, a free slug)
    * and writes the recipe in one transaction. Resolves to the slug.
    */
-  async publish(id: string, slug: string): Promise<string> {
+  async publish(id: string, slug: string, content?: DraftContent): Promise<string> {
     let published: string;
     try {
+      // With the content, the amounts in its steps become scaling amounts ({butter*1/2})
+      // as the recipe goes public.
+      if (content) await this.save(id, linkedContent(content));
       published = await firstValueFrom(
         this.http.post<string>(
           this.rpc('publish_draft'),
