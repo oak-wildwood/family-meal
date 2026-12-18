@@ -1,3 +1,4 @@
+import type { ScaleChoice } from '@shared/recipes/scaling/scale-recipe';
 /**
  * The household's kitchen: the meal plan, the Ideas shelf, go-tos, the pantry and the grocery
  * list (supabase/migrations/20261208090000_meal_planning.sql). Field names are the app's; the
@@ -45,6 +46,8 @@ export interface PlanMeal {
   leftoversEatenAt: string | null;
   archivedAt: string | null;
   createdAt: string;
+  /** The size it's made at (2/3x, a 3 qt pot). Omitted for the recipe as written. */
+  scale?: ScaleChoice;
 }
 
 export type PantryState = 'have' | 'low' | 'out';
