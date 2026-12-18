@@ -164,6 +164,25 @@ describe('parsePastedRecipe on a plain numbered recipe', () => {
     ]);
   });
 
+  it('takes no title from a line that runs on, and joins a sub-list without bullets', () => {
+    expect(recipe('1. Toss the noodles with\nParmesan and pepper.')).toEqual([
+      { text: 'Toss the noodles with Parmesan and pepper.' },
+    ]);
+    expect(recipe('1. Make the sauce\n- Whisk the soy sauce\n- Add honey')).toEqual([
+      { title: 'Make the sauce', text: 'Whisk the soy sauce Add honey' },
+    ]);
+  });
+
+  it('reads "Step 2:" and "2)" but not an amount, and drops a timer', () => {
+    expect(recipe('Step 1: Toast\nToast the bread. ⏱ 1h 2m 30s\n2) Butter it.')).toEqual([
+      { title: 'Toast', text: 'Toast the bread.' },
+      { text: 'Butter it.' },
+    ]);
+    expect(recipe('1. Mix\n2.5 cups test water go in.')).toEqual([
+      { text: 'Mix 2.5 cups test water go in.' },
+    ]);
+  });
+
   it('reads a number on its own line, or with no space after it', () => {
     expect(recipe('1.\nToast the bread.\n2.Butter it.')).toEqual([
       { text: 'Toast the bread.' },
