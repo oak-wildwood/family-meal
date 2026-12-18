@@ -43,7 +43,7 @@ const ALIASES: Record<string, string> = {
   tablespoon: 'tablespoon',
   tablespoons: 'tablespoon',
   'fl oz': 'fluid ounce',
-  'fl. oz.': 'fluid ounce',
+  'fl. oz': 'fluid ounce',
   'fluid ounce': 'fluid ounce',
   'fluid ounces': 'fluid ounce',
   c: 'cup',

@@ -158,6 +158,15 @@ describe('pressure cooker', () => {
   });
 });
 
+describe('toJsonLd', () => {
+  it('sends steps with their amounts filled in, never braces', () => {
+    const ld = toJsonLd(bars, 'https://x.test');
+    const steps = ld['recipeInstructions'] as { text: string }[];
+    expect(steps[1].text).toBe('Melt 1/2 cup of the butter, then stir in 1 1/2 cups sugar.');
+    expect(steps.slice(0, 3).every((s) => !/[{}]/.test(s.text))).toBe(true);
+  });
+});
+
 describe('stepText', () => {
   it('resolves braces at the recipe size', () => {
     expect(stepText(bars.steps[1], bars.ingredients)).toBe(

@@ -24,6 +24,10 @@ describe('measure', () => {
     expect(show(qty, unit)).toBe(expected);
   });
 
+  it('reads fl. oz. with its periods', () => {
+    expect(show(2, 'fl. oz.')).toBe('1/4 cup');
+  });
+
   it('answers abbreviations in kind', () => {
     expect(show(6, 'tbsp')).toBe('1/4 cup + 2 tbsp');
     expect(show(2, 'T')).toBe('2 tbsp');
