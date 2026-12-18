@@ -26,6 +26,12 @@ const SERVINGS_WORD = /^(?:servings?|portions?)$/i;
 const STEP_NUMBER = /^\d{1,2}$/;
 /** A timer's countdown ("07:00"). */
 const TIMER = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+/** A timer at the end of a step in a card's copied text ("⏱ 6m 30s"). */
+const TRAILING_TIMER = /\s*⏱\s*(?:\d+\s*[hms]\s*)+$/i;
+/** A step's number at the start of its line ("2.", "2.Stir" or "Step 2:"), not "2.5 cups". */
+const LISTED_STEP = /^(?:\d+[.)]|step \d+[:.]?)(?:\s+|$|(?=[a-z]))/i;
+/** A word a title can't end on, since the sentence carries on past it. */
+const RUNS_ON = /^(?:a|an|the|and|or|with|to|of|in|into|on|onto|for|from|over|until|by|at)$/i;
 /** Card chrome around the recipe, and the bare domains of the sources Claude searched. */
 const CHROME = /^(content is user-generated and unverified\.?|start cooking)$/i;
 const DOMAIN = /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i;
@@ -50,6 +56,10 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
   let servings: number | null = null;
 
   let numberedSteps = false;
+  /** Steps that start "1." and may run on over unnumbered lines. */
+  let listedSteps = false;
+  /** True while the last listed step is only its first line, which may be its title. */
+  let headOnly = false;
   for (const [i, line] of lines.entries()) {
     if (!line) continue;
     if (END.test(line)) break;
@@ -111,7 +121,30 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
         steps[steps.length - 1] = joinLines(steps[steps.length - 1], line);
         continue;
       }
-      const step = line.replace(/^(?:\d+[.)]|step \d+[:.]?|[-•*])\s*/i, '').trim();
+      const text = line.replace(TRAILING_TIMER, '');
+      if (LISTED_STEP.test(text)) {
+        // "2. Prep bok choy", with the step's text on the lines below it.
+        // A number on its own line ("2.") starts a step whose text is the next line.
+        listedSteps = true;
+        const step = text.replace(LISTED_STEP, '').trim();
+        headOnly = step !== '';
+        steps.push(step);
+        continue;
+      }
+      if (listedSteps && steps.length > 0) {
+        const last = steps[steps.length - 1];
+        // A sub-list under a step ("- Whisk the soy sauce") is the step's text.
+        const text = line.replace(TRAILING_TIMER, '').replace(/^[-•*]\s*/, '');
+        // A short first line with no full stop, then a new sentence, is the step's title:
+        // "Prep bok choy: Trim…". A line that runs on ("and grease the pan") joins it.
+        steps[steps.length - 1] =
+          headOnly && isTitle(last) && /^[A-Z]/.test(text)
+            ? `${last}: ${text}`
+            : joinLines(last, text);
+        headOnly = false;
+        continue;
+      }
+      const step = text.replace(/^[-•*]\s*/, '').trim();
       if (step) steps.push(step);
     }
   }
@@ -125,7 +158,7 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       .filter((s) => s)
       .map((s) => {
         const text = shortenIngredientLines(s, ingredients);
-        return numberedSteps ? splitStepTitle(text) : { text };
+        return numberedSteps || listedSteps ? splitStepTitle(text) : { text };
       }),
     servings,
     prepMinutes: times.prep,
@@ -142,6 +175,21 @@ export function readMinutes(value: string): number | null {
   const m = value.match(/(\d+)\s*(?:m|min|mins|minute|minutes)\b/i);
   if (!h && !m) return null;
   return Math.round(Number(h?.[1] ?? 0) * 60 + Number(m?.[1] ?? 0));
+}
+
+/**
+ * A step's first line that reads as a title ("Prep bok choy"): a few words, with no
+ * amount, sentence end or colon. "Preheat the oven to 400°F" is a step, not a title.
+ */
+function isTitle(line: string): boolean {
+  const words = line.split(/\s+/);
+  return (
+    words.length <= 6 &&
+    !/\d/.test(line) &&
+    !/[.!?:;,]/.test(line) &&
+    // "Toss the noodles with" runs on into its next line.
+    !RUNS_ON.test(words[words.length - 1])
+  );
 }
 
 function nextLine(lines: readonly string[], i: number): string {
