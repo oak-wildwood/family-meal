@@ -687,3 +687,7 @@ button.summary-row {
     justify-self: start;
   }
 }
+
+.vessel-size {
+  margin-top: 10px;
+}

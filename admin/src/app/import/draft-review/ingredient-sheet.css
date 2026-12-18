@@ -116,3 +116,13 @@
   grid-template-columns: auto 1fr;
   gap: 8px;
 }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.input.min {
+  margin-top: 10px;
+}

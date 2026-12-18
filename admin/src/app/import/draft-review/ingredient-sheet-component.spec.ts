@@ -99,4 +99,28 @@ describe('IngredientSheet', () => {
     save().click();
     expect(saved[0].qty).toBe(1.5);
   });
+
+  it('saves how the line scales, and drops the rule when it goes back to Scales', () => {
+    const { fixture, el, saved, save } = render({ ...parsley, scale: 'fixed' });
+    const chip = (label: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('.chip')].find(
+        (b) => b.textContent?.trim() === label,
+      )!;
+    expect(chip('Stays the same').getAttribute('aria-pressed')).toBe('true');
+
+    chip('Not below').click();
+    fixture.detectChanges();
+    expect(save().disabled).toBe(true);
+    const min = el.querySelector<HTMLInputElement>('#ing-min')!;
+    min.value = '1/2';
+    min.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    save().click();
+    expect(saved[0].scale).toEqual({ min: 0.5 });
+
+    chip('Scales').click();
+    fixture.detectChanges();
+    save().click();
+    expect('scale' in saved[1]).toBe(false);
+  });
 });
