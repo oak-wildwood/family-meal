@@ -48,12 +48,16 @@ function asRow(r: Recipe): RecipeRow {
     image_path: null,
     based_on: r.basedOn ?? null,
     notes: r.notes ?? [],
+    vessel: r.vessel ?? null,
     recipe_ingredients: r.ingredients.map((i, index) => ({
       position: index + 1,
       qty: i.qty ?? null,
       unit: i.unit ?? null,
       item: i.item,
       group_name: i.group ?? null,
+      key: i.key ?? null,
+      scale: typeof i.scale === 'string' && i.scale !== 'linear' ? i.scale : null,
+      scale_min: typeof i.scale === 'object' ? i.scale.min : null,
     })),
     recipe_steps: r.steps.map((s, index) => ({
       position: index + 1,
