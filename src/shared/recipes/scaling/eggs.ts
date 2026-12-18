@@ -3,7 +3,7 @@
  * is 1 jumbo egg, not "1 1/3 eggs". When no whole eggs fit, the rest is beaten egg by the
  * tablespoon (a large egg is about 3 tablespoons).
  */
-import { formatQuantity } from '../recipe-json-ld';
+import { formatQuantity } from '../format';
 import { Ingredient } from '../recipe.model';
 
 /** US sizes by minimum weight per egg, in ounces (a dozen large weighs 24 oz). */
@@ -22,20 +22,20 @@ const FITS = 0.07;
 /** A large egg, beaten, is about this many tablespoons. */
 const TBSP_PER_LARGE = 3;
 
-/** A whole-egg line: "2 large eggs, room temperature". Yolks and whites scale as counts. */
+/**
+ * A whole-egg line: "2 large eggs, room temperature". The name has to end in "egg(s)", so
+ * yolks, whites and egg roll wrappers scale as plain counts.
+ */
 export function isEggLine(line: Ingredient): boolean {
-  const name = line.item.split(/,|\(/)[0];
-  return (
-    line.qty !== undefined &&
-    !line.unit &&
-    /\beggs?\b/i.test(name) &&
-    !/\b(yolks?|whites?)\b/i.test(name)
-  );
+  const name = line.item.split(/,|\(/)[0].trim();
+  return line.qty !== undefined && !line.unit && /\beggs?$/i.test(name);
 }
 
 export interface ScaledEggs {
   /** The line to show: "1 jumbo egg, room temperature". */
   text: string;
+  /** The eggs without the rest of the line, for a step: "1 jumbo egg". */
+  eggs: string;
   /** "about 1 1/3 large eggs", when the size or count isn't the plain product. */
   note?: string;
 }
@@ -62,9 +62,13 @@ export function scaleEggs(line: Ingredient, factor: number): ScaledEggs {
   if (best) {
     const plain = best.size === was && Math.abs(best.n - want) < 0.02;
     // The plain product keeps the line's own words: "6 eggs" stays "eggs", not "large eggs".
-    if (plain)
-      return { text: `${best.n} ${line.item.replace(/\beggs?\b/i, best.n > 1 ? 'eggs' : 'egg')}` };
-    return { text: `${best.n} ${eggWord(best.n, best.size)}${rest}`, note: about };
+    if (plain) {
+      const head = line.item.slice(0, line.item.length - rest.length);
+      const eggs = `${best.n} ${head.replace(/\beggs?$/i, best.n > 1 ? 'eggs' : 'egg')}`;
+      return { text: eggs + rest, eggs };
+    }
+    const eggs = `${best.n} ${eggWord(best.n, best.size)}`;
+    return { text: eggs + rest, eggs, note: about };
   }
 
   // No whole eggs fit: whole eggs of the same size, plus beaten egg for the rest.
@@ -72,8 +76,8 @@ export function scaleEggs(line: Ingredient, factor: number): ScaledEggs {
   const tbsp = Math.round((want - whole) * TBSP_PER_LARGE * (ounces(was) / 2) * 2) / 2;
   const beaten =
     tbsp > 0 ? `${formatQuantity(tbsp)} ${tbsp > 1 ? 'tablespoons' : 'tablespoon'} beaten egg` : '';
-  const eggs = whole ? `${whole} ${eggWord(whole, was)}` : '';
-  return { text: [eggs, beaten].filter(Boolean).join(' + ') + rest, note: about };
+  const eggs = [whole ? `${whole} ${eggWord(whole, was)}` : '', beaten].filter(Boolean).join(' + ');
+  return { text: eggs + rest, eggs, note: about };
 }
 
 function sizeOf(item: string): Size {

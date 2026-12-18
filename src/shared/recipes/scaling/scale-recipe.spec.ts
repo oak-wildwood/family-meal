@@ -71,6 +71,15 @@ describe('scaleRecipe', () => {
     expect(r.servingsApprox).toBe(false);
   });
 
+  it('reads whole and egg lines in steps the way the list does', () => {
+    const withSteps = { ...bars, steps: [{ text: 'Add {bay} bay leaf and whisk in {eggs}.' }] };
+    expect(scaleRecipe(withSteps).steps[0].text).toBe('Add 1 bay leaf and whisk in 2 large eggs.');
+    const r = scaleRecipe(withSteps, 2 / 3);
+    expect(r.ingredients[2].text).toBe('1 jumbo egg');
+    expect(r.ingredients[4].text).toBe('1 bay leaf');
+    expect(r.steps[0].text).toBe('Add 1 bay leaf and whisk in 1 jumbo egg.');
+  });
+
   it('marks which step amounts changed', () => {
     const parts = scaleRecipe(bars, 2).steps[3].parts;
     expect(parts).toContainEqual({ amount: '1 tablespoon', changed: false });
@@ -82,6 +91,14 @@ describe('scaleRecipe', () => {
       { amount: '3 cups', changed: true },
       ' sugar.',
     ]);
+  });
+
+  it('keeps bay leaves and sprigs whole without being told', () => {
+    const r = scaleRecipe({ ...bars, ingredients: [{ qty: 1, item: 'fresh thyme sprig' }] }, 2 / 3);
+    expect(r.ingredients[0]).toMatchObject({
+      text: '1 fresh thyme sprig',
+      note: 'rounded from 2/3',
+    });
   });
 
   it('pluralizes counted items', () => {

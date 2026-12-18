@@ -3,7 +3,7 @@
  * not "0.375 cup". Volume, US weight and metric units are understood; any other unit
  * ("slices", "can (14 oz)") keeps its word and rounds its count.
  */
-import { formatQuantity } from '../recipe-json-ld';
+import { formatQuantity } from '../format';
 
 type Kind = 'volume' | 'weight' | 'mass' | 'liquid';
 
@@ -175,8 +175,9 @@ const CLOSE = 0.05;
 /** Teaspoons in, measuring spoons and cups out. */
 function volume(tsp: number): Part[] {
   if (tsp < 3) {
-    const q = roundTo(tsp, 1 / 8);
-    return [[q, 'teaspoon']];
+    // Measuring spoon sets go 1/8, 1/4, 1/2, 1: eighths only below 1/4.
+    const q = tsp < 0.25 ? roundTo(tsp, 1 / 8) : roundTo(tsp, 1 / 4);
+    return q >= 3 ? [[1, 'tablespoon']] : [[q, 'teaspoon']];
   }
   if (tsp < 12) {
     const tbsp = roundTo(tsp / 3, 1 / 2);
@@ -246,11 +247,11 @@ function metricParts(base: number, kind: 'mass' | 'liquid'): Part[] {
 }
 
 /**
- * A count with no measuring unit. Things you count ("onion") round to a half, or a quarter
- * under one; anything with a word unit ("slices", "can") to a quarter or third.
+ * A count with no measuring unit ("onion", "slices") rounds to a half, or a quarter under
+ * one; under one, a word unit ("can") may also be a third.
  */
 export function roundCount(qty: number, bare: boolean): number {
-  if (bare) return qty < 1 ? Math.max(roundTo(qty, 1 / 4), 1 / 4) : roundTo(qty, 1 / 2);
+  if (bare || qty >= 1) return qty < 1 ? Math.max(roundTo(qty, 1 / 4), 1 / 4) : roundTo(qty, 1 / 2);
   const q4 = roundTo(qty, 1 / 4);
   const q3 = roundTo(qty, 1 / 3);
   const q = Math.abs(q3 - qty) < Math.abs(q4 - qty) ? q3 : q4;

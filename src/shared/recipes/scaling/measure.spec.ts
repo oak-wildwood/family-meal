@@ -12,6 +12,9 @@ describe('measure', () => {
     [(2 / 3) * 0.75, 'cup', '1/2 cup'],
     [2 * 0.75, 'cup', '1 1/2 cups'],
     [0.5 * 1.5, 'teaspoons', '3/4 teaspoon'],
+    [(2 / 3) * 0.5, 'teaspoon', '1/4 teaspoon'],
+    [(2 / 3) * 2, 'teaspoons', '1 1/4 teaspoons'],
+    [0.5 * 0.25, 'teaspoon', '1/8 teaspoon'],
     [3 * 1, 'teaspoon', '1 tablespoon'],
     [4, 'tablespoons', '1/4 cup'],
     [0.25 * 0.125, 'teaspoon', 'a pinch'],
@@ -45,6 +48,7 @@ describe('measure', () => {
 
   it('rounds counts and agrees the unit word', () => {
     expect(show(0.5 * 2, 'slices')).toBe('1 slice');
+    expect(show((2 / 3) * 2, 'slices')).toBe('1 1/2 slices');
     expect(show((2 / 3) * 1, 'can (14 oz)')).toBe('2/3 can (14 oz)');
     expect(show(2 * 1, 'can (14 oz)')).toBe('2 cans (14 oz)');
     expect(show((2 / 3) * 2)).toBe('1 1/2');

@@ -5,9 +5,9 @@
  *
  * The recipe itself is never changed, and its JSON-LD always uses the recipe at 1x.
  */
-import { formatIngredient, formatQuantity } from '../recipe-json-ld';
+import { formatIngredient, formatQuantity } from '../format';
 import { Ingredient, Recipe, ScaleRule, Step } from '../recipe.model';
-import { isEggLine, scaleEggs } from './eggs';
+import { isEggLine, ScaledEggs, scaleEggs } from './eggs';
 import { formatMeasured, measure, plural, singular } from './measure';
 import { parseStep, StepToken } from './step-tokens';
 import { panNote, potNote, POT_SIZES } from './vessels';
@@ -92,26 +92,55 @@ export function stepText(step: Step, ingredients: readonly Ingredient[]): string
   return scaleStep(step, ingredients, 1).text;
 }
 
+/** Things nobody cuts into parts: counted with no unit, they scale as whole counts. */
+const WHOLE_ITEMS =
+  /\b(bay lea(f|ves)|sprigs?|cinnamon sticks?|star anise|cloves?|garlic cloves?|chil(e|i)s? de arbol)\b/i;
+
+/** The line's rule: its own, or `whole` for a bay leaf or a sprig, else `linear`. */
+export function ruleOf(line: Ingredient): ScaleRule {
+  if (line.scale) return line.scale;
+  return !line.unit && WHOLE_ITEMS.test(line.item.split(/,|\(/)[0]) ? 'whole' : 'linear';
+}
+
 export function scaleIngredient(line: Ingredient, factor: number): ScaledIngredient {
-  const rule = line.scale ?? 'linear';
-  if (factor === 1 || line.qty === undefined || rule === 'fixed') {
+  if (factor === 1 || line.qty === undefined || ruleOf(line) === 'fixed') {
     return { line, text: formatIngredient(line), changed: false };
   }
-  if (isEggLine(line) && rule === 'linear') {
-    const eggs = scaleEggs(line, factor);
-    return { line, text: eggs.text, changed: true, ...(eggs.note && { note: eggs.note }) };
-  }
+  const a = amountOf({ ...line, qty: line.qty }, 1, factor);
+  const text = a.eggs
+    ? a.eggs.text
+    : [a.amount, line.unit ? line.item : agreeItem(line.item, a.count)].filter(Boolean).join(' ');
+  return { line, text, changed: true, ...(a.note && { note: a.note }) };
+}
 
-  const { qty, note } = applyRule(line.qty * factor, rule);
+interface LineAmount {
+  /** "1/4 cup + 2 tablespoons", "1 1/2", "1 jumbo egg". */
+  amount: string;
+  /** The leading count, for agreeing the item's noun. */
+  count: number;
+  changed: boolean;
+  note?: string;
+  eggs?: ScaledEggs;
+}
+
+/**
+ * `part` of a line at `factor`, rounded the way the list rounds it, so a step's `{key}`
+ * always reads the same amount as the list. An egg line's amount is its eggs ("1 jumbo
+ * egg"), since the size can change.
+ */
+function amountOf(line: Ingredient & { qty: number }, part: number, factor: number): LineAmount {
+  const rule = ruleOf(line);
+  if (isEggLine(line) && rule === 'linear') {
+    const eggs = scaleEggs({ ...line, qty: line.qty * part }, factor);
+    return { amount: eggs.eggs, count: 0, changed: factor !== 1, note: eggs.note, eggs };
+  }
+  if (factor === 1 || rule === 'fixed') {
+    const measured = measure(line.qty * part, line.unit, true);
+    return { amount: formatMeasured(measured), count: measured.pieces[0].qty, changed: false };
+  }
+  const { qty, note } = applyRule(line.qty * part * factor, rule);
   const measured = measure(qty, line.unit, rule === 'whole');
-  const amount = formatMeasured(measured);
-  const item = line.unit ? line.item : agreeItem(line.item, measured.pieces[0].qty);
-  return {
-    line,
-    text: [amount, item].filter(Boolean).join(' '),
-    changed: true,
-    ...(note && { note }),
-  };
+  return { amount: formatMeasured(measured), count: measured.pieces[0].qty, changed: true, note };
 }
 
 function applyRule(qty: number, rule: ScaleRule): { qty: number; note?: string } {
@@ -144,9 +173,8 @@ function scaleStep(step: Step, ingredients: readonly Ingredient[], factor: numbe
 }
 
 function amountFor(token: StepToken, ingredients: readonly Ingredient[], factor: number): StepPart {
-  const keepUnit = factor === 1;
   if (token.kind === 'own') {
-    const measured = measure(token.qty * factor, token.unit, keepUnit);
+    const measured = measure(token.qty * factor, token.unit, factor === 1);
     const amount = formatMeasured(measured);
     return { amount: token.approx ? `about ${amount}` : amount, changed: factor !== 1 };
   }
@@ -155,14 +183,8 @@ function amountFor(token: StepToken, ingredients: readonly Ingredient[], factor:
   // A key with no line, or a line with no amount: show the braces as written, so the
   // slip is visible rather than silently dropped.
   if (!line || line.qty === undefined) return { amount: `{${token.key}}`, changed: false };
-  const rule = line.scale ?? 'linear';
-  const fixed = rule === 'fixed';
-  const scaled = fixed
-    ? line.qty * token.part
-    : applyRule(line.qty * token.part * factor, rule === 'whole' ? 'linear' : rule).qty;
-  const measured = measure(scaled, line.unit, keepUnit || fixed);
-  if (!line.unit) measured.pieces[0].unit = undefined;
-  return { amount: formatMeasured(measured), changed: factor !== 1 && !fixed };
+  const { amount, changed } = amountOf({ ...line, qty: line.qty }, token.part, factor);
+  return { amount, changed };
 }
 
 function notesFor(recipe: Recipe, factor: number, quarts: number | undefined): string[] {

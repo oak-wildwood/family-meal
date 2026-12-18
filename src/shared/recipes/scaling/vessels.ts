@@ -2,7 +2,7 @@
  * Pans scale by area, not by the recipe's factor, and pressure cookers have a fill line.
  * These turn a recipe's vessel and a scale into one short note for the cook.
  */
-import { formatQuantity } from '../recipe-json-ld';
+import { formatQuantity } from '../format';
 import { Vessel } from '../recipe.model';
 
 type Shape = 'rect' | 'round' | 'loaf';

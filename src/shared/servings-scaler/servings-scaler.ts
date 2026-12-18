@@ -3,14 +3,19 @@ import { Component } from '@angular/core';
 /**
  * EXERCISE: servings scaler (signals: input, model, computed).
  *
+ * The math is done: `scaleRecipe` in recipes/scaling/scale-recipe.ts scales the lines,
+ * the amounts in the steps and the servings, and says what changed. This exercise is the
+ * signals wiring around it (Oak, 2026-12-17).
+ *
  * TODO(Oak):
- * - Take the recipe's ingredients and base servings as `input()`s.
- * - Hold the chosen servings in a `model()`, so a parent can two-way bind it.
- * - Derive the scaled ingredient lines with `computed()`; reuse formatQuantity /
- *   formatIngredient from recipes/recipe-json-ld.ts so 0.5 still shows as 1/2.
- * - Only the visible list scales. The JSON-LD always uses the base servings.
+ * - Take the recipe as an `input()`.
+ * - Hold the chosen size in a `model()` (a `ScaleChoice`: a factor, or `{ quarts }` for a
+ *   pressure-cooker recipe), so the page can two-way bind it and scale its steps too.
+ * - Offer `SCALE_PRESETS` (1/2 to 4x), and `POT_SIZES` when `recipe.vessel` is a pressure
+ *   cooker; show the scaled servings from a `computed()` over `scaleRecipe`.
+ * - Only the visible page scales. The JSON-LD always uses the recipe as written.
  * - Markup and styles are ready: the `.stepper` classes in src/styles.css match the
- *   canvas, and recipe-page.html marks the SLOT(Oak) this replaces. Clamp to 1–12.
+ *   canvas, and recipe-page.html marks the SLOT(Oak) this replaces.
  */
 @Component({
   selector: 'app-servings-scaler',
