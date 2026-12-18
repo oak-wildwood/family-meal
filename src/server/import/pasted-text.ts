@@ -28,6 +28,15 @@ const STEP_NUMBER = /^\d{1,2}$/;
 const TIMER = /^\d{1,2}:\d{2}(?::\d{2})?$/;
 /** A timer at the end of a step in a card's copied text ("⏱ 6m 30s"). */
 const TRAILING_TIMER = /\s*⏱\s*(?:\d+\s*[hms]\s*)+$/i;
+/**
+ * A total time in a card's description, as a clause of its own at the end of a sentence:
+ * "…and jammy eggs, about 25 minutes." Not "Simmered for about 10 minutes until thick",
+ * which is one step's time.
+ */
+const ABOUT_TIME =
+  /(?:^|[,.;:–—]\s*)(?:about|around|roughly|ready in|takes(?: about)?)\s+(\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)(?:\s+\d+\s*(?:minutes?|mins?))?)\s*(?:[.!]|$)/i;
+/** A step that runs alongside the one before it, so its timer adds no time. */
+const ALONGSIDE = /^(?:meanwhile|while)\b/i;
 /** A step's number at the start of its line ("2.", "2.Stir" or "Step 2:"), not "2.5 cups". */
 const LISTED_STEP = /^(?:\d+[.)]|step \d+[:.]?)(?:\s+|$|(?=[a-z]))/i;
 /** A word a title can't end on, since the sentence carries on past it. */
@@ -60,10 +69,29 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
   let listedSteps = false;
   /** True while the last listed step is only its first line, which may be its title. */
   let headOnly = false;
+  /** Seconds on each step's timers, by its index in `steps`. */
+  const timers: number[] = [];
+  /** A timer read from the line before, added once that line's step is in `steps`. */
+  let pendingTimer = 0;
+  const addTimer = () => {
+    if (pendingTimer && steps.length > 0) {
+      timers[steps.length - 1] = (timers[steps.length - 1] ?? 0) + pendingTimer;
+    }
+    pendingTimer = 0;
+  };
   for (const [i, line] of lines.entries()) {
+    addTimer();
     if (!line) continue;
     if (END.test(line)) break;
-    if (CHROME.test(line) || TIMER.test(line)) continue;
+    if (TIMER.test(line)) {
+      if (section === 'steps') pendingTimer = timerSeconds(line);
+      continue;
+    }
+    if (CHROME.test(line)) continue;
+    if (section === 'steps') {
+      const timer = line.match(TRAILING_TIMER);
+      if (timer) pendingTimer = timerSeconds(timer[0]);
+    }
     if (INGREDIENTS.test(line)) {
       section = 'ingredients';
       continue;
@@ -148,25 +176,50 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       if (step) steps.push(step);
     }
   }
+  addTimer();
 
   if (!name || ingredients.length === 0 || steps.length === 0) return null;
+  const read = steps
+    .map((s, i) => {
+      const text = shortenIngredientLines(s, ingredients);
+      const step = numberedSteps || listedSteps ? splitStepTitle(text) : { text };
+      return { step, seconds: ALONGSIDE.test(step.text) ? 0 : (timers[i] ?? 0) };
+    })
+    .filter(({ step }) => step.text);
+
+  // A card gives no prep or cook time: its description says about how long the whole
+  // thing takes, and its step timers add up to the hands-off cooking.
+  const description = intro.join(' ') || null;
+  const about = description?.match(ABOUT_TIME);
+  const total = times.total ?? (about ? readMinutes(about[1]) : null);
+  const timed = Math.round(read.reduce((sum, { seconds }) => sum + seconds, 0) / 60);
+  let { prep, cook } = times;
+  if (prep == null && cook == null && timed > 0 && (total == null || timed < total)) {
+    cook = timed;
+    if (total != null) prep = total - timed;
+  }
   return {
     name,
-    description: intro.join(' ') || null,
+    description,
     ingredients,
-    steps: steps
-      .filter((s) => s)
-      .map((s) => {
-        const text = shortenIngredientLines(s, ingredients);
-        return numberedSteps || listedSteps ? splitStepTitle(text) : { text };
-      }),
+    steps: read.map(({ step }) => step),
     servings,
-    prepMinutes: times.prep,
-    cookMinutes: times.cook,
-    totalMinutes:
-      times.total ?? (times.prep != null && times.cook != null ? times.prep + times.cook : null),
+    prepMinutes: prep,
+    cookMinutes: cook,
+    totalMinutes: total ?? (prep != null && cook != null ? prep + cook : null),
     category: null,
   };
+}
+
+/** "⏱ 6m 30s", "1h 5m" or a countdown ("07:00", "1:05:00") to seconds. */
+function timerSeconds(timer: string): number {
+  const clock = timer.match(/(?:(\d+):)?(\d+):(\d{2})/);
+  if (clock) return Number(clock[1] ?? 0) * 3600 + Number(clock[2]) * 60 + Number(clock[3]);
+  let seconds = 0;
+  for (const [, n, unit] of timer.matchAll(/(\d+)\s*([hms])/gi)) {
+    seconds += Number(n) * { h: 3600, m: 60, s: 1 }[unit.toLowerCase() as 'h' | 'm' | 's'];
+  }
+  return seconds;
 }
 
 /** "10 minutes", "1 hour 15 min", "1 hr", "45 mins" to minutes. */

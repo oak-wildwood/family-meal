@@ -105,7 +105,8 @@ describe('parsePastedRecipe on a Claude card', () => {
       ],
       servings: 16,
       prepMinutes: null,
-      cookMinutes: null,
+      // The card's two countdowns, 05:00 and 25:00.
+      cookMinutes: 30,
       totalMinutes: null,
       category: null,
     });
@@ -117,7 +118,7 @@ const LISTED_CARD = `Test Noodle Soup
 
 Serves 2
 
-A quick invented noodle soup.
+A quick invented noodle soup, about 20 minutes.
 
 INGREDIENTS
 • 2 cups test broth
@@ -129,9 +130,11 @@ STEPS
 2. Prep greens
     Trim 1 bunch test greens and rinse well.
 3. Serve hot.
-4. Ladle into bowls
+4. Toast seeds
+    Meanwhile, toast the test seeds in a dry pan. ⏱ 3m 30s
+5. Ladle into bowls
     and add the greens.
-5. Finish
+6. Finish
 `;
 
 describe('parsePastedRecipe on a Claude card copied from its share sheet', () => {
@@ -140,9 +143,38 @@ describe('parsePastedRecipe on a Claude card copied from its share sheet', () =>
       { title: 'Warm broth', text: 'Bring the test broth to a simmer.' },
       { title: 'Prep greens', text: 'Trim the test greens and rinse well.' },
       { text: 'Serve hot.' },
+      { title: 'Toast seeds', text: 'Meanwhile, toast the test seeds in a dry pan.' },
       { text: 'Ladle into bowls and add the greens.' },
       { text: 'Finish' },
     ]);
+  });
+
+  it('reads the total from the description and the cook time from step timers', () => {
+    // The "Meanwhile" step's timer runs alongside another step, so it adds no time.
+    expect(parsePastedRecipe(LISTED_CARD)).toEqual(
+      expect.objectContaining({ prepMinutes: 15, cookMinutes: 5, totalMinutes: 20 }),
+    );
+  });
+
+  it("takes no total from one step's time in the description", () => {
+    const card = LISTED_CARD.replace(
+      'A quick invented noodle soup, about 20 minutes.',
+      'Simmered for about 10 minutes until thick. Serve hot.',
+    );
+    expect(parsePastedRecipe(card)).toEqual(
+      expect.objectContaining({ prepMinutes: null, cookMinutes: 5, totalMinutes: null }),
+    );
+  });
+
+  it('uses an explicit total, and no timers that add up past it', () => {
+    const withTotal = (total: string) =>
+      LISTED_CARD.replace('Serves 2', `Serves 2\nTotal time: ${total}`);
+    expect(parsePastedRecipe(withTotal('30 minutes'))).toEqual(
+      expect.objectContaining({ prepMinutes: 25, cookMinutes: 5, totalMinutes: 30 }),
+    );
+    expect(parsePastedRecipe(withTotal('4 minutes'))).toEqual(
+      expect.objectContaining({ prepMinutes: null, cookMinutes: null, totalMinutes: 4 }),
+    );
   });
 });
 
