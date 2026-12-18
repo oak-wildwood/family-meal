@@ -17,7 +17,7 @@ import { SITE_ORIGIN } from '../../site-origin';
 import { formatMinutes, groupLines, sourceHost, tagLabel } from '../display';
 import { formatQuantity, isUrl } from '../recipe-json-ld';
 import { Recipe } from '../recipe.model';
-import { ScaleChoice, scaleParam, scaleRecipe } from '../scaling/scale-recipe';
+import { asChoice, ScaleChoice, scaleParam, scaleRecipe } from '../scaling/scale-recipe';
 
 /**
  * The recipe page. Renders from the same Recipe as the JSON-LD (set in the
@@ -43,11 +43,13 @@ export class RecipePage {
   /**
    * How big to make it. 1 is the recipe as written, which is what the server renders and
    * the JSON-LD always uses. SLOT(Oak): the servings scaler two-way binds this
-   * (`[(size)]`). Named `size`, not `scale`, so the router never binds a `?scale=` to it.
+   * (`[(size)]`). The router binds inputs too: it sets this to undefined on navigation, or to
+   * a string for `?size=`, so it is read through `choice`, which treats those as 1.
    */
   readonly size = model<ScaleChoice>(1);
+  private readonly choice = computed(() => asChoice(this.size()));
   /** The recipe at that size: lines, step amounts, servings and notes. */
-  protected readonly scaled = computed(() => scaleRecipe(this.recipe(), this.size()));
+  protected readonly scaled = computed(() => scaleRecipe(this.recipe(), this.choice()));
   /** "4", or "2 1/2" at 2/3 of 4. */
   protected readonly servings = computed(() => formatQuantity(this.scaled().servings));
   /** Each step as text and amounts, so a changed amount can be marked. */
@@ -62,7 +64,7 @@ export class RecipePage {
   );
   /** "?scale=2/3" for Start cooking, so cook mode opens at the same size. */
   protected readonly cookParams = computed(() => {
-    const scale = scaleParam(this.size());
+    const scale = scaleParam(this.choice());
     return scale ? { scale } : {};
   });
 

@@ -1,6 +1,13 @@
 import { Recipe } from '../recipe.model';
 import { toJsonLd } from '../recipe-json-ld';
-import { parseScale, scaleFactor, scaleParam, scaleRecipe, stepText } from './scale-recipe';
+import {
+  asChoice,
+  parseScale,
+  scaleFactor,
+  scaleParam,
+  scaleRecipe,
+  stepText,
+} from './scale-recipe';
 
 /** Invented, like every fixture here. */
 const bars: Recipe = {
@@ -176,6 +183,17 @@ describe('stepText', () => {
 
   it('leaves text with no braces alone', () => {
     expect(stepText(bars.steps[0], bars.ingredients)).toBe(bars.steps[0].text);
+  });
+});
+
+describe('asChoice', () => {
+  it('keeps real choices and reads anything else as 1', () => {
+    expect(asChoice(2 / 3)).toBe(2 / 3);
+    expect(asChoice({ quarts: 3 })).toEqual({ quarts: 3 });
+    expect(asChoice({ factor: 2 })).toEqual({ factor: 2 });
+    for (const bad of [undefined, null, '2', 0, -1, NaN, {}, { quarts: '3' }]) {
+      expect(asChoice(bad)).toBe(1);
+    }
   });
 });
 

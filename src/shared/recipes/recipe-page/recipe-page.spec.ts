@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService } from '../../auth/auth.service';
 import { SITE_ORIGIN } from '../../site-origin';
 import { Recipe } from '../recipe.model';
@@ -101,6 +102,28 @@ describe('RecipePage', () => {
       expect(el.querySelector('a.start')!.getAttribute('href')).toBe(
         '/recipes/test-salad/cook?scale=2%2F3',
       );
+    });
+
+    it('renders at 1x when routed, whatever the router binds to size', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter(
+            [{ path: 'recipes/:slug', component: RecipePage, resolve: { recipe: () => RECIPE } }],
+            withComponentInputBinding(),
+          ),
+          { provide: SITE_ORIGIN, useValue: 'https://example.test' },
+        ],
+      });
+      const harness = await RouterTestingHarness.create();
+      for (const url of ['/recipes/test-salad', '/recipes/test-salad?size=2']) {
+        await harness.navigateByUrl(url, RecipePage);
+        const page: HTMLElement = harness.routeNativeElement!;
+        expect(page.querySelector('.serves')!.textContent!.trim()).toBe('4');
+        expect(page.querySelector('a.start')!.getAttribute('href')).toBe(
+          '/recipes/test-salad/cook',
+        );
+      }
     });
   });
 

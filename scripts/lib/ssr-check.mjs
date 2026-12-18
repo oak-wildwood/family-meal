@@ -206,6 +206,12 @@ async function checkRecipe(server, slug, row, db) {
     /\{(~?\s*\d|[a-z][a-z0-9-]*(\s*\*[^{}]*)?\})/.test(s.text ?? ''),
   );
   check(!braces, `a step still has a scaling amount in braces: ${braces?.text}`);
+  // A template error still sends a 200 with the JSON-LD in the head, but an empty page.
+  const rendered = page.text.match(/class="[^"]*\bstep-text\b/g)?.length ?? 0;
+  check(
+    rendered === steps.length,
+    `the page shows ${rendered} steps, the JSON-LD has ${steps.length}`,
+  );
   if (row) {
     check(ld.name === row.name, 'name differs from the database');
     check(
