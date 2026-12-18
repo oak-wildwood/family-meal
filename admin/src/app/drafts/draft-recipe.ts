@@ -1,5 +1,5 @@
 import { photoUrl } from '@shared/recipes/recipe-store';
-import { Ingredient, Recipe, Step } from '@shared/recipes/recipe.model';
+import { Ingredient, Recipe, Step, Vessel } from '@shared/recipes/recipe.model';
 import { Draft } from '@shared/drafts/draft.model';
 
 /**
@@ -16,12 +16,15 @@ export function draftToRecipe(draft: Draft, slug: string, supabaseUrl: string): 
     ...(text(line.unit) && { unit: text(line.unit) }),
     item: text(line.item),
     ...(text(line.group) && { group: text(line.group) }),
+    ...(line.key && { key: line.key }),
+    ...(line.scale && line.scale !== 'linear' && { scale: line.scale }),
   }));
   const steps = c.steps.map((step): Step => ({
     text: text(step.text),
     ...(text(step.title) && { title: text(step.title) }),
     ...(step.timerMinutes != null && { timerMinutes: step.timerMinutes }),
   }));
+  const vessel = draftVessel(c.vessel);
   return {
     slug,
     name: text(c.name),
@@ -37,5 +40,16 @@ export function draftToRecipe(draft: Draft, slug: string, supabaseUrl: string): 
     ...(c.imagePath && { image: photoUrl(supabaseUrl, c.imagePath) }),
     ...(draft.basedOn && { basedOn: draft.basedOn }),
     ...(c.notes.length > 0 && { notes: c.notes }),
+    ...(vessel && { vessel }),
   };
+}
+
+/** As `draft_vessel` in the database: a pan with a blank size, or an unknown kind, is none. */
+function draftVessel(v: Vessel | null | undefined): Vessel | undefined {
+  if (v?.kind === 'pan') {
+    const size = (v.size ?? '').trim();
+    return size ? { kind: 'pan', size } : undefined;
+  }
+  if (v?.kind === 'pressure-cooker' && typeof v.quarts === 'number') return v;
+  return undefined;
 }

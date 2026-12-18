@@ -2,7 +2,7 @@ import { HttpClient, HttpResourceRequest } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { SUPABASE_CONFIG } from '../supabase-config';
-import { Ingredient, Recipe, RecipeSummary, Step } from './recipe.model';
+import { Ingredient, Recipe, RecipeSummary, ScaleRule, Step, Vessel } from './recipe.model';
 
 /** The public bucket recipe photos live in (supabase/migrations). */
 export const PHOTO_BUCKET = 'recipe-photos';
@@ -21,6 +21,8 @@ export interface RecipeRow {
   image_path: string | null;
   based_on: string | null;
   notes: string[];
+  /** Missing on rows read before the scaling migration. */
+  vessel?: Vessel | null;
   recipe_ingredients: IngredientRow[];
   recipe_steps: StepRow[];
 }
@@ -32,6 +34,10 @@ export interface IngredientRow {
   unit: string | null;
   item: string;
   group_name: string | null;
+  key?: string | null;
+  scale?: 'whole' | 'fixed' | null;
+  /** Postgres `numeric`. */
+  scale_min?: number | string | null;
 }
 
 export interface StepRow {
@@ -49,8 +55,8 @@ export type RecipeSummaryRow = Pick<RecipeRow, 'slug' | 'name' | 'tags' | 'total
 
 const RECIPE_SELECT = [
   'slug,name,description,servings,prep_minutes,cook_minutes,total_minutes',
-  'category,tags,image_path,based_on,notes',
-  'recipe_ingredients(position,qty,unit,item,group_name)',
+  'category,tags,image_path,based_on,notes,vessel',
+  'recipe_ingredients(position,qty,unit,item,group_name,key,scale,scale_min)',
   'recipe_steps(position,title,text,timer_minutes)',
 ].join(',');
 
@@ -65,6 +71,8 @@ export function toRecipe(row: RecipeRow, supabaseUrl: string): Recipe {
     ...(line.unit && { unit: line.unit }),
     item: line.item,
     ...(line.group_name && { group: line.group_name }),
+    ...(line.key && { key: line.key }),
+    ...(scaleRule(line) && { scale: scaleRule(line) }),
   }));
   const steps = [...row.recipe_steps].sort(byPosition).map((step): Step => ({
     text: step.text,
@@ -86,7 +94,14 @@ export function toRecipe(row: RecipeRow, supabaseUrl: string): Recipe {
     ...(row.image_path && { image: photoUrl(supabaseUrl, row.image_path) }),
     ...(row.based_on && { basedOn: row.based_on }),
     ...(row.notes.length > 0 && { notes: row.notes }),
+    ...(row.vessel && { vessel: row.vessel }),
   };
+}
+
+/** The line's scale rule, or undefined for the default (linear). */
+function scaleRule(line: IngredientRow): ScaleRule | undefined {
+  if (line.scale_min != null) return { min: Number(line.scale_min) };
+  return line.scale ?? undefined;
 }
 
 export function toSummary(row: RecipeSummaryRow, supabaseUrl?: string): RecipeSummary {

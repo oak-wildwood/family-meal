@@ -44,6 +44,9 @@ const text = (value) => (value == null ? 'null' : `'${String(value).replaceAll("
 const number = (value) => (value == null ? 'null' : String(Number(value)));
 const textArray = (values) =>
   values?.length ? `array[${values.map(text).join(', ')}]::text[]` : `'{}'::text[]`;
+const jsonb = (value) => (value == null ? 'null' : `${text(JSON.stringify(value))}::jsonb`);
+/** 'whole' or 'fixed'; linear (the default) and `{ min }` store no word. */
+const scaleWord = (scale) => (scale === 'whole' || scale === 'fixed' ? scale : null);
 const imageObjectPath = (recipe) => (recipe.image ? basename(recipe.image) : null);
 
 /** Builds the full seed script. Throws when an ingredient line has no standard name. */
@@ -118,28 +121,33 @@ function buildSeedSql(recipes, { names, staples }) {
     '',
     'insert into public.recipes (',
     '  household_id, created_by, slug, name, description, servings, prep_minutes, cook_minutes, total_minutes,',
-    '  category, tags, image_path, based_on, notes',
+    '  category, tags, image_path, based_on, notes, vessel',
     ') values',
     recipes
       .map(
         (r) =>
           `  (${HOUSEHOLD}, ${text(LOCAL_OWNER_ID)}, ${text(r.slug)}, ${text(r.name)}, ${text(r.description)}, ` +
           `${number(r.servings)}, ${number(r.prepMinutes)}, ${number(r.cookMinutes)}, ${number(r.totalMinutes)},\n` +
-          `   ${text(r.category)}, ${textArray(r.tags)}, ${text(imageObjectPath(r))}, ${text(r.basedOn)}, ${textArray(r.notes)})`,
+          `   ${text(r.category)}, ${textArray(r.tags)}, ${text(imageObjectPath(r))}, ${text(r.basedOn)}, ${textArray(r.notes)},\n` +
+          `   ${jsonb(r.vessel)})`,
       )
       .join(',\n') + ';',
     '',
-    'insert into public.recipe_ingredients (recipe_id, position, qty, unit, item, group_name, ingredient_id)',
-    'select r.id, v.position, v.qty::numeric, v.unit::text, v.item, v.group_name::text, i.id',
+    'insert into public.recipe_ingredients (',
+    '  recipe_id, position, qty, unit, item, group_name, ingredient_id, key, scale, scale_min',
+    ')',
+    'select r.id, v.position, v.qty::numeric, v.unit::text, v.item, v.group_name::text, i.id,',
+    '  v.key::text, v.scale::text, v.scale_min::numeric',
     'from (values',
     lines
       .map(
         (l) =>
           `  (${text(l.slug)}, ${l.position}, ${number(l.ing.qty)}, ${text(l.ing.unit)}, ` +
-          `${text(l.ing.item)}, ${text(l.ing.group)}, ${text(l.name)})`,
+          `${text(l.ing.item)}, ${text(l.ing.group)}, ${text(l.name)}, ` +
+          `${text(l.ing.key)}, ${text(scaleWord(l.ing.scale))}, ${number(l.ing.scale?.min)})`,
       )
       .join(',\n'),
-    ') as v (slug, position, qty, unit, item, group_name, ingredient_name)',
+    ') as v (slug, position, qty, unit, item, group_name, ingredient_name, key, scale, scale_min)',
     'join public.recipes r on r.slug = v.slug',
     'join public.ingredients i on i.name = v.ingredient_name and i.household_id = r.household_id;',
     '',
