@@ -582,6 +582,57 @@
     </div>
 
     <div class="section tight">
+      <span class="label" id="draft-vessel-label"
+        >Made in <span class="small light">· optional, for scaling notes</span></span
+      >
+      <div class="chips" role="group" aria-labelledby="draft-vessel-label" id="draft-vessel">
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="c.vessel?.kind === 'pan'"
+          (click)="toggleVessel('pan')"
+        >
+          A pan
+        </button>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="c.vessel?.kind === 'pressure-cooker'"
+          (click)="toggleVessel('pressure-cooker')"
+        >
+          A pressure cooker
+        </button>
+      </div>
+      @if (c.vessel; as v) {
+        @if (v.kind === 'pan') {
+          <label class="sr-only" for="draft-pan-size">Pan size</label>
+          <input
+            class="input vessel-size"
+            id="draft-pan-size"
+            type="text"
+            autocomplete="off"
+            placeholder="Pan size, like 9x13 or 8 inch round"
+            [value]="v.size"
+            (change)="setPanSize($any($event.target).value)"
+          />
+        } @else {
+          <div class="chips vessel-size" role="group" aria-label="Pot size">
+            @for (q of potSizes; track q) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="v.quarts === q"
+                (click)="setPotSize(q)"
+              >
+                {{ q }} qt
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="section tight">
       <span class="label" id="draft-tags-label"
         >Tags <span class="small light">· your existing tags first</span></span
       >

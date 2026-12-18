@@ -75,6 +75,36 @@ export const AddLine: Story = {
   args: { section: 'ingredients', editing: reviewDraft.content.ingredients.length },
 };
 
+/** Not on a board: a line that scales but never drops below a floor. */
+export const ScaleRuleMin: Story = {
+  name: 'Ingredients: a line with a minimum when scaled',
+  args: {
+    section: 'ingredients',
+    editing: 2,
+    draft: {
+      ...reviewDraft,
+      content: {
+        ...reviewDraft.content,
+        ingredients: reviewDraft.content.ingredients.map((l, i) =>
+          i === 2 ? { ...l, scale: { min: 0.5 } } : l,
+        ),
+      },
+    },
+  },
+};
+
+/** Not on a board: the recipe is made in a 3 qt pressure cooker, for scaling notes. */
+export const MadeInPot: Story = {
+  name: 'Details: made in a pressure cooker',
+  args: {
+    section: 'details',
+    draft: {
+      ...reviewDraft,
+      content: { ...reviewDraft.content, vessel: { kind: 'pressure-cooker', quarts: 3 } },
+    },
+  },
+};
+
 /** Not on a board: the photo the import copied from the recipe's page. */
 export const PhotoFromSite: Story = {
   name: 'Details: photo copied from the recipe page',

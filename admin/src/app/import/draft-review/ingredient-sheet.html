@@ -74,6 +74,36 @@
     }
 
     <div class="field">
+      <span class="label" id="ing-rule-label">When the recipe is scaled</span>
+      <div class="chips" role="group" aria-labelledby="ing-rule-label">
+        @for (r of rules; track r.value) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="rule() === r.value"
+            (click)="rule.set(r.value)"
+          >
+            {{ r.label }}
+          </button>
+        }
+      </div>
+      @if (rule() === 'min') {
+        <label class="sr-only" for="ing-min">Smallest amount, in the line's unit</label>
+        <input
+          class="input min"
+          id="ing-min"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="Smallest amount, like 1/2"
+          [value]="min()"
+          [attr.aria-invalid]="minInvalid() || null"
+          (input)="min.set($any($event.target).value)"
+        />
+      }
+    </div>
+
+    <div class="field">
       <label class="label" for="ing-pantry">Pantry name</label>
       <input
         class="input"
@@ -156,7 +186,7 @@
       <button
         type="submit"
         class="btn btn-primary"
-        [disabled]="!chosen() || !item().trim() || qtyInvalid()"
+        [disabled]="!chosen() || !item().trim() || qtyInvalid() || minInvalid()"
       >
         Save
       </button>

@@ -14,6 +14,8 @@ import { normalizeText } from '@shared/drafts/draft-progress';
 import { splitStepTitle } from '@shared/drafts/step-title';
 import { tagLabel } from '@shared/recipes/display';
 import { formatQuantity } from '@shared/recipes/recipe-json-ld';
+import type { Vessel } from '@shared/recipes/recipe.model';
+import { POT_SIZES } from '@shared/recipes/scaling/vessels';
 import type {
   DetailField,
   Draft,
@@ -337,6 +339,23 @@ export class DraftReview {
 
   protected toggleCategory(category: string): void {
     this.update({ category: this.content().category === category ? null : category });
+  }
+
+  protected readonly potSizes = POT_SIZES;
+
+  /** Picks what the recipe is made in; picking the current one again clears it. */
+  protected toggleVessel(kind: Vessel['kind']): void {
+    if (this.content().vessel?.kind === kind) return this.update({ vessel: null });
+    // 6 quarts is the common pressure cooker; the size is one tap to change.
+    this.update({ vessel: kind === 'pan' ? { kind, size: '' } : { kind, quarts: 6 } });
+  }
+
+  protected setPanSize(size: string): void {
+    this.update({ vessel: { kind: 'pan', size } });
+  }
+
+  protected setPotSize(quarts: number): void {
+    this.update({ vessel: { kind: 'pressure-cooker', quarts } });
   }
 
   protected toggleTag(tag: string): void {

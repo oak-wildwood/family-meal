@@ -11,6 +11,17 @@ import {
 } from '@angular/core';
 import { formatQuantity } from '@shared/recipes/recipe-json-ld';
 import type { DraftIngredient } from '@shared/drafts/draft.model';
+import type { ScaleRule } from '@shared/recipes/recipe.model';
+
+type RuleChoice = 'linear' | 'whole' | 'fixed' | 'min';
+
+/** The choices for how a line scales, in the order the sheet shows them. */
+const RULES: readonly { value: RuleChoice; label: string }[] = [
+  { value: 'linear', label: 'Scales' },
+  { value: 'whole', label: 'Whole count' },
+  { value: 'fixed', label: 'Stays the same' },
+  { value: 'min', label: 'Not below' },
+];
 
 /** A standard ingredient name and how many recipes use it. */
 export interface PantryName {
@@ -73,6 +84,22 @@ export class IngredientSheet {
     return !name || this.pantryNames().some((p) => p.name === name) ? null : name;
   });
 
+  /** How the line changes when the recipe is scaled: see ScaleRule. */
+  protected readonly rule = linkedSignal<RuleChoice>(() => {
+    const s = this.line().scale;
+    return typeof s === 'object' ? 'min' : (s ?? 'linear');
+  });
+  /** The floor for a 'min' rule, as typed. */
+  protected readonly min = linkedSignal(() => {
+    const s = this.line().scale;
+    return typeof s === 'object' ? formatQuantity(s.min) : '';
+  });
+  protected readonly rules = RULES;
+  /** A minimum that isn't a number above 0. */
+  protected readonly minInvalid = computed(
+    () => this.rule() === 'min' && !((parseQuantity(this.min()) ?? 0) > 0),
+  );
+
   /** Qty holds text that can't be read as a number, so Save would lose it. */
   protected readonly qtyInvalid = computed(
     () => !!this.qty().trim() && parseQuantity(this.qty()) === undefined,
@@ -119,10 +146,15 @@ export class IngredientSheet {
 
   protected submit(): void {
     const name = this.chosen();
-    if (!name || !this.item().trim() || this.qtyInvalid()) return;
+    if (!name || !this.item().trim() || this.qtyInvalid() || this.minInvalid()) return;
     const qty = parseQuantity(this.qty());
+    const rule = this.rule();
+    const scale: ScaleRule | undefined =
+      rule === 'linear' ? undefined : rule === 'min' ? { min: parseQuantity(this.min())! } : rule;
+    const { scale: _old, ...line } = this.line();
     this.save.emit({
-      ...this.line(),
+      ...line,
+      ...(scale && { scale }),
       qty,
       unit: this.unit().trim() || undefined,
       item: this.item().trim(),

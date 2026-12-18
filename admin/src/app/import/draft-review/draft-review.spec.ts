@@ -87,6 +87,30 @@ describe('DraftReview', () => {
     expect(emitted[0].servings).toBe(1);
   });
 
+  it('sets what the recipe is made in, its size, and clears it on a second tap', () => {
+    const { fixture, el, emitted, button } = render();
+    button('A pressure cooker').click();
+    expect(emitted[0].vessel).toEqual({ kind: 'pressure-cooker', quarts: 6 });
+
+    const withPot = { ...reviewDraft, content: emitted[0] };
+    fixture.componentRef.setInput('draft', withPot);
+    fixture.componentRef.setInput('progress', progressOf(withPot));
+    fixture.detectChanges();
+    button('3 qt').click();
+    expect(emitted[1].vessel).toEqual({ kind: 'pressure-cooker', quarts: 3 });
+    button('A pressure cooker').click();
+    expect(emitted[2].vessel).toBeNull();
+
+    button('A pan').click();
+    const withPan = { ...reviewDraft, content: emitted[3] };
+    fixture.componentRef.setInput('draft', withPan);
+    fixture.detectChanges();
+    const size = el.querySelector<HTMLInputElement>('#draft-pan-size')!;
+    size.value = '9x13';
+    size.dispatchEvent(new Event('change'));
+    expect(emitted[4].vessel).toEqual({ kind: 'pan', size: '9x13' });
+  });
+
   it('offers known tags first, then the draft’s own, and toggles them', () => {
     const draft = {
       ...reviewDraft,
