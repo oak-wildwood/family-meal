@@ -14,6 +14,9 @@ import { Component } from '@angular/core';
  * - Offer `SCALE_PRESETS` (1/2 to 4x), and `POT_SIZES` when `recipe.vessel` is a pressure
  *   cooker; show the scaled servings from a `computed()` over `scaleRecipe`.
  * - Only the visible page scales. The JSON-LD always uses the recipe as written.
+ * - Remembering: `ScaleMemory` (recipes/scaling/scale-memory.ts) has `recall(slug)` for the
+ *   size a signed-in member last chose and `remember(slug, choice)` to save it. Both are
+ *   best-effort and 1x when signed out; when to call them is part of the exercise.
  * - Markup and styles are ready: the `.stepper` classes in src/styles.css match the
  *   canvas, and recipe-page.html marks the SLOT(Oak) this replaces.
  */

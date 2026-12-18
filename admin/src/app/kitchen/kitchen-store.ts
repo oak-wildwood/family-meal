@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '@shared/auth/auth.service';
+import { scaleColumns } from '@shared/recipes/scaling/scale-memory';
+import { asChoice, type ScaleChoice } from '@shared/recipes/scaling/scale-recipe';
 import { KitchenApi, KitchenOp, byId } from './kitchen-api';
 import {
   EMPTY_KITCHEN,
@@ -158,6 +160,29 @@ export class KitchenStore {
 
   leftoversEaten(id: string, eaten = true): void {
     this.patchMeal(id, { leftoversEatenAt: eaten ? new Date().toISOString() : null });
+  }
+
+  /** The size a planned meal is made at; 1x clears it. */
+  setMealScale(id: string, choice: ScaleChoice): void {
+    const columns = scaleColumns(choice);
+    const scale = columns ? asChoice(choice) : undefined;
+    this.apply(
+      (s) => ({
+        ...s,
+        meals: s.meals.map((m) => {
+          if (m.id !== id) return m;
+          const { scale: _old, ...meal } = m;
+          return scale ? { ...meal, scale } : meal;
+        }),
+      }),
+      [
+        {
+          method: 'PATCH',
+          path: `plan_meals?${byId(id)}`,
+          body: { scale_factor: columns?.factor ?? null, scale_quarts: columns?.quarts ?? null },
+        },
+      ],
+    );
   }
 
   removeMeal(id: string): void {

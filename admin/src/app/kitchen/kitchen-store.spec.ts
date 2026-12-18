@@ -71,6 +71,20 @@ describe('KitchenStore', () => {
     expect(store.sync()).toBe('synced');
   });
 
+  it('makes a planned meal at a size, and back at the recipe as written', async () => {
+    const id = store.addMeal({ recipeId: 'r1' });
+    store.setMealScale(id, { quarts: 3 });
+    expect(store.kitchen().meals[0].scale).toEqual({ quarts: 3 });
+    store.setMealScale(id, 1);
+    expect('scale' in store.kitchen().meals[0]).toBe(false);
+    await settle();
+    await settle();
+    expect(api.sent.filter((o) => o.method === 'PATCH').map((o) => o.body)).toEqual([
+      { scale_factor: null, scale_quarts: 3 },
+      { scale_factor: null, scale_quarts: null },
+    ]);
+  });
+
   it('keeps changes on the phone while offline and sends them when back online', async () => {
     api.fail = 'offline';
     store.addGrocery('Bagels');

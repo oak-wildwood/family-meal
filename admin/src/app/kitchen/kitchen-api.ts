@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@shared/auth/auth.service';
+import { scaleFromColumns } from '@shared/recipes/scaling/scale-memory';
+import type { ScaleChoice } from '@shared/recipes/scaling/scale-recipe';
 import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import {
   GoTo,
@@ -38,6 +40,8 @@ interface MealRow {
   leftovers_eaten_at: string | null;
   archived_at: string | null;
   created_at: string;
+  scale_factor: number | string | null;
+  scale_quarts: number | string | null;
 }
 
 /** Reads and writes the household's kitchen tables over Supabase REST, as the signed-in user. */
@@ -82,7 +86,7 @@ export class KitchenApi {
       this.get<{ recipe_id: string }[]>('idea_recipes?select=recipe_id&order=added_at.asc'),
       this.get<MealRow[]>(
         'plan_meals?select=id,recipe_id,go_to_id,position,lunch,has_leftovers,leftover_servings,' +
-          'cooked_at,leftovers_eaten_at,archived_at,created_at' +
+          'cooked_at,leftovers_eaten_at,archived_at,created_at,scale_factor,scale_quarts' +
           `&or=(archived_at.is.null,cooked_at.gte.${encodeURIComponent(since)})&order=position.asc`,
       ),
       this.get<{ id: string; ingredient_id: string; state: PantryState; place: PantryPlace }[]>(
@@ -172,10 +176,17 @@ function toMeal(r: MealRow): PlanMeal {
     leftoversEatenAt: r.leftovers_eaten_at,
     archivedAt: r.archived_at,
     createdAt: r.created_at,
+    ...scaleOf(r),
   };
 }
 
 /** `id=eq.<id>`, encoded. */
 export function byId(id: string): string {
   return `id=eq.${encodeURIComponent(id)}`;
+}
+
+/** The meal's size, or nothing for the recipe as written. */
+function scaleOf(r: MealRow): { scale?: ScaleChoice } {
+  const scale = scaleFromColumns(r.scale_factor, r.scale_quarts);
+  return scale === 1 ? {} : { scale };
 }
