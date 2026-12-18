@@ -16,6 +16,7 @@ import { SITE_ORIGIN } from '../../site-origin';
 import { formatMinutes, groupIngredients, sourceHost, tagLabel } from '../display';
 import { formatQuantity, isUrl } from '../recipe-json-ld';
 import { Recipe } from '../recipe.model';
+import { stepText } from '../scaling/scale-recipe';
 
 /**
  * The recipe page. Renders from the same Recipe as the JSON-LD (set in the
@@ -37,6 +38,12 @@ import { Recipe } from '../recipe.model';
 export class RecipePage {
   /** Bound from the route's `recipe` resolver via withComponentInputBinding. */
   readonly recipe = input.required<Recipe>();
+
+  /** Each step's text with its amounts filled in, at the recipe's own size. */
+  protected readonly stepTexts = computed(() => {
+    const { steps, ingredients } = this.recipe();
+    return steps.map((step) => stepText(step, ingredients));
+  });
 
   private readonly origin = inject(SITE_ORIGIN);
   private copiedTimer?: ReturnType<typeof setTimeout>;
