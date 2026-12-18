@@ -2,7 +2,7 @@ import type { DetailField, DraftProgress } from '@shared/drafts/draft.model';
 
 /** One line of the "Before it goes public" summary. */
 export interface SummaryLine {
-  kind: 'empty' | 'rewrite' | 'guess' | 'gap';
+  kind: 'empty' | 'rewrite' | 'guess' | 'amount' | 'gap';
   text: string;
   sub: string;
 }
@@ -40,6 +40,19 @@ export function summaryLines(progress: DraftProgress): SummaryLine[] {
       kind: 'guess',
       text: `${count(guesses, 'ingredient', 'ingredients')} to confirm`,
       sub: 'Required to publish',
+    });
+  }
+
+  // One step can ask for more than one line; count the steps.
+  const amounts = new Set(progress.mismatched.map((m) => m.index)).size;
+  if (amounts) {
+    lines.push({
+      kind: 'amount',
+      text:
+        amounts === 1
+          ? `Step ${progress.mismatched[0].index + 1} asks for more than the list`
+          : `${count(amounts, 'step asks', 'steps ask')} for more than the list`,
+      sub: 'Optional. Check the amounts match',
     });
   }
 

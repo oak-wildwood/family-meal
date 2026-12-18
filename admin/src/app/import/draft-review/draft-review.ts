@@ -88,7 +88,8 @@ export class DraftReview {
     () =>
       this.progress().canPublish &&
       this.progress().left === 0 &&
-      this.progress().copied.length === 0,
+      this.progress().copied.length === 0 &&
+      this.progress().mismatched.length === 0,
   );
   protected readonly editingLine = linkedSignal(() => this.editing());
   /** Which draft this is: a computed, so a saved edit of the same draft doesn't count as a new one. */
@@ -212,7 +213,13 @@ export class DraftReview {
     return pantryNameFor(line.item);
   }
 
+  /** Amounts in step `i` that ask for more than the list has. */
+  protected mismatchesOf(i: number) {
+    return this.progress().mismatched.filter((m) => m.index === i);
+  }
+
   /** Scrolls to what a summary line is about and puts the cursor there. */
+
   protected jumpTo(kind: SummaryLine['kind']): void {
     const p = this.progress();
     const target: DraftTarget | undefined =
@@ -222,7 +229,9 @@ export class DraftReview {
           ? p.copied[0]
           : kind === 'guess'
             ? p.toConfirm[0]
-            : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
+            : kind === 'amount'
+              ? p.mismatched[0] && { kind: 'step', index: p.mismatched[0].index }
+              : p.gaps[0] && { kind: 'detail', field: p.gaps[0].field };
     if (!target) return;
     const id =
       target.kind === 'description'

@@ -123,7 +123,7 @@ export class PreviewPage implements OnInit {
   protected async publish(slug: string): Promise<void> {
     this.problem.set(null);
     try {
-      this.published.set(await this.store.publish(this.id(), slug));
+      this.published.set(await this.store.publish(this.id(), slug, this.draft()?.content));
       this.sheetSlug.set(null);
     } catch (error) {
       if (error instanceof PublishError && error.reason === 'slug_taken') {

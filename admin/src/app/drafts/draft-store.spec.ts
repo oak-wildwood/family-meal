@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from '@shared/auth/auth.service';
 import { SUPABASE_CONFIG } from '@shared/supabase-config';
 import { DraftContent } from '@shared/drafts/draft.model';
-import { Autosave, DraftRow, DraftStore, PublishError, slugify } from './draft-store';
+import { Autosave, DraftRow, DraftStore, PublishError, slugify, toDraft } from './draft-store';
 
 const SUPABASE = 'https://project.example.test';
 const OWNER = { apikey: 'anon-key', Authorization: 'Bearer owner-token' };
@@ -166,6 +166,38 @@ describe('DraftStore.publish', () => {
     expect(refresh.request.headers.get('Authorization')).toBe('Bearer owner-token');
     refresh.flush(null, { status: 204, statusText: 'No Content' });
     expect(await published).toBe('test-soup');
+  });
+
+  it('saves the content with its amounts linked before publishing it', async () => {
+    const { store, http } = setup();
+    const content = {
+      ...CONTENT,
+      steps: [{ ...CONTENT.steps[0], text: 'Rinse 1 cup test lentils.' }],
+    };
+    const published = store.publish('draft-1', 'test-soup', content);
+    await tick();
+    const save = http.expectOne(`${SUPABASE}/rest/v1/recipe_drafts?id=eq.draft-1`);
+    expect(save.request.method).toBe('PATCH');
+    expect(save.request.body.content.steps[0].text).toBe('Rinse {lentil} test lentils.');
+    expect(save.request.body.content.ingredients[0].key).toBe('lentil');
+    save.flush(null, { status: 204, statusText: 'No Content' });
+    await tick();
+    http.expectOne(`${SUPABASE}/rest/v1/rpc/publish_draft`).flush('test-soup');
+    await tick();
+    http.expectOne('/api/refresh-recipe').flush(null, { status: 204, statusText: 'No Content' });
+    expect(await published).toBe('test-soup');
+  });
+
+  it('opens a draft with amounts in braces as words', () => {
+    const linked = {
+      ...ROW,
+      content: {
+        ...CONTENT,
+        ingredients: [{ ...CONTENT.ingredients[0], key: 'lentils' }],
+        steps: [{ ...CONTENT.steps[0], text: 'Rinse {lentils}.' }],
+      },
+    };
+    expect(toDraft(linked).content.steps[0].text).toBe('Rinse 1 cup.');
   });
 
   it('still reports the publish when clearing the cached page fails', async () => {

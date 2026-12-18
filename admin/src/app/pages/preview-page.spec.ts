@@ -92,7 +92,7 @@ describe('PreviewPage', () => {
     expect(el.textContent).toContain('Test Pilaf');
     await tap('app-draft-preview button', 'Publish');
     await tap('app-publish-sheet button', 'Publish');
-    expect(publish).toHaveBeenCalledWith('draft-1', 'test-pilaf');
+    expect(publish).toHaveBeenCalledWith('draft-1', 'test-pilaf', READY.content);
     expect(el.querySelector('app-published')).not.toBeNull();
   });
 
@@ -144,7 +144,7 @@ describe('PreviewPage', () => {
     const edit = { ...READY, sourceKind: 'recipe' as const, editsSlug: 'old-pilaf' };
     const { el, tap } = await render({ get: async () => edit, publish });
     await tap('app-draft-preview button', 'Publish');
-    expect(publish).toHaveBeenCalledWith('draft-1', 'old-pilaf');
+    expect(publish).toHaveBeenCalledWith('draft-1', 'old-pilaf', edit.content);
     expect(el.querySelector('app-publish-sheet')).toBeNull();
     expect(el.querySelector('app-published')?.textContent).toContain('old-pilaf');
   });

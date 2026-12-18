@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import {
+  amountsDraft,
+  amountsProgress,
   knownTags,
   openedDraft,
   openedProgress,
@@ -54,6 +56,17 @@ export const Details: Story = {
 export const Ready: Story = {
   name: 'F · Everything done: ready to publish',
   args: { draft: readyDraft, progress: readyProgress },
+};
+
+/** A step asks for more than the list has: a reminder on the summary and under the step. */
+export const StepAmounts: Story = {
+  name: 'Step asks for more than the list',
+  args: { draft: amountsDraft, progress: amountsProgress },
+};
+
+export const StepAmountsAtStep: Story = {
+  name: 'Step asks for more than the list: at the step',
+  args: { draft: amountsDraft, progress: amountsProgress, section: 'steps' },
 };
 
 /** Not on a board: Add ingredient opens the sheet on a blank line. */
