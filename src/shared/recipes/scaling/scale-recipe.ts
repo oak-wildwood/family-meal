@@ -81,7 +81,6 @@ export function parseScale(text: string | null | undefined): ScaleChoice {
   return n !== undefined && n > 0 && n <= 12 ? n : 1;
 }
 
-/** The other way: 2/3 → "2/3", { quarts: 3 } → "3qt", 1 → "". */
 /**
  * A value as a choice: a positive number, `{factor}` or `{quarts}`; anything else is 1. For
  * values that come from outside the type system, such as an input the router writes to.
@@ -96,6 +95,7 @@ export function asChoice(value: unknown): ScaleChoice {
   return 1;
 }
 
+/** The other way: 2/3 → "2/3", { quarts: 3 } → "3qt", 1 → "". */
 export function scaleParam(choice: ScaleChoice): string {
   if (typeof choice === 'object' && 'quarts' in choice) return `${choice.quarts}qt`;
   const f = typeof choice === 'number' ? choice : choice.factor;
