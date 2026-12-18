@@ -9,7 +9,8 @@
 --
 -- edit_recipe and publish_draft carry them between a recipe and its draft. Both are copies of
 -- 20261207090000_households_and_roles.sql with the new fields added; publish_draft also
--- refuses two lines with one key (hint duplicate_key).
+-- refuses two lines with one key (hint duplicate_key) and a malformed key or rule
+-- (hint invalid_scaling).
 
 alter table public.recipe_ingredients
   add column key text check (key ~ '^[a-z][a-z0-9-]*$'),
@@ -229,6 +230,18 @@ begin
   ) dup;
   if bad > 0 then
     raise exception 'Two ingredient lines share a step name' using hint = 'duplicate_key';
+  end if;
+
+  -- A step name is lower-case letters, digits and dashes; a rule is whole, fixed, linear or a
+  -- minimum above 0. Say so here, or the table's check reads as a bad number below.
+  select count(*) into bad from jsonb_array_elements(c->'ingredients') i
+  where (nullif(i->>'key', '') is not null and i->>'key' !~ '^[a-z][a-z0-9-]*$')
+     or (jsonb_typeof(i->'scale') = 'string' and i->>'scale' not in ('whole', 'fixed', 'linear'))
+     or (jsonb_typeof(i->'scale') = 'object'
+         and (jsonb_typeof(i->'scale'->'min') <> 'number' or (i->'scale'->>'min')::numeric <= 0));
+  if bad > 0 then
+    raise exception 'An ingredient line has a step name or scale rule that isn''t valid'
+      using hint = 'invalid_scaling';
   end if;
 
   -- New standard names join the household's list; existing ones are reused.

@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner-test@example.test');
@@ -75,6 +75,23 @@ where id = (select id from edit_draft);
 select throws_like(
   $$select public.publish_draft((select id from edit_draft), 'test-beans')$$,
   '%share a step name%', 'two lines with one key cannot publish');
+
+-- A malformed key or rule gets its own message, not the table's "number isn't valid".
+update public.recipe_drafts
+set content = jsonb_set(content, '{ingredients,2,key}', '"Bay Leaf"')
+where id = (select id from edit_draft);
+select throws_like(
+  $$select public.publish_draft((select id from edit_draft), 'test-beans')$$,
+  '%step name or scale rule%', 'a key with capitals and spaces cannot publish');
+update public.recipe_drafts
+set content = jsonb_set(content, '{ingredients,2}', (content->'ingredients'->2) || '{"key": "bay", "scale": "double"}')
+where id = (select id from edit_draft);
+select throws_like(
+  $$select public.publish_draft((select id from edit_draft), 'test-beans')$$,
+  '%step name or scale rule%', 'an unknown scale word cannot publish');
+update public.recipe_drafts
+set content = jsonb_set(content, '{ingredients,2,scale}', '"whole"')
+where id = (select id from edit_draft);
 
 update public.recipe_drafts
 set content = jsonb_set(

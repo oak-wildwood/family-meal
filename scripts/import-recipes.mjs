@@ -128,8 +128,7 @@ function buildSeedSql(recipes, { names, staples }) {
         (r) =>
           `  (${HOUSEHOLD}, ${text(LOCAL_OWNER_ID)}, ${text(r.slug)}, ${text(r.name)}, ${text(r.description)}, ` +
           `${number(r.servings)}, ${number(r.prepMinutes)}, ${number(r.cookMinutes)}, ${number(r.totalMinutes)},\n` +
-          `   ${text(r.category)}, ${textArray(r.tags)}, ${text(imageObjectPath(r))}, ${text(r.basedOn)}, ${textArray(r.notes)},
-` +
+          `   ${text(r.category)}, ${textArray(r.tags)}, ${text(imageObjectPath(r))}, ${text(r.basedOn)}, ${textArray(r.notes)},\n` +
           `   ${jsonb(r.vessel)})`,
       )
       .join(',\n') + ';',
