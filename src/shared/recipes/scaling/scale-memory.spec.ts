@@ -42,7 +42,7 @@ describe('ScaleMemory', () => {
   it('is 1x and saves nothing when signed out', async () => {
     const { memory, http } = setup(false);
     expect(await memory.recall('test-chili')).toBe(1);
-    await memory.remember('test-chili', 2);
+    expect(await memory.remember('test-chili', 2)).toBe(false);
     http.verify();
   });
 
@@ -77,7 +77,7 @@ describe('ScaleMemory', () => {
     expect(post.request.body).toMatchObject({ recipe_id: 'recipe-1', factor: 2 / 3, quarts: null });
     expect(post.request.headers.get('Prefer')).toContain('merge-duplicates');
     post.flush(null);
-    await saved;
+    expect(await saved).toBe(true);
 
     const cleared = memory.remember('test-chili', 1);
     await tick();
@@ -88,5 +88,13 @@ describe('ScaleMemory', () => {
     del.flush(null);
     await cleared;
     http.verify();
+  });
+
+  it('answers false instead of throwing when a save fails', async () => {
+    const { memory, http } = setup();
+    const saved = memory.remember('test-chili', 2);
+    await tick();
+    http.expectOne(() => true).flush('offline', { status: 0, statusText: 'Unknown Error' });
+    expect(await saved).toBe(false);
   });
 });

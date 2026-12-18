@@ -59,31 +59,36 @@ export class ScaleMemory {
     }
   }
 
-  /** Saves the size for this person; 1x clears it. Does nothing when signed out. */
-  async remember(slug: string, choice: ScaleChoice): Promise<void> {
-    if (!this.auth.session()) return;
-    const headers = await this.auth.headers();
-    const [recipe] = await firstValueFrom(
-      this.http.get<{ id: string }[]>(
-        this.url(`recipes?select=id&slug=eq.${encodeURIComponent(slug)}&limit=1`),
-        { headers },
-      ),
-    );
-    if (!recipe) return;
-    const columns = scaleColumns(choice);
-    if (!columns) {
-      await firstValueFrom(
-        this.http.delete(this.url(`recipe_scales?recipe_id=eq.${recipe.id}`), { headers }),
+  /**
+   * Saves the size for this person; 1x clears it. Best-effort, like `recall`: it never
+   * throws, and answers whether the size was saved (false when signed out, offline or the
+   * recipe is gone), so a caller can fire it and move on.
+   */
+  async remember(slug: string, choice: ScaleChoice): Promise<boolean> {
+    if (!this.auth.session()) return false;
+    try {
+      const headers = await this.auth.headers();
+      const [recipe] = await firstValueFrom(
+        this.http.get<{ id: string }[]>(
+          this.url(`recipes?select=id&slug=eq.${encodeURIComponent(slug)}&limit=1`),
+          { headers },
+        ),
       );
-      return;
+      if (!recipe) return false;
+      const columns = scaleColumns(choice);
+      await firstValueFrom(
+        columns
+          ? this.http.post(
+              this.url('recipe_scales?on_conflict=user_id,recipe_id'),
+              { recipe_id: recipe.id, ...columns, updated_at: new Date().toISOString() },
+              { headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' } },
+            )
+          : this.http.delete(this.url(`recipe_scales?recipe_id=eq.${recipe.id}`), { headers }),
+      );
+      return true;
+    } catch {
+      return false;
     }
-    await firstValueFrom(
-      this.http.post(
-        this.url('recipe_scales?on_conflict=user_id,recipe_id'),
-        { recipe_id: recipe.id, ...columns, updated_at: new Date().toISOString() },
-        { headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' } },
-      ),
-    );
   }
 
   private url(path: string): string {
