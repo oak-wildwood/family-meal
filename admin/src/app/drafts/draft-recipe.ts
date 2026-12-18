@@ -16,6 +16,8 @@ export function draftToRecipe(draft: Draft, slug: string, supabaseUrl: string): 
     ...(text(line.unit) && { unit: text(line.unit) }),
     item: text(line.item),
     ...(text(line.group) && { group: text(line.group) }),
+    ...(line.key && { key: line.key }),
+    ...(line.scale && line.scale !== 'linear' && { scale: line.scale }),
   }));
   const steps = c.steps.map((step): Step => ({
     text: text(step.text),
@@ -37,5 +39,6 @@ export function draftToRecipe(draft: Draft, slug: string, supabaseUrl: string): 
     ...(c.imagePath && { image: photoUrl(supabaseUrl, c.imagePath) }),
     ...(draft.basedOn && { basedOn: draft.basedOn }),
     ...(c.notes.length > 0 && { notes: c.notes }),
+    ...(c.vessel && { vessel: c.vessel }),
   };
 }

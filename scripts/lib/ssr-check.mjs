@@ -201,6 +201,11 @@ async function checkRecipe(server, slug, row, db) {
     steps.length > 0 && steps.every((s) => s['@type'] === 'HowToStep' && s.text),
     'steps missing, or one is not a HowToStep',
   );
+  // Scaling amounts ({butter}, {~1 cup}) are filled in before the page is sent.
+  const braces = steps.find((s) =>
+    /\{(~?\s*\d|[a-z][a-z0-9-]*(\s*\*[^{}]*)?\})/.test(s.text ?? ''),
+  );
+  check(!braces, `a step still has a scaling amount in braces: ${braces?.text}`);
   if (row) {
     check(ld.name === row.name, 'name differs from the database');
     check(

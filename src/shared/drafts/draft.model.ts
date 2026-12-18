@@ -1,3 +1,5 @@
+import type { ScaleRule, Vessel } from '../recipes/recipe.model';
+
 /**
  * A private recipe draft (#61): what an import creates and the review screen edits.
  * These are the shapes the import screens in admin/src/app/import/ bind to; the database
@@ -17,6 +19,10 @@ export interface DraftIngredient {
   item: string;
   /** Optional heading the line sits under ("For the dressing"). */
   group?: string;
+  /** Names the line for amounts in steps (`{butter}`); see Ingredient.key. */
+  key?: string;
+  /** How the line scales; linear when omitted. See Ingredient.scale. */
+  scale?: ScaleRule;
   /** The line exactly as imported, for reference when the split looks wrong. */
   original: string;
   /** The standard ingredient name for the pantry ("brown lentils"), or null when none was found. */
@@ -54,6 +60,8 @@ export interface DraftContent {
   /** Object path in the `recipe-photos` bucket. The photo is optional. */
   imagePath: string | null;
   notes: string[];
+  /** The pan or pot it's made in, when scaling should say something about it. */
+  vessel?: Vessel | null;
 }
 
 /** The imported text, kept unchanged so a rewrite can be told from a copy. */

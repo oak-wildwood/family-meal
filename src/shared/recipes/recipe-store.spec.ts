@@ -87,6 +87,43 @@ describe('toRecipe', () => {
     });
   });
 
+  it('reads keys, scale rules and the vessel', () => {
+    const recipe = toRecipe(
+      {
+        ...ROW,
+        vessel: { kind: 'pressure-cooker', quarts: 6 },
+        recipe_ingredients: [
+          {
+            position: 1,
+            qty: 1,
+            unit: 'cup',
+            item: 'broth',
+            group_name: null,
+            key: 'broth',
+            scale: null,
+            scale_min: '0.75',
+          },
+          {
+            position: 2,
+            qty: 1,
+            unit: null,
+            item: 'bay leaf',
+            group_name: null,
+            key: null,
+            scale: 'whole',
+            scale_min: null,
+          },
+        ],
+      },
+      SUPABASE,
+    );
+    expect(recipe.vessel).toEqual({ kind: 'pressure-cooker', quarts: 6 });
+    expect(recipe.ingredients).toEqual([
+      { qty: 1, unit: 'cup', item: 'broth', key: 'broth', scale: { min: 0.75 } },
+      { qty: 1, item: 'bay leaf', scale: 'whole' },
+    ]);
+  });
+
   it('reads a numeric qty sent as a string', () => {
     const row = { ...ROW, recipe_ingredients: [{ ...ROW.recipe_ingredients[1], qty: '0.25' }] };
     expect(toRecipe(row, SUPABASE).ingredients[0].qty).toBe(0.25);
