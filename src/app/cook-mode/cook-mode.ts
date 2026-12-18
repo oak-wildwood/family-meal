@@ -13,9 +13,8 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatClock, groupIngredients } from '@shared/recipes/display';
-import { formatQuantity } from '@shared/recipes/recipe-json-ld';
 import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
-import { stepText } from '@shared/recipes/scaling/scale-recipe';
+import { parseScale, scaleRecipe } from '@shared/recipes/scaling/scale-recipe';
 import * as T from './cook-timers';
 import { stepIngredients } from './step-ingredients';
 
@@ -59,11 +58,18 @@ export class CookMode {
       this.recipe().steps.map((step, i) => ({ ...step, text: this.texts()[i] })),
     ),
   );
+  /**
+   * The size to cook, from the link (`?scale=2/3`, `?scale=3qt`), as the recipe page's
+   * Start cooking passes it. Absent means the recipe as written.
+   */
+  readonly scale = input<string>();
+  private readonly scaled = computed(() => scaleRecipe(this.recipe(), parseScale(this.scale())));
+  /** Each line at that size, by the line it scales. */
+  private readonly lines = computed(
+    () => new Map(this.scaled().ingredients.map((s) => [s.line, s] as const)),
+  );
   /** Each step's text with its amounts filled in. */
-  private readonly texts = computed(() => {
-    const { steps, ingredients } = this.recipe();
-    return steps.map((step) => stepText(step, ingredients));
-  });
+  private readonly texts = computed(() => this.scaled().steps.map((s) => s.text));
   protected readonly currentText = computed(() => this.texts()[this.index()]);
   protected readonly uses = computed(() => {
     const lines = this.perStep()[this.index()];
@@ -122,8 +128,11 @@ export class CookMode {
 
   /** "1 1/2 cups", "2", "pinch", or null for a line with no amount. */
   protected amount(i: Ingredient): string | null {
-    if (i.qty === undefined) return i.unit ?? null;
-    return formatQuantity(i.qty) + (i.unit ? ' ' + i.unit : '');
+    return this.lines().get(i)?.amount ?? null;
+  }
+
+  protected item(i: Ingredient): string {
+    return this.lines().get(i)?.item ?? i.item;
   }
 
   protected go(i: number): void {

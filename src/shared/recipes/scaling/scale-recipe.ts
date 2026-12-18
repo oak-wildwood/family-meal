@@ -9,7 +9,7 @@ import { formatIngredient, formatQuantity } from '../format';
 import { Ingredient, Recipe, ScaleRule, Step } from '../recipe.model';
 import { isEggLine, ScaledEggs, scaleEggs } from './eggs';
 import { formatMeasured, measure, plural, singular } from './measure';
-import { parseStep, StepToken } from './step-tokens';
+import { parseQuantity, parseStep, StepToken } from './step-tokens';
 import { panNote, potNote, POT_SIZES } from './vessels';
 
 /** The sizes offered for every recipe. */
@@ -35,6 +35,12 @@ export interface ScaledIngredient {
   line: Ingredient;
   /** The line to show: "1/4 cup + 2 tablespoons brown sugar, packed". */
   text: string;
+  /**
+   * `text` split the way the page sets it, the amount in bold: "1/4 cup + 2 tablespoons"
+   * and "brown sugar, packed". No amount for "Salt, to taste".
+   */
+  amount?: string;
+  item: string;
   /** False at 1x and for lines that don't scale. */
   changed: boolean;
   /** Why it isn't the plain product: "rounded from 1 1/3", "about 1 1/3 large eggs". */
@@ -61,6 +67,25 @@ export interface ScaledRecipe {
   steps: ScaledStep[];
   /** Short notes to show once above the steps; empty at 1x. */
   notes: string[];
+}
+
+/**
+ * A scale as a link carries it (`?scale=`): "2/3", "2", or "3qt" for a pot size. Anything
+ * else, and 1, mean the recipe as written.
+ */
+export function parseScale(text: string | null | undefined): ScaleChoice {
+  const s = (text ?? '').trim().toLowerCase();
+  const pot = s.match(/^(\d+(?:\.\d+)?)\s*qt$/);
+  if (pot) return { quarts: Number(pot[1]) };
+  const n = parseQuantity(s.replace(/(\d)-(\d)/, '$1 $2'));
+  return n !== undefined && n > 0 && n <= 12 ? n : 1;
+}
+
+/** The other way: 2/3 → "2/3", { quarts: 3 } → "3qt", 1 → "". */
+export function scaleParam(choice: ScaleChoice): string {
+  if (typeof choice === 'object' && 'quarts' in choice) return `${choice.quarts}qt`;
+  const f = typeof choice === 'number' ? choice : choice.factor;
+  return f === 1 ? '' : formatQuantity(f).replace(' ', '-');
 }
 
 /** The factor a choice means for this recipe. A pot size on a recipe with no pot means 1x. */
@@ -104,13 +129,22 @@ export function ruleOf(line: Ingredient): ScaleRule {
 
 export function scaleIngredient(line: Ingredient, factor: number): ScaledIngredient {
   if (factor === 1 || line.qty === undefined || ruleOf(line) === 'fixed') {
-    return { line, text: formatIngredient(line), changed: false };
+    const qty = line.qty === undefined ? undefined : formatQuantity(line.qty);
+    const amount = [qty, line.unit].filter(Boolean).join(' ') || undefined;
+    return {
+      line,
+      text: formatIngredient(line),
+      ...(amount && { amount }),
+      item: line.item,
+      changed: false,
+    };
   }
   const a = amountOf({ ...line, qty: line.qty }, 1, factor);
-  const text = a.eggs
-    ? a.eggs.text
-    : [a.amount, line.unit ? line.item : agreeItem(line.item, a.count)].filter(Boolean).join(' ');
-  return { line, text, changed: true, ...(a.note && { note: a.note }) };
+  const [amount, item] = a.eggs
+    ? [a.eggs.amount, a.eggs.item]
+    : [a.amount, line.unit ? line.item : agreeItem(line.item, a.count)];
+  const text = a.eggs ? a.eggs.text : `${amount} ${item}`;
+  return { line, text, amount, item, changed: true, ...(a.note && { note: a.note }) };
 }
 
 interface LineAmount {

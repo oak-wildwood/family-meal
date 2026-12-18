@@ -65,6 +65,45 @@ describe('RecipePage', () => {
     expect(el.querySelector('.timer-hint')!.textContent).toContain('2 min');
   });
 
+  describe('size', () => {
+    const scaledRecipe: Recipe = {
+      ...RECIPE,
+      ingredients: [
+        { key: 'tahini', qty: 0.75, unit: 'cup', item: 'tahini' },
+        ...RECIPE.ingredients.slice(3),
+      ],
+      steps: [{ text: 'Whisk {tahini} of tahini for 30 seconds.' }],
+    };
+
+    it('shows the recipe as written at 1x, with no marks or notes', async () => {
+      fixture.componentRef.setInput('recipe', scaledRecipe);
+      await fixture.whenStable();
+      expect(el.querySelector('.step-text')!.textContent).toContain(
+        'Whisk 3/4 cup of tahini for 30 seconds.',
+      );
+      expect(el.querySelector('.scaled')).toBeNull();
+      expect(el.querySelector('.scale-notes')).toBeNull();
+    });
+
+    it('scales lines, step amounts and servings, marks what changed and passes it to cook mode', async () => {
+      fixture.componentRef.setInput('recipe', scaledRecipe);
+      fixture.componentRef.setInput('size', 2 / 3);
+      await fixture.whenStable();
+      expect(el.querySelector('.serves')!.textContent!.trim()).toBe('2 1/2');
+      expect([...el.querySelectorAll('.scaled')].map((s) => s.textContent!.trim())).toEqual([
+        '1/2 cup',
+        '1/2 cup',
+      ]);
+      expect(el.querySelector('.step-text')!.textContent).toContain(
+        'Whisk 1/2 cup of tahini for 30 seconds.',
+      );
+      expect(el.querySelector('.scale-notes')!.textContent).toContain('Taste and adjust');
+      expect(el.querySelector('a.start')!.getAttribute('href')).toBe(
+        '/recipes/test-salad/cook?scale=2%2F3',
+      );
+    });
+  });
+
   describe('Share', () => {
     const shareButton = () => el.querySelector<HTMLButtonElement>('button.share')!;
     const settle = async () => {

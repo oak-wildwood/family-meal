@@ -1,6 +1,6 @@
 import { storyRouter } from '../../../storybook/router';
 import { applicationConfig, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { grainBowl, lentilSoup, toast } from '../../../storybook/fixtures';
+import { grainBowl, lentilSoup, lentilSoupLinked, toast } from '../../../storybook/fixtures';
 import { RecipePage } from './recipe-page';
 
 const meta: Meta<RecipePage> = {
@@ -16,6 +16,12 @@ export const Default: Story = { args: { recipe: lentilSoup } };
 
 /** Ingredient groups ("For the dressing"), step titles and a long name that wraps. */
 export const GroupsAndStepTitles: Story = { args: { recipe: grainBowl } };
+
+/** Made at 2/3: scaled lines and step amounts are marked, and one note sits above the steps. */
+export const ScaledTwoThirds: Story = { args: { recipe: lentilSoupLinked, size: 2 / 3 } };
+
+/** Doubled. */
+export const ScaledDouble: Story = { args: { recipe: lentilSoupLinked, size: 2 } };
 
 /** No category, tags, notes or source. */
 export const Minimal: Story = { args: { recipe: toast } };
