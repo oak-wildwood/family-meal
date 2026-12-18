@@ -31,7 +31,8 @@ export function linkedContent(content: DraftContent): DraftContent {
   };
 }
 
-function asLines(content: DraftContent): Ingredient[] {
+/** A draft's lines as recipe ingredients, for the linker and the scaler. */
+export function asLines(content: DraftContent): Ingredient[] {
   return content.ingredients.map((l) => ({
     ...(l.qty != null && { qty: l.qty }),
     ...(l.unit && { unit: l.unit }),

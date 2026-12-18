@@ -179,8 +179,10 @@ function namedLine(
   return best?.line;
 }
 
+// The vessel word comes right after the unit, with at most two size or kind words between,
+// so "2 cups water to the pot" is still an amount.
 const VESSEL =
-  /^\s*(?:[a-z-]+\s+){0,2}(?:pot|pan|saucepan|skillet|dutch\s+oven|instant\s+pot|pressure\s+cooker|slow\s+cooker|cooker|dish|casserole|bowl|jar|container|mold|ramekins?)\b/i;
+  /^\s*(?:(?:large|small|medium|big|heavy|heavy-bottomed|deep|shallow|wide|round|square|oval|glass|cast-iron|nonstick|baking|oven-safe|dutch|instant|pressure|slow)\s+){0,2}(?:pot|pan|saucepan|skillet|dutch\s+oven|instant\s+pot|pressure\s+cooker|slow\s+cooker|cooker|dish|casserole|bowl|jar|container|mold|ramekins?)\b/i;
 
 const SKIP = new Set(['of', 'the', 'your', 'more', 'remaining', 'reserved', 'hot', 'warm', 'cold']);
 

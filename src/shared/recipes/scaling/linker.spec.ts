@@ -82,6 +82,14 @@ describe('linkRecipe', () => {
     expect(link(text).steps[0].text).toBe(text);
   });
 
+  it('still reads an amount followed by where it goes', () => {
+    expect(link('Pour 4 cups stock into the pot.').steps[0].text).toBe(
+      'Pour {stock} stock into the pot.',
+    );
+    expect(findMismatches(lines, [{ text: 'Add 6 cups to the pot.' }])).toEqual([]);
+    expect(findMismatches(lines, [{ text: 'Add 6 cups stock to the pot.' }])).toHaveLength(1);
+  });
+
   it('changes nothing on a second run', () => {
     const once = link('Melt 1 tablespoon of the butter.');
     const twice = linkRecipe(once);

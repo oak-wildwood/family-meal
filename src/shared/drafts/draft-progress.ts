@@ -8,6 +8,7 @@ import {
   SourceKind,
 } from './draft.model';
 import { findMismatches } from '../recipes/scaling/linker';
+import { asLines } from './draft-scaling';
 
 /**
  * How text is compared with the original: case, spacing and a trailing full stop
@@ -60,12 +61,7 @@ export function draftProgress(
   });
   const emptySteps = empty.filter((t) => t.kind === 'step').length;
 
-  const lines = content.ingredients.map((l) => ({
-    ...(l.qty != null && { qty: l.qty }),
-    ...(l.unit && { unit: l.unit }),
-    item: l.item,
-  }));
-  const mismatched = findMismatches(lines, content.steps).map((m) => ({
+  const mismatched = findMismatches(asLines(content), content.steps).map((m) => ({
     index: m.step,
     says: m.phrase,
     listed: m.listed ?? '',

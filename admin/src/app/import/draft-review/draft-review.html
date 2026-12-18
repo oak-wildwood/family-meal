@@ -437,7 +437,7 @@
         @if (copied && sameAsOriginal(step, step.original)) {
           <p class="hint">Same as the original. Fine to publish.</p>
         }
-        @for (m of mismatchesOf(i); track m.says) {
+        @for (m of mismatchesOf(i); track $index) {
           <p class="hint">Says {{ m.says }}; the list has {{ m.listed }}.</p>
         }
         @if (step.original) {

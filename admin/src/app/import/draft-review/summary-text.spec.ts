@@ -108,5 +108,13 @@ describe('summaryLines', () => {
       ],
     });
     expect(two[0].text).toBe('2 steps ask for more than the list');
+    const oneStep = summaryLines({
+      ...none,
+      mismatched: [
+        { index: 1, says: '2 cups', listed: '1 cup' },
+        { index: 1, says: '3 pounds', listed: '1 pound' },
+      ],
+    });
+    expect(oneStep[0].text).toBe('Step 2 asks for more than the list');
   });
 });

@@ -58,7 +58,6 @@ export const Ready: Story = {
   args: { draft: readyDraft, progress: readyProgress },
 };
 
-/** Not on a board: Add ingredient opens the sheet on a blank line. */
 /** A step asks for more than the list has: a reminder on the summary and under the step. */
 export const StepAmounts: Story = {
   name: 'Step asks for more than the list',
@@ -70,6 +69,7 @@ export const StepAmountsAtStep: Story = {
   args: { draft: amountsDraft, progress: amountsProgress, section: 'steps' },
 };
 
+/** Not on a board: Add ingredient opens the sheet on a blank line. */
 export const AddLine: Story = {
   name: 'Ingredients: add a line',
   args: { section: 'ingredients', editing: reviewDraft.content.ingredients.length },

@@ -43,7 +43,8 @@ export function summaryLines(progress: DraftProgress): SummaryLine[] {
     });
   }
 
-  const amounts = progress.mismatched.length;
+  // One step can ask for more than one line; count the steps.
+  const amounts = new Set(progress.mismatched.map((m) => m.index)).size;
   if (amounts) {
     lines.push({
       kind: 'amount',

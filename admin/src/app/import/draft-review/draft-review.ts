@@ -213,11 +213,12 @@ export class DraftReview {
     return pantryNameFor(line.item);
   }
 
-  /** Scrolls to what a summary line is about and puts the cursor there. */
   /** Amounts in step `i` that ask for more than the list has. */
   protected mismatchesOf(i: number) {
     return this.progress().mismatched.filter((m) => m.index === i);
   }
+
+  /** Scrolls to what a summary line is about and puts the cursor there. */
 
   protected jumpTo(kind: SummaryLine['kind']): void {
     const p = this.progress();
