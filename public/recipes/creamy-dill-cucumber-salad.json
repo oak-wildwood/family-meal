@@ -11,7 +11,7 @@
   "basedOn": "Claude",
   "ingredients": [
     { "qty": 2, "item": "English cucumbers" },
-    { "qty": 1, "unit": "teaspoon", "item": "kosher salt, divided" },
+    { "qty": 1, "unit": "teaspoon", "item": "kosher salt, divided", "key": "salt" },
     { "qty": 0.333, "unit": "cup", "item": "sour cream" },
     { "qty": 2, "unit": "tablespoons", "item": "mayo" },
     { "qty": 1.5, "unit": "tablespoons", "item": "fresh lemon juice" },
@@ -22,7 +22,7 @@
     { "qty": 1, "unit": "teaspoon", "item": "white wine vinegar (optional, for brightness)" }
   ],
   "steps": [
-    { "title": "Slice and salt the cucumbers", "text": "Halve the English cucumbers lengthwise and slice thinly, about 1/8 inch, on a mandoline if you have one. Toss with 1 teaspoon kosher salt in a colander set over a bowl and let sit to draw out excess water." },
+    { "title": "Slice and salt the cucumbers", "text": "Halve the English cucumbers lengthwise and slice thinly, about 1/8 inch, on a mandoline if you have one. Toss with {salt} kosher salt in a colander set over a bowl and let sit to draw out excess water." },
     { "title": "Make the dressing", "text": "While the cucumbers drain, whisk together the sour cream, mayo, lemon juice, garlic and black pepper in a large bowl until smooth. Add the white wine vinegar if using." },
     { "title": "Drain and dry the cucumbers", "text": "Press the cucumbers gently to release more liquid, then pat dry with a clean towel or paper towels. This keeps the salad from getting watery." },
     { "title": "Combine", "text": "Add the cucumbers, dill, and red onion or shallot to the dressing. Toss gently to coat." },
