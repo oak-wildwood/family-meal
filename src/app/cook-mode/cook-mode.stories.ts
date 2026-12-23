@@ -76,6 +76,8 @@ export const TimerRunning: Story = {
   },
   // The clock moves, so a snapshot would differ on every run.
   parameters: { chromatic: { disableSnapshot: true } },
+  // Timers outlive the page, so start without the last run's.
+  beforeEach: () => localStorage.clear(),
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Start' }));
   },

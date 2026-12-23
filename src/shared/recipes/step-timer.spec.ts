@@ -7,6 +7,10 @@ describe('stepTimerMinutes', () => {
     expect(stepTimerMinutes({ text: 'Simmer for 25 minutes.', timerMinutes: 20 })).toBe(20);
   });
 
+  it('takes a stored 0 as no timer', () => {
+    expect(stepTimerMinutes({ text: 'Simmer for 25 minutes.', timerMinutes: 0 })).toBe(0);
+  });
+
   it.each([
     ['Cook on high pressure for 4 minutes.', 4],
     ['Cook until soft, 6 to 8 minutes.', 8],
@@ -16,6 +20,7 @@ describe('stepTimerMinutes', () => {
     ['Cook for five minutes.', 5],
     ['Boil for 6 1/2 minutes.', 6.5],
     ['Braise for 1 hour and 15 minutes.', 75],
+    ['Braise for 1 hour and fifteen minutes.', 75],
     ['Braise for 1½ hours.', 90],
     ['Bake for 45 minutes to 1 hour.', 60],
     ['Chill for 2 to 3 hours.', 180],

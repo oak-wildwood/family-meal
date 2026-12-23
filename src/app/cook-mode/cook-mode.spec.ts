@@ -39,6 +39,7 @@ describe('CookMode', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
+    localStorage.clear();
     // jsdom has <dialog> but not showModal/close; browsers do.
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
       this.open = true;
@@ -135,6 +136,33 @@ describe('CookMode', () => {
     await settle();
     expect(el.querySelector('.timer')).toBeNull();
     expect(el.querySelector('.other')!.textContent).toContain('3:00');
+  });
+
+  it('keeps timers when you leave cook mode and come back', async () => {
+    const reopen = async () => {
+      fixture.destroy();
+      vi.advanceTimersByTime(30_000);
+      fixture = TestBed.createComponent(CookMode);
+      fixture.componentRef.setInput('recipe', RECIPE);
+      el = fixture.nativeElement;
+      await settle();
+      await settle();
+    };
+    button('Next').click();
+    await settle();
+    button('Start').click();
+    await settle();
+
+    await reopen();
+    expect(el.querySelector('.other')!.textContent).toContain('1:30');
+    vi.advanceTimersByTime(30_000);
+    await settle();
+    expect(el.querySelector('.other')!.textContent).toContain('1:00');
+
+    // One that ends while away says so on the way back in.
+    vi.advanceTimersByTime(40_000);
+    await reopen();
+    expect(el.querySelector('.other')!.textContent).toContain("Time's up");
   });
 
   it('pauses and resumes', async () => {

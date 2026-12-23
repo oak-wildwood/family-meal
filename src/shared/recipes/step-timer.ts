@@ -33,7 +33,7 @@ const MORE = String.raw`(?:(?:more|additional|full)\s+)?`;
 /** "8 minutes", "6 to 8 minutes" (the upper end), "1 hour and 15 minutes", "10-minute". */
 const TIME = new RegExp(
   String.raw`(?<![\w./])(?:(?:${AMOUNT})\s*(?:-|–|—|to|or)\s*)?(${AMOUNT})[\s-]*${MORE}` +
-    String.raw`(?:(${HOURS})(?:\s*(?:and\s+)?(\d+)[\s-]*${MINUTES})?|${MINUTES})`,
+    String.raw`(?:(${HOURS})(?:\s*(?:and\s+)?(${AMOUNT})[\s-]*${MINUTES})?|${MINUTES})`,
   'gi',
 );
 const HALF_HOUR = /\bhalf(?:\s+an|\s+a|-an|-a)?[\s-]+hour\b/gi;
@@ -43,9 +43,12 @@ const AN_HOUR = /(?<!\bhalf\s)\ban\s+hour(\s+and\s+a\s+half)?\b/gi;
 const NOT_BEFORE = /\b(?:every|up to|within|last|final|first)\s+(?:the\s+)?$/i;
 const NOT_AFTER = /^\s*(?:before|ahead|ago|earlier|in advance|per (?:pound|lb))\b/i;
 
-/** Minutes to offer a timer for, or undefined when the step names no time. */
+/**
+ * Minutes to offer a timer for, or undefined when the step names no time. A stored 0 means
+ * no timer, for a step whose words name a time that isn't a wait.
+ */
 export function stepTimerMinutes(step: Step): number | undefined {
-  return step.timerMinutes || minutesInText(step.text);
+  return step.timerMinutes ?? minutesInText(step.text);
 }
 
 /**
@@ -61,10 +64,14 @@ function minutesInText(text: string): number | undefined {
     if (minutes > 0) found.push(minutes);
   };
   for (const m of text.matchAll(TIME)) {
-    const amount = WORDS[m[1].toLowerCase()] ?? parseQuantity(m[1]) ?? 0;
-    add(m, m[2] ? Math.round(amount * 60) + Number(m[3] ?? 0) : amount);
+    const amount = readAmount(m[1]);
+    add(m, m[2] ? Math.round(amount * 60) + (m[3] ? readAmount(m[3]) : 0) : amount);
   }
   for (const m of text.matchAll(HALF_HOUR)) add(m, 30);
   for (const m of text.matchAll(AN_HOUR)) add(m, m[1] ? 90 : 60);
   return found.length ? Math.max(...found) : undefined;
+}
+
+function readAmount(text: string): number {
+  return WORDS[text.toLowerCase()] ?? parseQuantity(text) ?? 0;
 }
