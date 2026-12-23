@@ -48,8 +48,9 @@ interface Card {
 /**
  * The meal queue (design screen 1): "In the fridge", the dinners still to cook in order, and the
  * ones cooked this plan, crossed off. A recipe's name opens its page, and each queued card has
- * an options button for its menu; a go-to has no page, so its name opens the menu too. Reorder by the drag handle, or with Move up / Move down in
- * the card's menu for one hand. A member gets the same list without the planning controls.
+ * an options button for its menu; a go-to has no page, so its name opens the menu too. Reorder
+ * by the drag handle, or with Move up / Move down in the card's menu for one hand. A member gets
+ * the same list without the planning controls.
  */
 @Component({
   selector: 'app-meal-queue',
