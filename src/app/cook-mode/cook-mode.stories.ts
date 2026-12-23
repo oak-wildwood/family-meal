@@ -62,3 +62,21 @@ export const TappedForward: Story = {
     });
   },
 };
+
+/** A timer counting down, read from the time in the step's own words. */
+export const TimerRunning: Story = {
+  args: {
+    recipe: {
+      ...toast,
+      steps: [
+        { title: 'Start the rice', text: 'Seal and cook on high pressure for 1 1/2 hours.' },
+        ...toast.steps,
+      ],
+    },
+  },
+  // The clock moves, so a snapshot would differ on every run.
+  parameters: { chromatic: { disableSnapshot: true } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Start' }));
+  },
+};

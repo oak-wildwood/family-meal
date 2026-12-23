@@ -120,6 +120,21 @@ describe('CookMode', () => {
     expect(el.querySelector('.other')!.textContent).toContain("Time's up");
   });
 
+  it('offers a timer from the time in the step text when none is stored', async () => {
+    fixture.componentRef.setInput('recipe', {
+      ...RECIPE,
+      steps: [{ text: 'Cook on high pressure for 4 minutes.' }, { text: 'Serve.' }],
+    });
+    await settle();
+    expect(el.querySelector('.timer-time')!.textContent).toBe('4:00');
+    button('Start').click();
+    button('Next').click();
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    expect(el.querySelector('.timer')).toBeNull();
+    expect(el.querySelector('.other')!.textContent).toContain('3:00');
+  });
+
   it('pauses and resumes', async () => {
     button('Next').click();
     await settle();

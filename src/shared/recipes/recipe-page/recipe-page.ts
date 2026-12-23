@@ -17,6 +17,7 @@ import { SITE_ORIGIN } from '../../site-origin';
 import { formatMinutes, groupLines, sourceHost, tagLabel } from '../display';
 import { formatQuantity, isUrl } from '../recipe-json-ld';
 import { Recipe } from '../recipe.model';
+import { stepTimerMinutes } from '../step-timer';
 import { asChoice, ScaleChoice, scaleParam, scaleRecipe } from '../scaling/scale-recipe';
 
 /**
@@ -122,6 +123,7 @@ export class RecipePage {
   // The template splits each line the way formatIngredient orders it (quantity,
   // unit, item) so the quantity can be bold; the JSON-LD still uses formatIngredient.
   protected readonly formatMinutes = formatMinutes;
+  protected readonly stepTimerMinutes = stepTimerMinutes;
   protected readonly tagLabel = tagLabel;
   protected readonly sourceHost = sourceHost;
   protected readonly isUrl = isUrl;

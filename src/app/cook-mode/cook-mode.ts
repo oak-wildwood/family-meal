@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { formatClock, groupIngredients } from '@shared/recipes/display';
 import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
 import { parseScale, scaleRecipe } from '@shared/recipes/scaling/scale-recipe';
+import { stepTimerMinutes } from '@shared/recipes/step-timer';
 import * as T from './cook-timers';
 import { stepIngredients } from './step-ingredients';
 
@@ -85,9 +86,12 @@ export class CookMode {
   protected readonly atFirst = computed(() => this.index() === 0);
   protected readonly atLast = computed(() => this.index() === this.count() - 1);
 
+  /** Minutes on each step's timer; undefined for a step with no time. */
+  private readonly minutes = computed(() => this.recipe().steps.map(stepTimerMinutes));
+
   /** The current step's timer, or null when the step has none. */
   protected readonly timer = computed(() => {
-    const minutes = this.step().timerMinutes;
+    const minutes = this.minutes()[this.index()];
     return minutes ? this.timerView(this.index(), minutes) : null;
   });
 
@@ -96,7 +100,7 @@ export class CookMode {
     Object.entries(this.timers())
       .map(([k, t]) => ({ step: Number(k), state: t }))
       .filter(({ step, state }) => step !== this.index() && state.status !== 'paused')
-      .map(({ step }) => this.timerView(step, this.recipe().steps[step].timerMinutes ?? 0)),
+      .map(({ step }) => this.timerView(step, this.minutes()[step] ?? 0)),
   );
 
   private interval?: ReturnType<typeof setInterval>;
@@ -154,7 +158,7 @@ export class CookMode {
 
   protected toggleTimer(): void {
     const step = this.index();
-    const minutes = this.step().timerMinutes;
+    const minutes = this.minutes()[step];
     if (!minutes) return;
     this.unlockAudio();
     const now = Date.now();

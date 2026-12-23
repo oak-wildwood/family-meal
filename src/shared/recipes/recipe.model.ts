@@ -39,7 +39,10 @@ export interface Step {
   text: string;
   /** Short label shown on the page; emitted as the HowToStep `name` when present. */
   title?: string;
-  /** Lets the page offer a timer for this step. Not in JSON-LD. */
+  /**
+   * The step's timer, when the recipe sets one. Read it through `stepTimerMinutes`, which
+   * falls back to the time in the text. Not in JSON-LD.
+   */
   timerMinutes?: number;
 }
 
