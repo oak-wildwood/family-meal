@@ -18,7 +18,19 @@ const INGREDIENTS = /^(ingredients?|you(?:'|’)ll need|what you need)\s*:?$/i;
 const STEPS = /^(steps?|method|directions?|instructions?|preparation|how to make it)\s*:?$/i;
 const NOTES = /^(notes?|tips?)\s*:?$/i;
 const SERVES = /^(?:serves|servings|yield|makes)\s*:?\s*(\d+)/i;
-const TIME = /^(prep(?:aration)?|cook(?:ing)?|total)(?:\s+time)?\s*:?\s*(.+)$/i;
+const TIME = /^(prep(?:aration)?|cook(?:ing)?|total)(\s+time\s*:?|\s*:)?\s*(.+)$/i;
+/**
+ * A time and nothing else ("about 1 hr 15 min"). A label with no "time" or colon needs
+ * one, so "Cook 5 minutes longer for a thicker sauce" isn't read as the cook time.
+ */
+const ONLY_TIME =
+  /^(?:(?:about|around|roughly|and|to|hours?|hrs?|h|minutes?|mins?|m)(?![a-z])|[\d\s.~–-])+$/i;
+/**
+ * What parts the facts on a line that holds several: "Prep: 15 min | Cook: 10 min |
+ * Servings: 2. A quick soup." Not the period in "1 hr. 15 min".
+ */
+const FACT_BREAK =
+  /\.?\s*[|·•;]\s*|\.\s+(?!(?<=hrs?\.\s+)\d+\s*m)|,\s+(?=(?:prep|cook|total|serves|servings|yield|makes)\b)|$/gi;
 /** "12 servings", or "12" with "servings" on the next line, as a Claude card shows it. */
 const COUNT_SERVINGS = /^(\d+)\s*(?:servings?|portions?)$/i;
 const SERVINGS_WORD = /^(?:servings?|portions?)$/i;
@@ -79,7 +91,33 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
     }
     pendingTimer = 0;
   };
-  for (const [i, line] of lines.entries()) {
+  /** Reads one fact ("Prep: 15 min", "Servings: 2"). The first of each kind wins. */
+  const readFact = (text: string): boolean => {
+    const serves = text.match(SERVES) ?? text.match(COUNT_SERVINGS);
+    if (serves) {
+      servings ??= Number(serves[1]);
+      return true;
+    }
+    const time = text.match(TIME);
+    if (!time || (!time[2] && !ONLY_TIME.test(time[3]))) return false;
+    const minutes = readMinutes(time[3]);
+    if (minutes == null) return false;
+    const label = time[1].toLowerCase();
+    const key = label.startsWith('prep') ? 'prep' : label.startsWith('cook') ? 'cook' : 'total';
+    times[key] ??= minutes;
+    return true;
+  };
+  /** Reads the facts a line starts with, and returns the text after them. */
+  const readFacts = (line: string): string => {
+    let start = 0;
+    for (const gap of line.matchAll(FACT_BREAK)) {
+      if (!readFact(line.slice(start, gap.index))) break;
+      start = gap.index + gap[0].length;
+    }
+    return line.slice(start);
+  };
+  for (const [i, source] of lines.entries()) {
+    let line = source;
     addTimer();
     if (!line) continue;
     if (END.test(line)) break;
@@ -106,31 +144,14 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
     }
 
     if (section !== 'steps') {
-      const serves = line.match(SERVES) ?? line.match(COUNT_SERVINGS);
-      if (serves) {
-        servings = Number(serves[1]);
-        continue;
-      }
+      line = readFacts(line);
+      if (!line) continue;
       if (/^\d+$/.test(line) && SERVINGS_WORD.test(nextLine(lines, i))) {
-        servings = Number(line);
+        servings ??= Number(line);
         continue;
       }
       if (SERVINGS_WORD.test(line) && servings != null) continue;
     }
-    const time = line.match(TIME);
-    if (time && section !== 'steps') {
-      const minutes = readMinutes(time[2]);
-      if (minutes != null) {
-        const key = time[1].toLowerCase().startsWith('prep')
-          ? 'prep'
-          : time[1].toLowerCase().startsWith('cook')
-            ? 'cook'
-            : 'total';
-        times[key] = minutes;
-        continue;
-      }
-    }
-
     if (section === 'intro') {
       if (!name) name = line.replace(/^#+\s*/, '');
       else if (line !== name && !DOMAIN.test(line) && !/^\d+$/.test(line)) intro.push(line);
