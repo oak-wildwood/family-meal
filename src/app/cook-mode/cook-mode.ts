@@ -12,11 +12,13 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { formatClock, groupIngredients } from '@shared/recipes/display';
+import { formatClock, formatMinutes, groupIngredients } from '@shared/recipes/display';
 import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
 import { parseScale, scaleRecipe } from '@shared/recipes/scaling/scale-recipe';
+import { stepTimerMinutes } from '@shared/recipes/step-timer';
 import * as T from './cook-timers';
 import { stepIngredients } from './step-ingredients';
+import { recallTimers, rememberTimers } from './timer-memory';
 
 /**
  * One step at a time, big enough to read from the counter. Everything here is
@@ -25,6 +27,7 @@ import { stepIngredients } from './step-ingredients';
  *
  * Timers belong to their step and keep running when you move on, since "roast
  * 25 minutes" usually overlaps the next steps. A strip shows timers on other steps.
+ * They also survive leaving cook mode or a reload (see timer-memory).
  *
  * Each step lists the ingredients it uses, with amounts, matched from the step text
  * (see stepIngredients). The full list opens as a sheet over the current step, so
@@ -36,7 +39,7 @@ import { stepIngredients } from './step-ingredients';
   templateUrl: './cook-mode.html',
   styleUrl: './cook-mode.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown)': 'onKey($event)' },
+  host: { '(document:keydown)': 'onKey($event)', '(document:click)': 'onAnyTap()' },
 })
 export class CookMode {
   private readonly document = inject(DOCUMENT);
@@ -85,9 +88,12 @@ export class CookMode {
   protected readonly atFirst = computed(() => this.index() === 0);
   protected readonly atLast = computed(() => this.index() === this.count() - 1);
 
+  /** Minutes on each step's timer; undefined for a step with no time. */
+  private readonly minutes = computed(() => this.recipe().steps.map(stepTimerMinutes));
+
   /** The current step's timer, or null when the step has none. */
   protected readonly timer = computed(() => {
-    const minutes = this.step().timerMinutes;
+    const minutes = this.minutes()[this.index()];
     return minutes ? this.timerView(this.index(), minutes) : null;
   });
 
@@ -96,7 +102,7 @@ export class CookMode {
     Object.entries(this.timers())
       .map(([k, t]) => ({ step: Number(k), state: t }))
       .filter(({ step, state }) => step !== this.index() && state.status !== 'paused')
-      .map(({ step }) => this.timerView(step, this.recipe().steps[step].timerMinutes ?? 0)),
+      .map(({ step }) => this.timerView(step, this.minutes()[step] ?? 0)),
   );
 
   private interval?: ReturnType<typeof setInterval>;
@@ -108,6 +114,7 @@ export class CookMode {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => (this.destroyed = true));
     afterNextRender(() => {
+      this.restoreTimers();
       void this.requestWakeLock();
       const onVisible = () => {
         // The browser drops the lock when the page is hidden; take it back.
@@ -154,21 +161,21 @@ export class CookMode {
 
   protected toggleTimer(): void {
     const step = this.index();
-    const minutes = this.step().timerMinutes;
+    const minutes = this.minutes()[step];
     if (!minutes) return;
     this.unlockAudio();
     const now = Date.now();
     this.now.set(now);
     if (this.timers()[step]?.status === 'running') {
-      this.timers.update((t) => T.pause(t, step, now));
+      this.setTimers(T.pause(this.timers(), step, now));
     } else {
-      this.timers.update((t) => T.start(t, step, minutes * 60_000, now));
+      this.setTimers(T.start(this.timers(), step, minutes * 60_000, now));
     }
     this.syncTicking();
   }
 
   protected resetTimer(step = this.index()): void {
-    this.timers.update((t) => T.reset(t, step));
+    this.setTimers(T.reset(this.timers(), step));
     this.syncTicking();
   }
 
@@ -199,15 +206,43 @@ export class CookMode {
     // Records don't type a missing key as undefined; a never-started step has no entry.
     const state = this.timers()[step] as T.TimerState | undefined;
     const full = minutes * 60_000;
+    const length = formatMinutes(minutes);
     const left = T.remainingMs(state, full, this.now());
     const status: T.TimerState['status'] | 'idle' = state?.status ?? 'idle';
     return {
       step,
       name: this.recipe().steps[step].title ?? `Step ${step + 1} timer`,
       status,
+      note: { idle: length, running: `of ${length}`, paused: `of ${length}`, done: "Time's up" }[
+        status
+      ],
       clock: formatClock(left),
       label: { idle: 'Start', running: 'Pause', paused: 'Resume', done: 'Restart' }[status],
     };
+  }
+
+  /** Every change to the timers goes through here, so the saved copy never falls behind. */
+  private setTimers(timers: T.Timers): void {
+    this.timers.set(timers);
+    rememberTimers(this.recipe().slug, timers, Date.now());
+  }
+
+  /** In the browser only: the server's page has no timers, and hydration must match it. */
+  private restoreTimers(): void {
+    const saved = Object.entries(recallTimers(this.recipe().slug, Date.now()));
+    // An edited recipe may no longer have a timer on that step.
+    const timers = Object.fromEntries(saved.filter(([step]) => this.minutes()[Number(step)]));
+    if (!Object.keys(timers).length) return;
+    this.timers.set(timers);
+    if (T.anyRunning(timers)) this.unlockAudio();
+    this.tick();
+  }
+
+  /** After a reload the chime stays blocked until a tap, and any tap will do. */
+  protected onAnyTap(): void {
+    if (!T.anyRunning(this.timers())) return;
+    this.unlockAudio();
+    if (this.audio?.state === 'suspended') void this.audio.resume();
   }
 
   private tick(): void {
@@ -215,7 +250,7 @@ export class CookMode {
     this.now.set(now);
     const { timers, finished } = T.settle(this.timers(), now);
     if (finished.length) {
-      this.timers.set(timers);
+      this.setTimers(timers);
       this.alert();
     }
     this.syncTicking();
@@ -232,7 +267,7 @@ export class CookMode {
     }
   }
 
-  /** iOS only plays Web Audio started from a tap, so create it on the Start tap. */
+  /** Browsers only play Web Audio after a tap, so this runs on the Start tap (and onAnyTap). */
   private unlockAudio(): void {
     if (this.audio || typeof AudioContext === 'undefined') return;
     this.audio = new AudioContext();

@@ -178,8 +178,8 @@
                   @for (p of stepParts()[$index]; track $index) {
                     <span [class.scaled]="p.changed">{{ p.text }}</span>
                   }
-                  @if (s.timerMinutes) {
-                    <span class="timer-hint">Timer · {{ formatMinutes(s.timerMinutes) }}</span>
+                  @if (stepTimerMinutes(s); as minutes) {
+                    <span class="timer-hint">Timer · {{ formatMinutes(minutes) }}</span>
                   }
                 </span>
               </div>

@@ -39,6 +39,7 @@ describe('CookMode', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
+    localStorage.clear();
     // jsdom has <dialog> but not showModal/close; browsers do.
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
       this.open = true;
@@ -110,6 +111,7 @@ describe('CookMode', () => {
     vi.advanceTimersByTime(30_000);
     await settle();
     expect(el.querySelector('.timer-time')!.textContent).toBe('1:30');
+    expect(el.querySelector('.timer-note')!.textContent).toBe('of 2 min');
 
     button('Next').click();
     await settle();
@@ -117,6 +119,49 @@ describe('CookMode', () => {
 
     vi.advanceTimersByTime(90_000);
     await settle();
+    expect(el.querySelector('.other')!.textContent).toContain("Time's up");
+  });
+
+  it('offers a timer from the time in the step text when none is stored', async () => {
+    fixture.componentRef.setInput('recipe', {
+      ...RECIPE,
+      steps: [{ text: 'Cook on high pressure for 4 minutes.' }, { text: 'Serve.' }],
+    });
+    await settle();
+    expect(el.querySelector('.timer-time')!.textContent).toBe('4:00');
+    expect(el.querySelector('.timer-note')!.textContent).toBe('4 min');
+    button('Start').click();
+    button('Next').click();
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    expect(el.querySelector('.timer')).toBeNull();
+    expect(el.querySelector('.other')!.textContent).toContain('3:00');
+  });
+
+  it('keeps timers when you leave cook mode and come back', async () => {
+    const reopen = async () => {
+      fixture.destroy();
+      vi.advanceTimersByTime(30_000);
+      fixture = TestBed.createComponent(CookMode);
+      fixture.componentRef.setInput('recipe', RECIPE);
+      el = fixture.nativeElement;
+      await settle();
+      await settle();
+    };
+    button('Next').click();
+    await settle();
+    button('Start').click();
+    await settle();
+
+    await reopen();
+    expect(el.querySelector('.other')!.textContent).toContain('1:30');
+    vi.advanceTimersByTime(30_000);
+    await settle();
+    expect(el.querySelector('.other')!.textContent).toContain('1:00');
+
+    // One that ends while away says so on the way back in.
+    vi.advanceTimersByTime(40_000);
+    await reopen();
     expect(el.querySelector('.other')!.textContent).toContain("Time's up");
   });
 
