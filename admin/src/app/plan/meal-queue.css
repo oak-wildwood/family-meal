@@ -126,8 +126,29 @@
   padding: 0;
   border: 0;
   background: none;
+  color: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
+}
+
+/* A name that opens its recipe: plain text color, with a quiet underline to say so. */
+.recipe-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.recipe-link:hover,
+.name-btn:hover .recipe-link {
+  text-decoration-color: currentColor;
+}
+
+.fridge .recipe-link {
+  /* Room for a thumb without moving the line. */
+  padding: 12px 0;
 }
 
 .name {
@@ -176,6 +197,28 @@
   padding: 0;
 }
 
+.more {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.more svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
 .cook {
   flex: none;
   width: 56px;
@@ -214,14 +257,29 @@
 .cooked-row {
   display: flex;
   align-items: center;
+  min-height: 44px;
+  padding-right: 4px;
+}
+
+.uncook {
+  flex: none;
+  display: flex;
+  align-items: center;
   gap: 12px;
-  width: 100%;
+  min-width: 44px;
   min-height: 44px;
   padding: 0 4px;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
+}
+
+.uncook.whole {
+  flex: 1;
+  /* Lines the name up with the ones beside a 44px tick. */
+  gap: 18px;
+  min-width: 0;
 }
 
 .tick {
@@ -244,8 +302,18 @@
 
 .cooked-name {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   text-decoration: line-through;
+}
+
+a.cooked-name {
+  padding: 10px 0;
+}
+
+a.cooked-name:hover {
+  color: var(--text);
 }
 
 .snack {
