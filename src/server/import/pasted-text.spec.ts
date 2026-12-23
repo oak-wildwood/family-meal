@@ -178,6 +178,71 @@ describe('parsePastedRecipe on a Claude card copied from its share sheet', () =>
   });
 });
 
+/** A Claude card with its times and servings on one line, then repeated in the notes. */
+const FACTS_CARD = `Test Pepper Rice
+Prep: 15 min | Cook: 1 hr 10 min | Total: 1 hr 25 min | Servings: 2. Invented peppers in a test sauce. No oven needed.
+
+INGREDIENTS
+• 1 cup test rice
+
+STEPS
+1. Start the rice: Simmer 1 cup test rice for 9 minutes.
+
+NOTES
+Prep time: 15 min. Cook time: 70 min. Total time: 85 min. Servings: 2. Rinse the rice first.`;
+
+describe('parsePastedRecipe on a Claude card with its times on one line', () => {
+  const intro = (line: string) =>
+    parsePastedRecipe(`Test Toast\n${line}\nIngredients\n1 slice test bread\nSteps\n1. Toast it.`);
+
+  it('reads every time, the servings and the description after them', () => {
+    expect(parsePastedRecipe(FACTS_CARD)).toEqual({
+      name: 'Test Pepper Rice',
+      description: 'Invented peppers in a test sauce. No oven needed.',
+      ingredients: ['1 cup test rice'],
+      steps: [{ title: 'Start the rice', text: 'Simmer the test rice for 9 minutes.' }],
+      servings: 2,
+      prepMinutes: 15,
+      cookMinutes: 70,
+      totalMinutes: 85,
+      category: null,
+    });
+  });
+
+  it('reads the times from the notes when the card has them only there', () => {
+    const card = FACTS_CARD.replace(/^Prep: .*Servings: 2\. /m, '');
+    expect(parsePastedRecipe(card)).toEqual(
+      expect.objectContaining({
+        servings: 2,
+        prepMinutes: 15,
+        cookMinutes: 70,
+        totalMinutes: 85,
+      }),
+    );
+  });
+
+  it('keeps the times at the top over different ones in the notes', () => {
+    const card = FACTS_CARD.replace('Cook time: 70 min', 'Cook time: 5 min');
+    expect(parsePastedRecipe(card)?.cookMinutes).toBe(70);
+  });
+
+  it('reads other separators, and "1 hr. 15 min" as one time', () => {
+    const facts = { servings: 4, prepMinutes: 10, cookMinutes: 75, totalMinutes: 85 };
+    for (const line of [
+      'Prep 10 min · Cook 1 hr. 15 min. · Serves 4',
+      'Prep 10 min, cook 1 hr 15 min, serves 4',
+      'Serves 4 • Prep time: 10 minutes • Cook time: 75 minutes',
+    ]) {
+      expect(intro(line)).toEqual(expect.objectContaining({ ...facts, description: null }));
+    }
+  });
+
+  it('takes no time from a sentence that starts with "Cook"', () => {
+    const line = 'Cook 5 minutes longer for a darker toast.';
+    expect(intro(line)).toEqual(expect.objectContaining({ cookMinutes: null, description: line }));
+  });
+});
+
 describe('parsePastedRecipe on a plain numbered recipe', () => {
   const recipe = (steps: string) =>
     parsePastedRecipe(`Test Toast\nIngredients\n1 slice test bread\nSteps\n${steps}`)?.steps;
