@@ -50,6 +50,38 @@ describe('MealQueue', () => {
     expect(texts(el, '.cooked-name')).toEqual(['Wonton soup', 'Black bean chili']);
   });
 
+  it('opens the recipe from its name in the queue, the fridge and the cooked list', async () => {
+    const { el } = await render();
+    const links = (sel: string) => [...el.querySelectorAll(sel)].map((a) => a.getAttribute('href'));
+    expect(links('.queue a')).toEqual([
+      '/recipes/sheet-pan-salmon',
+      '/recipes/spaghetti-with-meat-sauce',
+      '/recipes/chicken-fried-rice',
+    ]);
+    expect(links('.fridge a')).toEqual(['/recipes/black-bean-chili']);
+    expect(links('.cooked a')).toEqual(['/recipes/black-bean-chili']);
+  });
+
+  it('opens the menu from the options button, and from a go-to’s name', async () => {
+    const { el, fixture } = await render();
+    const dialog = el.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    dialog.close = () => dialog.removeAttribute('open');
+    el.querySelector<HTMLButtonElement>('[aria-label="Options for Sheet-pan salmon"]')!.click();
+    fixture.detectChanges();
+    expect(dialog.querySelector('h2')?.textContent).toBe('Sheet-pan salmon');
+    el.querySelector<HTMLButtonElement>('[data-meal-id="m3"] .name-btn')!.click();
+    fixture.detectChanges();
+    expect(dialog.querySelector('h2')?.textContent).toBe('Pizza night');
+    expect(dialog.querySelector('a')).toBeNull();
+  });
+
+  it('puts a cooked recipe back in the plan from its tick, not its name', async () => {
+    const { el, store } = await render();
+    el.querySelector<HTMLButtonElement>('[aria-label^="Black bean chili, cooked"]')!.click();
+    expect(store.kitchen().meals.find((m) => m.id === 'm5')?.cookedAt).toBeNull();
+  });
+
   it('marks a meal cooked with one tap, with an undo', async () => {
     const { el, fixture, store } = await render();
     el.querySelector<HTMLButtonElement>('[aria-label="Mark Sheet-pan salmon cooked"]')!.click();
@@ -84,6 +116,8 @@ describe('MealQueue', () => {
     const { el } = await render('member');
     expect(el.querySelector('.handle')).toBeNull();
     expect(el.querySelectorAll('.cook')).toHaveLength(4);
+    // A go-to has nothing in its menu for a member.
+    expect(el.querySelectorAll('.more')).toHaveLength(3);
   });
 });
 

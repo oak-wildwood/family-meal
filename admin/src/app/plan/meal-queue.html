@@ -6,7 +6,14 @@
     </svg>
     <div class="fridge-text">
       <span class="eyebrow">In the fridge</span>
-      <span>{{ f.name }} · {{ servingsLabel(f.servings) }}</span>
+      <span>
+        @if (f.slug) {
+          <a class="recipe-link" [href]="'/recipes/' + f.slug">{{ f.name }}</a>
+        } @else {
+          {{ f.name }}
+        }
+        · {{ servingsLabel(f.servings) }}</span
+      >
     </div>
     <button type="button" class="k-pill" (click)="eaten(f.meal.id)">
       Eaten<span class="sr-only">: {{ f.name }}</span>
@@ -49,15 +56,22 @@
           <span class="handle-space" aria-hidden="true"></span>
         }
         <div class="body">
-          <button
-            type="button"
-            class="name-btn"
-            aria-haspopup="dialog"
-            (click)="menuFor.set(card.meal.id)"
-          >
-            <span class="name" [class.h]="!card.isGoTo">{{ card.name }}</span>
-            <span class="line">{{ card.line }}</span>
-          </button>
+          @if (card.slug) {
+            <a class="name-btn" [href]="'/recipes/' + card.slug">
+              <span class="name h recipe-link">{{ card.name }}</span>
+              <span class="line">{{ card.line }}</span>
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="name-btn"
+              aria-haspopup="dialog"
+              (click)="menuFor.set(card.meal.id)"
+            >
+              <span class="name" [class.h]="!card.isGoTo">{{ card.name }}</span>
+              <span class="line">{{ card.line }}</span>
+            </button>
+          }
           @if (card.meal.hasLeftovers) {
             <span class="tag"
               >Leftovers{{
@@ -76,6 +90,19 @@
             }
           }
         </div>
+        @if (canPlan() || card.slug) {
+          <button
+            type="button"
+            class="more"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'Options for ' + card.name"
+            (click)="menuFor.set(card.meal.id)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+        }
         <button
           type="button"
           class="cook"
@@ -93,10 +120,11 @@
   <h2 class="k-label cooked-label">Cooked</h2>
   <ul class="cooked">
     @for (row of cookedRows(); track row.meal.id) {
-      <li>
+      <li class="cooked-row">
         <button
           type="button"
-          class="cooked-row"
+          class="uncook"
+          [class.whole]="!row.slug"
           [attr.aria-label]="row.name + ', cooked. Tap to put it back in the plan.'"
           (click)="uncook(row.meal.id)"
         >
@@ -104,11 +132,16 @@
             <circle cx="12" cy="12" r="11" />
             <path d="M7 12.5l3.2 3L17 9" />
           </svg>
-          <span class="cooked-name">{{ row.name }}</span>
-          @if (row.meal.hasLeftovers) {
-            <span class="k-muted k-small">Leftovers</span>
+          @if (!row.slug) {
+            <span class="cooked-name">{{ row.name }}</span>
           }
         </button>
+        @if (row.slug) {
+          <a class="cooked-name" [href]="'/recipes/' + row.slug">{{ row.name }}</a>
+        }
+        @if (row.meal.hasLeftovers) {
+          <span class="k-muted k-small">Leftovers</span>
+        }
       </li>
     }
   </ul>

@@ -61,7 +61,7 @@ export const CardMenu: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      (await canvas.findAllByRole('button', { name: /^Spaghetti with meat sauce/ }))[0],
+      await canvas.findByRole('button', { name: 'Options for Spaghetti with meat sauce' }),
     );
     await expect(
       await within(document.body).findByRole('button', { name: 'Move back to Ideas' }),
