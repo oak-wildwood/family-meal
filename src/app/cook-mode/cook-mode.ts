@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { formatClock, groupIngredients } from '@shared/recipes/display';
+import { formatClock, formatMinutes, groupIngredients } from '@shared/recipes/display';
 import { Ingredient, Recipe } from '@shared/recipes/recipe.model';
 import { parseScale, scaleRecipe } from '@shared/recipes/scaling/scale-recipe';
 import { stepTimerMinutes } from '@shared/recipes/step-timer';
@@ -203,12 +203,16 @@ export class CookMode {
     // Records don't type a missing key as undefined; a never-started step has no entry.
     const state = this.timers()[step] as T.TimerState | undefined;
     const full = minutes * 60_000;
+    const length = formatMinutes(minutes);
     const left = T.remainingMs(state, full, this.now());
     const status: T.TimerState['status'] | 'idle' = state?.status ?? 'idle';
     return {
       step,
       name: this.recipe().steps[step].title ?? `Step ${step + 1} timer`,
       status,
+      note: { idle: length, running: `of ${length}`, paused: `of ${length}`, done: "Time's up" }[
+        status
+      ],
       clock: formatClock(left),
       label: { idle: 'Start', running: 'Pause', paused: 'Resume', done: 'Restart' }[status],
     };

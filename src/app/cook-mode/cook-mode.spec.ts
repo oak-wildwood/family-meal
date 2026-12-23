@@ -110,6 +110,7 @@ describe('CookMode', () => {
     vi.advanceTimersByTime(30_000);
     await settle();
     expect(el.querySelector('.timer-time')!.textContent).toBe('1:30');
+    expect(el.querySelector('.timer-note')!.textContent).toBe('of 2 min');
 
     button('Next').click();
     await settle();
@@ -127,6 +128,7 @@ describe('CookMode', () => {
     });
     await settle();
     expect(el.querySelector('.timer-time')!.textContent).toBe('4:00');
+    expect(el.querySelector('.timer-note')!.textContent).toBe('4 min');
     button('Start').click();
     button('Next').click();
     vi.advanceTimersByTime(60_000);

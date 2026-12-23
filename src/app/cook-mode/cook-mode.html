@@ -50,6 +50,22 @@
       <p class="text">{{ currentText() }}</p>
     </div>
 
+    <!-- Right under the instruction, so a long ingredient list never pushes it off screen. -->
+    @if (timer(); as t) {
+      <div class="timer" [class.done]="t.status === 'done'">
+        <span class="timer-time" role="timer">{{ t.clock }}</span>
+        <span class="timer-note">{{ t.note }}</span>
+        <div class="timer-actions">
+          <button type="button" class="btn btn-primary" (click)="toggleTimer()">
+            {{ t.label }}
+          </button>
+          @if (t.status !== 'idle') {
+            <button type="button" class="btn btn-ghost" (click)="resetTimer()">Reset</button>
+          }
+        </div>
+      </div>
+    }
+
     <div class="uses">
       @if (uses().length) {
         <h2 class="uses-title">In this step</h2>
@@ -71,23 +87,6 @@
         All ingredients
       </button>
     </div>
-
-    @if (timer(); as t) {
-      <div class="timer" [class.done]="t.status === 'done'">
-        <div class="timer-read">
-          <span class="timer-name">{{ t.status === 'done' ? "Time's up" : t.name }}</span>
-          <span class="timer-time" role="timer">{{ t.clock }}</span>
-        </div>
-        <div class="timer-actions">
-          <button type="button" class="btn btn-primary" (click)="toggleTimer()">
-            {{ t.label }}
-          </button>
-          @if (t.status !== 'idle') {
-            <button type="button" class="btn btn-ghost reset" (click)="resetTimer()">Reset</button>
-          }
-        </div>
-      </div>
-    }
   </main>
 
   <dialog #sheet class="sheet" aria-labelledby="sheet-heading" (click)="onSheetClick($event)">
