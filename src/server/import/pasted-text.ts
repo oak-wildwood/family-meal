@@ -30,7 +30,7 @@ const ONLY_TIME =
  * Servings: 2. A quick soup." Not the period in "1 hr. 15 min".
  */
 const FACT_BREAK =
-  /\.?\s*[|·•;]\s*|\.\s+(?!\d)|,\s+(?=(?:prep|cook|total|serves|servings|yield|makes)\b)|$/gi;
+  /\.?\s*[|·•;]\s*|\.\s+(?!(?<=hrs?\.\s+)\d+\s*m)|,\s+(?=(?:prep|cook|total|serves|servings|yield|makes)\b)|$/gi;
 /** "12 servings", or "12" with "servings" on the next line, as a Claude card shows it. */
 const COUNT_SERVINGS = /^(\d+)\s*(?:servings?|portions?)$/i;
 const SERVINGS_WORD = /^(?:servings?|portions?)$/i;
@@ -147,7 +147,7 @@ export function parsePastedRecipe(text: string): ImportedRecipe | null {
       line = readFacts(line);
       if (!line) continue;
       if (/^\d+$/.test(line) && SERVINGS_WORD.test(nextLine(lines, i))) {
-        servings = Number(line);
+        servings ??= Number(line);
         continue;
       }
       if (SERVINGS_WORD.test(line) && servings != null) continue;

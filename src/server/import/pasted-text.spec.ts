@@ -237,6 +237,20 @@ describe('parsePastedRecipe on a Claude card with its times on one line', () => 
     }
   });
 
+  it('parts a fact from a number after its period', () => {
+    expect(intro('Prep: 1 hr. 2 servings. 30 minute test toast.')).toEqual(
+      expect.objectContaining({
+        prepMinutes: 60,
+        servings: 2,
+        description: '30 minute test toast.',
+      }),
+    );
+  });
+
+  it('keeps the first servings over a later count on its own line', () => {
+    expect(intro('Servings: 2\n4\nservings')?.servings).toBe(2);
+  });
+
   it('takes no time from a sentence that starts with "Cook"', () => {
     const line = 'Cook 5 minutes longer for a darker toast.';
     expect(intro(line)).toEqual(expect.objectContaining({ cookMinutes: null, description: line }));
