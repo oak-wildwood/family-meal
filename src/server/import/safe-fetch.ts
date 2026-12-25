@@ -153,6 +153,34 @@ export async function safeFetchBytes(
   }
 }
 
+/**
+ * Follows a short link's redirects only while `isShortener` says the address is still the
+ * shortener's own, and returns the first address past it without fetching that one. Null
+ * when the shortener answers with a page instead of a redirect. Same guards as `safeFetch`.
+ */
+export async function safeUnshorten(
+  rawUrl: string,
+  isShortener: (url: URL) => boolean,
+  options: SafeFetchOptions = {},
+): Promise<string | null> {
+  const {
+    timeoutMs = 5000,
+    maxBytes = 1024 * 1024,
+    maxRedirects = 4,
+    isAllowed = isPublicAddress,
+    anyPort = false,
+  } = options;
+  const deadline = Date.now() + timeoutMs;
+  let url = checkUrl(rawUrl, anyPort);
+  for (let hop = 0; isShortener(url); hop++) {
+    if (hop >= maxRedirects) throw new SafeFetchError('too_many_redirects', 'Too many redirects');
+    const res = await get(url, { deadline, maxBytes, isAllowed, accept: PAGE_ACCEPT });
+    if (res.status < 300 || res.status >= 400 || !res.location) return null;
+    url = checkUrl(new URL(res.location, url).href, anyPort);
+  }
+  return url.href;
+}
+
 function checkUrl(raw: string, anyPort: boolean): URL {
   let url: URL;
   try {

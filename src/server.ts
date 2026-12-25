@@ -11,7 +11,8 @@ import { supabaseConfigFromEnv } from '@shared/supabase-config';
 import { DEFAULT_SITE_ORIGIN } from '@shared/site-origin';
 import { handleImport } from './server/import/import-recipe';
 import { MAX_PHOTO_BYTES } from './server/import/photo';
-import { safeFetch, safeFetchBytes } from './server/import/safe-fetch';
+import { safeFetch, safeFetchBytes, safeUnshorten } from './server/import/safe-fetch';
+import { isGoogleShareHop } from './server/import/share-link';
 import { REFRESH_PATH, cacheTagsFor, refreshRecipe } from './server/cache/page-cache';
 import { KEEP_AWAKE_PATH, pingDatabase } from './server/keep-awake/keep-awake';
 
@@ -88,6 +89,7 @@ app.post('/api/import', express.json({ limit: '100kb' }), async (req, res) => {
     anonKey: config.anonKey,
     siteOrigins: [DEFAULT_SITE_ORIGIN, `${req.protocol}://${req.get('host')}`],
     fetchPage: (url) => safeFetch(url),
+    resolveShareLink: (url) => safeUnshorten(url, isGoogleShareHop),
     fetchFile: (url) =>
       safeFetchBytes(
         url,

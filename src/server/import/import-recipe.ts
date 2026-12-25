@@ -8,6 +8,7 @@ import { parsePastedRecipe } from './pasted-text';
 import { PhotoFile, copyPhoto, removePhoto } from './photo';
 import { ImportedRecipe, extractPhotoUrl, extractRecipe } from './recipe-ld';
 import { FetchedPage, SafeFetchError } from './safe-fetch';
+import { isGoogleShareLink } from './share-link';
 
 /**
  * `POST /api/import` (#66): turns a shared or pasted link, or pasted recipe text, into a
@@ -28,6 +29,8 @@ export interface ImportDeps {
   /** Origins whose /recipes/<slug> links are this site's own recipes. */
   siteOrigins: readonly string[];
   fetchPage: (url: string) => Promise<FetchedPage>;
+  /** Where a share.google link points, or null when it doesn't say. */
+  resolveShareLink: (url: string) => Promise<string | null>;
   /** For the recipe's photo, with the same guards as `fetchPage`. */
   fetchFile: (url: string) => Promise<PhotoFile>;
   /**
@@ -64,7 +67,7 @@ export async function handleImport(
   try {
     let url: { fetch: string; key: string } | null = null;
     if (input.url !== undefined) {
-      url = cleanUrl(input.url);
+      url = await realLink(cleanUrl(input.url), deps);
       if (!url) return error(400, 'bad_url', 'That isn’t a web link.');
       const own = ownRecipePath(url.fetch, deps.siteOrigins);
       if (own) return ok({ result: 'own_recipe', path: own });
@@ -201,6 +204,24 @@ export function cleanUrl(raw: string): { fetch: string; key: string } | null {
   const fetch = url.href;
   if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
   return { fetch, key: url.href };
+}
+
+/**
+ * The page a share.google link points to, or the link itself for any other. When Google
+ * doesn't answer, the share link is kept: the import can still load the page through it.
+ */
+async function realLink(
+  link: ReturnType<typeof cleanUrl>,
+  deps: ImportDeps,
+): Promise<ReturnType<typeof cleanUrl>> {
+  if (!link || !isGoogleShareLink(link.fetch)) return link;
+  try {
+    const target = await deps.resolveShareLink(link.fetch);
+    return (target && cleanUrl(target)) || link;
+  } catch (e) {
+    console.error('resolving a share.google link failed', e);
+    return link;
+  }
 }
 
 /**
