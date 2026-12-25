@@ -5,7 +5,8 @@ import {
   type Server as TcpServer,
 } from 'node:net';
 import { gzipSync } from 'node:zlib';
-import { SafeFetchError, isPublicAddress, safeFetch } from './safe-fetch';
+import { SafeFetchError, isPublicAddress, safeFetch, safeUnshorten } from './safe-fetch';
+import { isGoogleShareHop, isGoogleShareLink } from './share-link';
 
 describe('isPublicAddress', () => {
   it('allows public addresses', () => {
@@ -124,6 +125,25 @@ describe('safeFetch', () => {
     );
   });
 
+  describe('safeUnshorten', () => {
+    const isHop = (u: URL) => u.pathname !== '/page';
+
+    it('returns the first address past the shortener without fetching it', async () => {
+      expect(await safeUnshorten(`${base}/hop`, isHop, opts)).toBe(`${base}/page`);
+      // 127.0.0.2 would be refused if it were fetched.
+      expect(await safeUnshorten(`${base}/to-private`, isHop, opts)).toBe(`${other}/page`);
+    });
+
+    it('answers null when the shortener shows a page instead', async () => {
+      expect(await safeUnshorten(`${base}/big`, isHop, opts)).toBeNull();
+    });
+
+    it('stops on a loop, and refuses a private shortener', async () => {
+      expect(await reason(safeUnshorten(`${base}/loop`, isHop, opts))).toBe('too_many_redirects');
+      expect(await reason(safeUnshorten(`${other}/hop`, isHop, opts))).toBe('forbidden_address');
+    });
+  });
+
   it('caps the size', async () => {
     expect(await reason(safeFetch(`${base}/big`, { ...opts, maxBytes: 1000 }))).toBe('too_large');
   });
@@ -176,5 +196,19 @@ describe('safeFetch', () => {
     expect(await reason(safeFetch('https://example.test:8443/'))).toBe('bad_url');
     expect(await reason(safeFetch('https://user:pw@example.test/'))).toBe('bad_url');
     expect(await reason(safeFetch('not a url'))).toBe('bad_url');
+  });
+});
+
+describe('share.google links', () => {
+  it('are told apart from other links', () => {
+    expect(isGoogleShareLink('https://share.google/abc123')).toBe(true);
+    for (const url of ['https://share.google.example.test/abc', 'https://www.google.com/x', 'x'])
+      expect(isGoogleShareLink(url), url).toBe(false);
+  });
+
+  it('pass through share.google and google.com only', () => {
+    for (const url of ['https://share.google/abc', 'https://www.google.com/share.google?q=abc'])
+      expect(isGoogleShareHop(new URL(url)), url).toBe(true);
+    expect(isGoogleShareHop(new URL('https://recipes.example.test/google.com'))).toBe(false);
   });
 });

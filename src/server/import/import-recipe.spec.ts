@@ -46,6 +46,8 @@ function fake(
     /** The photo the site serves; none by default (the fetch fails). */
     photo?: Uint8Array;
     uploadStatus?: number;
+    /** Where a share.google link points; an Error when Google doesn't answer. */
+    shareTarget?: string | null | Error;
   } = {},
 ): Fake {
   const calls: Fake['calls'] = [];
@@ -89,6 +91,10 @@ function fake(
       fetchPage: async (url) => {
         if (options.page instanceof Error) throw options.page;
         return { url, status: 200, contentType: 'text/html', body: options.page ?? RECIPE_PAGE };
+      },
+      resolveShareLink: async () => {
+        if (options.shareTarget instanceof Error) throw options.shareTarget;
+        return options.shareTarget ?? null;
       },
       fetchFile: async (url) => {
         photoFetches.push(url);
@@ -165,6 +171,47 @@ describe('handleImport', () => {
     for (const call of f.calls) {
       expect(new Headers(call.init?.headers).get('Authorization')).toBe(AUTH);
     }
+  });
+
+  describe('a share.google link', () => {
+    const SHARED = 'https://share.google/abc123';
+    const STEW = 'https://recipes.example.test/stew';
+
+    it('saves and credits the page it points to', async () => {
+      const f = fake({ shareTarget: `${STEW}/?utm_source=google` });
+      const answer = await handleImport({ url: SHARED }, AUTH, f.deps);
+      expect(answer.body).toEqual({ result: 'created', draftId: 'new-draft' });
+      expect(f.inserted[0]).toMatchObject({ source_url: STEW, based_on: STEW });
+    });
+
+    it('credits the page when the recipe text is pasted instead', async () => {
+      const f = fake({ shareTarget: STEW });
+      const text = 'Test Rice\nIngredients\n1 cup rice\nSteps\nCook it.';
+      await handleImport({ url: SHARED, text }, AUTH, f.deps);
+      expect(f.inserted[0]).toMatchObject({ source_url: STEW, based_on: STEW });
+    });
+
+    it('looks for an earlier import under the real link', async () => {
+      const f = fake({ shareTarget: STEW, recipes: [{ slug: 'test-stew' }] });
+      const answer = await handleImport({ url: SHARED }, AUTH, f.deps);
+      expect(answer.body).toMatchObject({ result: 'already_imported', slug: 'test-stew' });
+      expect(f.calls.some((c) => c.url.includes(encodeURIComponent(STEW)))).toBe(true);
+    });
+
+    it('opens a Family Meal recipe shared through Google', async () => {
+      const f = fake({ shareTarget: `${SITE}/recipes/test-soup` });
+      expect((await handleImport({ url: SHARED }, AUTH, f.deps)).body).toMatchObject({
+        result: 'own_recipe',
+      });
+    });
+
+    it('still imports through the share link when Google does not say', async () => {
+      for (const shareTarget of [null, new SafeFetchError('timeout', 'The site took too long')]) {
+        const f = fake({ shareTarget });
+        await handleImport({ url: SHARED }, AUTH, f.deps);
+        expect(f.inserted[0]).toMatchObject({ source_url: SHARED });
+      }
+    });
   });
 
   it('refuses without a valid sign-in', async () => {
