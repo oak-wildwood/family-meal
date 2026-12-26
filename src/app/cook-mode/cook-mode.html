@@ -52,7 +52,7 @@
 
     <!-- Right under the instruction, so a long ingredient list never pushes it off screen. -->
     @if (timer(); as t) {
-      <div #timerBox class="timer" [class.done]="t.status === 'done'">
+      <div #timerBox class="timer" [class.done]="t.status === 'done'" [class.away]="docked()">
         <span class="timer-time" role="timer">{{ t.clock }}</span>
         <span class="timer-note">{{ t.note }}</span>
         <div class="timer-actions">

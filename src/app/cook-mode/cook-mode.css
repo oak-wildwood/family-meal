@@ -211,6 +211,12 @@
   background: var(--accent-soft);
 }
 
+/* One timer at a time: while the bottom bar shows it, the big clock is hidden, even if part
+   of it is on screen. It keeps its space, so its place can still be watched. */
+.timer.away {
+  visibility: hidden;
+}
+
 /* 20vw keeps an hours-long clock ("1:30:00") on one line at 360px. */
 .timer-time {
   font-size: clamp(64px, 20vw, 104px);
