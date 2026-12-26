@@ -54,7 +54,10 @@ describe('CookMode', () => {
     await settle();
   });
 
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('starts on step 1 with Back disabled', () => {
     expect(el.querySelector('.counter')!.textContent).toContain('1 of 3');
@@ -193,7 +196,6 @@ describe('CookMode', () => {
     await settle();
     expect(el.querySelector('.dock')).toBeNull();
     expect(el.querySelector('.timer-time')!.textContent).toBe('1:30');
-    vi.unstubAllGlobals();
   });
 
   it('pauses and resumes', async () => {
