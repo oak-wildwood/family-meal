@@ -253,6 +253,60 @@
   background: var(--bg);
 }
 
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The timer while its big clock is scrolled out of sight. */
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.dock.done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dock-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.dock-time {
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.dock-note {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.dock.done .dock-note {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.dock .btn {
+  flex: none;
+  min-width: 104px;
+}
+
 .hint {
   text-align: center;
   font-size: 14px;

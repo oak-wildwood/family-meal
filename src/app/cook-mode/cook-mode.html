@@ -52,7 +52,7 @@
 
     <!-- Right under the instruction, so a long ingredient list never pushes it off screen. -->
     @if (timer(); as t) {
-      <div class="timer" [class.done]="t.status === 'done'">
+      <div #timerBox class="timer" [class.done]="t.status === 'done'">
         <span class="timer-time" role="timer">{{ t.clock }}</span>
         <span class="timer-note">{{ t.note }}</span>
         <div class="timer-actions">
@@ -134,31 +134,27 @@
   </dialog>
 
   <footer class="foot">
-    @if (screenStaysOn()) {
-      <p class="hint">Screen stays on while you cook</p>
+    <!-- A long step pushes the big clock off screen; this row stands in for it until it's back. -->
+    @if (docked(); as t) {
+      <div class="dock" [class.done]="t.status === 'done'">
+        <div class="dock-read">
+          <span class="dock-time">{{ t.clock }}</span>
+          <span class="dock-note">{{ t.note }}</span>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="toggleTimer()">{{ t.label }}</button>
+      </div>
     }
-    <div class="nav">
-      <button type="button" class="btn btn-ghost" (click)="go(index() - 1)" [disabled]="atFirst()">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+    <div #controls class="controls">
+      @if (screenStaysOn()) {
+        <p class="hint">Screen stays on while you cook</p>
+      }
+      <div class="nav">
+        <button
+          type="button"
+          class="btn btn-ghost"
+          (click)="go(index() - 1)"
+          [disabled]="atFirst()"
         >
-          <path d="m15 18-6-6 6-6" />
-        </svg>
-        Back
-      </button>
-      @if (atLast()) {
-        <a class="btn btn-primary" [routerLink]="['/recipes', r.slug]">Finish</a>
-      } @else {
-        <button type="button" class="btn btn-primary" (click)="go(index() + 1)">
-          Next
           <svg
             width="22"
             height="22"
@@ -170,10 +166,31 @@
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            <path d="m9 18 6-6-6-6" />
+            <path d="m15 18-6-6 6-6" />
           </svg>
+          Back
         </button>
-      }
+        @if (atLast()) {
+          <a class="btn btn-primary" [routerLink]="['/recipes', r.slug]">Finish</a>
+        } @else {
+          <button type="button" class="btn btn-primary" (click)="go(index() + 1)">
+            Next
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        }
+      </div>
     </div>
   </footer>
 </div>
