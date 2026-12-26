@@ -187,6 +187,7 @@ describe('CookMode', () => {
     report(0);
     await settle();
     const dock = el.querySelector('.dock')!;
+    expect(el.querySelector('.timer')!.classList).toContain('away');
     dock.querySelector('button')!.click();
     vi.advanceTimersByTime(30_000);
     await settle();
@@ -195,6 +196,7 @@ describe('CookMode', () => {
     report(1);
     await settle();
     expect(el.querySelector('.dock')).toBeNull();
+    expect(el.querySelector('.timer')!.classList).not.toContain('away');
     expect(el.querySelector('.timer-time')!.textContent).toBe('1:30');
   });
 
