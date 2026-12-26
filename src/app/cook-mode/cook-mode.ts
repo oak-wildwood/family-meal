@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
   ElementRef,
   inject,
@@ -81,6 +82,10 @@ export class CookMode {
     const repeated = (i: Ingredient) => lines.filter((l) => name(l) === name(i)).length > 1;
     return lines.map((line) => ({ line, group: repeated(line) ? line.group : undefined }));
   });
+  private readonly timerBox = viewChild<ElementRef<HTMLElement>>('timerBox');
+  private readonly controls = viewChild.required<ElementRef<HTMLElement>>('controls');
+  /** Whether the whole big timer is on screen, above the bottom bar. */
+  private readonly timerInView = signal(true);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   protected readonly count = computed(() => this.recipe().steps.length);
@@ -96,6 +101,9 @@ export class CookMode {
     const minutes = this.minutes()[this.index()];
     return minutes ? this.timerView(this.index(), minutes) : null;
   });
+
+  /** The current step's timer for the bottom bar, while the big one is out of sight. */
+  protected readonly docked = computed(() => (this.timerInView() ? null : this.timer()));
 
   /** Timers on other steps that are running or just finished. */
   protected readonly otherTimers = computed(() =>
@@ -113,6 +121,7 @@ export class CookMode {
   constructor() {
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => (this.destroyed = true));
+    afterRenderEffect((onCleanup) => this.watchTimer(onCleanup));
     afterNextRender(() => {
       this.restoreTimers();
       void this.requestWakeLock();
@@ -219,6 +228,30 @@ export class CookMode {
       clock: formatClock(left),
       label: { idle: 'Start', running: 'Pause', paused: 'Resume', done: 'Restart' }[status],
     };
+  }
+
+  /**
+   * Tracks whether the big timer is in view. The line it has to clear is the top of the
+   * bar's own controls, not of the docked timer: counting that too would make the docked
+   * timer decide its own visibility, and flicker.
+   */
+  private watchTimer(onCleanup: (fn: () => void) => void): void {
+    const box = this.timerBox()?.nativeElement;
+    // The "screen stays on" line makes the bar taller, so measure again when it changes.
+    this.screenStaysOn();
+    if (!box || typeof IntersectionObserver === 'undefined') {
+      this.timerInView.set(true);
+      return;
+    }
+    const controls = this.controls().nativeElement;
+    const bar = controls.parentElement!.getBoundingClientRect().bottom;
+    const covered = Math.ceil(bar - controls.getBoundingClientRect().top);
+    const observer = new IntersectionObserver(
+      (entries) => this.timerInView.set(entries.at(-1)!.intersectionRatio > 0.95),
+      { rootMargin: `0px 0px -${covered}px 0px`, threshold: [0, 0.95, 1] },
+    );
+    observer.observe(box);
+    onCleanup(() => observer.disconnect());
   }
 
   /** Every change to the timers goes through here, so the saved copy never falls behind. */

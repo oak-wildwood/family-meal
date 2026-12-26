@@ -82,3 +82,19 @@ export const TimerRunning: Story = {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Start' }));
   },
 };
+
+/** Instructions longer than the screen: the timer waits in the bottom bar until it's in view. */
+export const LongStepDocksTimer: Story = {
+  args: {
+    recipe: {
+      ...toast,
+      steps: [
+        {
+          title: 'Build the sauce',
+          text: 'Melt the butter over medium heat until it foams. Whisk in the flour and keep whisking until it smells nutty. Pour in the milk a splash at a time, whisking out the lumps before adding more. Scrape the corners of the pan as you go. Once it is smooth, add the bay leaf, a little nutmeg and a good pinch of salt. Lower the heat and simmer, stirring often, until it coats the back of a spoon, about 12 minutes. Fish out the bay leaf before serving.',
+        },
+        ...toast.steps,
+      ],
+    },
+  },
+};

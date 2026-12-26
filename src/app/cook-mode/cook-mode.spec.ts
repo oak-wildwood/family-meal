@@ -165,6 +165,37 @@ describe('CookMode', () => {
     expect(el.querySelector('.other')!.textContent).toContain("Time's up");
   });
 
+  it('docks the timer in the bottom bar while the big one is out of view', async () => {
+    let report!: (ratio: number) => void;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: (entries: { intersectionRatio: number }[]) => void) {
+          report = (intersectionRatio) => callback([{ intersectionRatio }]);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    button('Next').click();
+    await settle();
+    expect(el.querySelector('.dock')).toBeNull();
+
+    report(0);
+    await settle();
+    const dock = el.querySelector('.dock')!;
+    dock.querySelector('button')!.click();
+    vi.advanceTimersByTime(30_000);
+    await settle();
+    expect(dock.querySelector('.dock-time')!.textContent).toBe('1:30');
+
+    report(1);
+    await settle();
+    expect(el.querySelector('.dock')).toBeNull();
+    expect(el.querySelector('.timer-time')!.textContent).toBe('1:30');
+    vi.unstubAllGlobals();
+  });
+
   it('pauses and resumes', async () => {
     button('Next').click();
     await settle();
