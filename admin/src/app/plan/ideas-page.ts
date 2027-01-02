@@ -43,7 +43,9 @@ export class IdeasPage {
   private readonly router = inject(Router);
 
   /** The time "last had" is counted from; fixed in stories. */
-  readonly now = input<Date>(new Date());
+  // The router binds a routed page's unmatched inputs to undefined, so `now` alone cannot be trusted.
+  readonly now = input<Date | undefined>(undefined);
+  protected readonly clock = computed(() => this.now() ?? new Date());
   /** Inside the laptop workspace: no back link or page title. */
   readonly embedded = input(false);
 
@@ -81,7 +83,7 @@ export class IdeasPage {
           key: `r:${r.id}`,
           ref: { recipeId: r.id },
           name: r.name,
-          line: lastHadLine(last, this.now()),
+          line: lastHadLine(last, this.clock()),
           last,
           onShelf: shelf.has(r.id),
         };
@@ -100,7 +102,7 @@ export class IdeasPage {
       .goTos.filter((g) => !q || g.name.toLowerCase().includes(q))
       .map((g) => {
         const last = this.last().get(`g:${g.id}`) ?? null;
-        const when = last ? lastHadWords(last, this.now()) : 'not had yet';
+        const when = last ? lastHadWords(last, this.clock()) : 'not had yet';
         return {
           key: `g:${g.id}`,
           ref: { goToId: g.id },

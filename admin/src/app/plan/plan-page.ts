@@ -55,7 +55,9 @@ export class PlanPage {
   private readonly auth = inject(AuthService);
 
   /** The time "last had" is counted from; fixed in stories. */
-  readonly now = input<Date>(new Date());
+  // The router binds a routed page's unmatched inputs to undefined, so `now` alone cannot be trusted.
+  readonly now = input<Date | undefined>(undefined);
+  protected readonly clock = computed(() => this.now() ?? new Date());
   /** Fixes the layout instead of following the window width (stories). */
   readonly layout = input<PlanLayout | null>(null);
 
@@ -82,7 +84,7 @@ export class PlanPage {
     const archived = history(this.meals()).filter((m) => m.archivedAt);
     const newest = archived[0]?.archivedAt;
     return {
-      when: newest ? lastHadWords(newest, this.now()) : null,
+      when: newest ? lastHadWords(newest, this.clock()) : null,
       names: archived.filter((m) => m.archivedAt === newest).map((m) => index.name(m)),
     };
   });
