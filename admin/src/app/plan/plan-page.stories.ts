@@ -106,7 +106,9 @@ export const AddMealSearchMatch: Story = {
   play: async ({ canvasElement }) => {
     const body = await search(canvasElement, 'chicken');
     const sheet = within(await body.findByRole('dialog'));
-    await expect(await sheet.findByText('Chicken fried rice')).toBeVisible();
+    await expect(
+      await sheet.findByRole('button', { name: /Add again.*Chicken fried rice/ }),
+    ).toBeVisible();
     await expect(
       await body.findByRole('button', { name: 'Add “chicken” as a quick meal' }),
     ).toBeVisible();
