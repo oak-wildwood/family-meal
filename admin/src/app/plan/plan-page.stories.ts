@@ -105,7 +105,8 @@ export const AddMealSearchMatch: Story = {
   decorators: [withKitchen(storyKitchen)],
   play: async ({ canvasElement }) => {
     const body = await search(canvasElement, 'chicken');
-    await expect(await body.findByText('Chicken fried rice')).toBeVisible();
+    const sheet = within(await body.findByRole('dialog'));
+    await expect(await sheet.findByText('Chicken fried rice')).toBeVisible();
     await expect(
       await body.findByRole('button', { name: 'Add “chicken” as a quick meal' }),
     ).toBeVisible();
@@ -128,7 +129,9 @@ export const AddMealOnThePlan: Story = {
   decorators: [withKitchen(storyKitchen)],
   play: async ({ canvasElement }) => {
     const body = await search(canvasElement, 'salmon');
-    await expect(await body.findByText('On the plan')).toBeVisible();
+    await expect(
+      await within(await body.findByRole('dialog')).findByText('On the plan'),
+    ).toBeVisible();
     await expect(await body.findByRole('button', { name: /Add again/ })).toBeVisible();
   },
 };
