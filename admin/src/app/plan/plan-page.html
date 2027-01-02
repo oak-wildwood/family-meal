@@ -83,7 +83,7 @@
     @if (shape() === 'wide') {
       <section class="column" aria-label="Ideas">
         <h2 class="k-label column-title">Ideas</h2>
-        <app-ideas-page [embedded]="true" [now]="now()" />
+        <app-ideas-page [embedded]="true" [now]="clock()" />
       </section>
       <section class="column" aria-label="Pantry">
         <h2 class="k-label column-title">Pantry</h2>
@@ -91,7 +91,7 @@
       </section>
       <section class="column" aria-label="Recently cooked">
         <h2 class="k-label column-title">Recently cooked</h2>
-        <app-history-page [embedded]="true" [now]="now()" />
+        <app-history-page [embedded]="true" [now]="clock()" />
       </section>
     } @else {
       <section class="column side" aria-label="Beside the queue">
@@ -123,13 +123,13 @@
         </div>
         @switch (pane()) {
           @case ('ideas') {
-            <app-ideas-page [embedded]="true" [now]="now()" />
+            <app-ideas-page [embedded]="true" [now]="clock()" />
           }
           @case ('pantry') {
             <app-pantry-glance />
           }
           @case ('history') {
-            <app-history-page [embedded]="true" [now]="now()" />
+            <app-history-page [embedded]="true" [now]="clock()" />
           }
         }
       </section>
@@ -157,7 +157,7 @@
         <p>The plan is empty for now.</p>
       }
     </section>
-    <app-meal-queue [now]="now()" />
+    <app-meal-queue [now]="clock()" />
     @if (lastTime().names.length) {
       <h2 class="k-label">Cooked last time</h2>
       <ul class="last-time">
@@ -178,7 +178,7 @@
         }
       </section>
     }
-    <app-meal-queue [now]="now()" />
+    <app-meal-queue [now]="clock()" />
   }
 </ng-template>
 
@@ -189,4 +189,4 @@
   </button>
 }
 
-<app-add-meal-sheet [(open)]="adding" [now]="now()" />
+<app-add-meal-sheet [(open)]="adding" [now]="clock()" />

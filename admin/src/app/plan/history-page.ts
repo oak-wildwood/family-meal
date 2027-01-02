@@ -22,7 +22,9 @@ export class HistoryPage {
   private readonly store = inject(KitchenStore);
   private readonly auth = inject(AuthService);
 
-  readonly now = input<Date>(new Date());
+  // The router binds a routed page's unmatched inputs to undefined, so `now` alone cannot be trusted.
+  readonly now = input<Date | undefined>(undefined);
+  protected readonly clock = computed(() => this.now() ?? new Date());
   /** Inside the laptop workspace: a short list, no back link or page title. */
   readonly embedded = input(false);
 
@@ -39,7 +41,7 @@ export class HistoryPage {
       .map((group) => ({
         group,
         rows: cooked
-          .filter((m) => historyGroup(m.cookedAt!, this.now()) === group)
+          .filter((m) => historyGroup(m.cookedAt!, this.clock()) === group)
           .map((m) => ({ meal: m, name: index.name(m), goTo: !!m.goToId })),
       }))
       .filter((g) => g.rows.length);
