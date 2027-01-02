@@ -8,7 +8,7 @@
     </div>
 
     <label class="k-field">
-      <span class="sr-only">Search recipes and go-tos</span>
+      <span class="sr-only">Search recipes and {{ placeholderPlural.toLowerCase() }}</span>
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-3.5-3.5" />
@@ -16,7 +16,7 @@
       <input
         #search
         type="search"
-        placeholder="Search recipes and go-tos"
+        placeholder="Search recipes and {{ placeholderPlural.toLowerCase() }}"
         autocomplete="off"
         [value]="query()"
         (input)="query.set(search.value)"
@@ -49,15 +49,6 @@
     }
 
     <div class="scroll">
-      @if (nothingFound()) {
-        <p class="k-muted">No recipe or go-to called {{ query().trim() }} yet.</p>
-      }
-      @if (createName(); as name) {
-        <button type="button" class="btn btn-ghost create" (click)="createGoTo(name)">
-          Create go-to “{{ name }}”
-        </button>
-      }
-
       @if (ideas().length) {
         <h3 class="k-label">From Ideas</h3>
         <ul class="options">
@@ -67,7 +58,7 @@
         </ul>
       }
       @if (goToOptions().length) {
-        <h3 class="k-label">Go-tos</h3>
+        <h3 class="k-label">{{ placeholderPlural }}</h3>
         <ul class="options">
           @for (o of goToOptions(); track o.key) {
             <ng-container *ngTemplateOutlet="row; context: { $implicit: o }" />
@@ -75,17 +66,22 @@
         </ul>
       }
       @if (others().length) {
-        <h3 class="k-label">All recipes</h3>
+        <h3 class="k-label">{{ ideas().length ? 'More recipes' : 'Recipes' }}</h3>
         <ul class="options">
           @for (o of others(); track o.key) {
             <ng-container *ngTemplateOutlet="row; context: { $implicit: o }" />
           }
         </ul>
       }
-      @if (!query().trim() && !ideas().length && !goToOptions().length) {
-        <p class="k-muted">
-          Search for a recipe, or type a name to make a go-to like “Pizza night”.
-        </p>
+      @if (nothingFound()) {
+        <p class="k-muted">No recipe or {{ placeholderWord }} called {{ query().trim() }}.</p>
+      }
+      @if (createName(); as name) {
+        <button type="button" class="btn btn-ghost create" (click)="createGoTo(name)">
+          Add “{{ name }}” as a {{ placeholderWord }}
+        </button>
+      } @else if (!query().trim()) {
+        <p class="k-muted hint">Type a name to add a {{ placeholderWord }}, like “Hot dogs”.</p>
       }
     </div>
   }
@@ -96,13 +92,12 @@
     <span class="option-text">
       <span class="option-name">{{ o.name }}</span>
       <span class="k-muted k-small">{{ o.line }}</span>
+      @if (isOnThePlan(o.key)) {
+        <span class="on-plan k-small">On the plan</span>
+      }
     </span>
-    @if (isAdded(o.key)) {
-      <span class="done">Added</span>
-    } @else {
-      <button type="button" class="k-pill" (click)="add(o)">
-        Add<span class="sr-only"> {{ o.name }}</span>
-      </button>
-    }
+    <button type="button" class="k-pill" (click)="add(o)">
+      {{ isOnThePlan(o.key) ? 'Add again' : 'Add' }}<span class="sr-only"> {{ o.name }}</span>
+    </button>
   </li>
 </ng-template>

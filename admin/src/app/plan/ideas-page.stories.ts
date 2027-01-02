@@ -49,7 +49,7 @@ export const Search: Story = {
 export const NewGoTo: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: 'New go-to' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'New quick meal' }));
     await expect(await canvas.findByPlaceholderText('Name, like Pizza night')).toBeVisible();
   },
 };

@@ -46,6 +46,8 @@ svg {
 .create {
   width: 100%;
   min-height: 48px;
+  margin-top: 12px;
+  white-space: normal;
 }
 
 .options {
@@ -74,11 +76,11 @@ svg {
   overflow-wrap: anywhere;
 }
 
-.done {
-  flex: none;
-  min-width: 64px;
-  text-align: center;
+.on-plan {
   color: var(--accent);
   font-weight: 600;
-  font-size: 15px;
+}
+
+.hint {
+  margin: 12px 0 0;
 }

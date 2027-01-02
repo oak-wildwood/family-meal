@@ -34,7 +34,7 @@
           <span class="text">
             <span class="name">{{ row.name }}</span>
             @if (row.goTo) {
-              <span class="k-muted k-small">Go-to</span>
+              <span class="k-muted k-small">{{ placeholderName }}</span>
             } @else if (row.meal.hasLeftovers) {
               <span class="k-muted k-small">Leftovers</span>
             }

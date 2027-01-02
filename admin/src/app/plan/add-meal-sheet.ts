@@ -13,10 +13,15 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { KitchenStore, MealRef } from '../kitchen/kitchen-store';
 import { wouldAdd } from '../kitchen/groceries';
-import { lastHad } from '../kitchen/plan';
+import { lastHad, mealKey, queued } from '../kitchen/plan';
+import {
+  PLACEHOLDER_NAME,
+  PLACEHOLDER_PLURAL,
+  PLACEHOLDER_WORD,
+} from '../kitchen/placeholder-name';
 import { lastHadWords } from '../kitchen/relative-time';
 
-/** A row in the sheet: a recipe or a go-to that can go on the plan. */
+/** A row in the sheet: a recipe or a quick meal (a go-to) that can go on the plan. */
 interface Option {
   key: string;
   ref: MealRef;
@@ -26,10 +31,11 @@ interface Option {
 }
 
 /**
- * "Add a meal" (design screen 4): one sheet with a search field on top, Ideas below, then
- * go-tos, then "Create go-to …" when the search matches nothing. Picking a meal asks nothing
- * more; leftovers and lunch are set later on the card. It stays open to add a few in a row,
- * and says what each would add to the grocery list.
+ * "Add a meal": one sheet with a search field on top, then From Ideas, the quick meals and
+ * every other recipe A to Z, and below the matches `Add "<typed>" as a quick meal`. What is
+ * already queued says "On the plan" and offers "Add again". Picking a meal asks nothing more;
+ * leftovers and lunch are set later on the card. It stays open to add a few in a row, and
+ * says what each would add to the grocery list.
  */
 @Component({
   selector: 'app-add-meal-sheet',
@@ -47,6 +53,8 @@ export class AddMealSheet {
   readonly now = input<Date>(new Date());
 
   protected readonly query = signal('');
+  protected readonly placeholderPlural = PLACEHOLDER_PLURAL;
+  protected readonly placeholderWord = PLACEHOLDER_WORD;
   protected readonly where = signal<'end' | 'top'>('end');
   /** What was added while the sheet was open, newest last, and what it put on the list. */
   protected readonly added = signal<{ key: string; name: string; adds: string[] }[]>([]);
@@ -73,7 +81,7 @@ export class AddMealSheet {
         key: `g:${g.id}`,
         ref: { goToId: g.id },
         name: g.name,
-        line: `Go-to · ${lastHadWords(last, this.now())}`,
+        line: `${PLACEHOLDER_NAME} · ${lastHadWords(last, this.now())}`,
         ingredientIds: g.ingredientIds,
       };
     }),
@@ -89,18 +97,26 @@ export class AddMealSheet {
     );
   });
 
-  protected readonly goToOptions = computed(() => this.goTos().filter(this.matches));
+  protected readonly goToOptions = computed(() =>
+    this.goTos()
+      .filter(this.matches)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  );
 
-  /** With a search, every recipe that matches and isn't on the Ideas shelf. */
+  /** Every recipe that matches and isn't on the Ideas shelf, A to Z. */
   protected readonly others = computed(() => {
-    if (!this.query().trim()) return [];
     const ideas = new Set(this.store.kitchen().ideas);
-    return this.recipes().filter(
-      (o) => !ideas.has((o.ref as { recipeId: string }).recipeId) && this.matches(o),
-    );
+    return this.recipes()
+      .filter((o) => !ideas.has((o.ref as { recipeId: string }).recipeId) && this.matches(o))
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
-  /** "Create go-to …" when no recipe or go-to has exactly that name. */
+  /** What is queued now, so a reopened sheet doesn't offer it as new. */
+  private readonly onThePlan = computed(
+    () => new Set(queued(this.store.kitchen().meals).map((m) => mealKey(m))),
+  );
+
+  /** The typed name for `Add "…" as a quick meal`, unless a recipe or quick meal has exactly it. */
   protected readonly createName = computed(() => {
     const q = this.query().trim();
     if (!q) return null;
@@ -130,8 +146,8 @@ export class AddMealSheet {
     });
   }
 
-  protected isAdded(key: string): boolean {
-    return this.added().some((a) => a.key === key);
+  protected isOnThePlan(key: string): boolean {
+    return this.onThePlan().has(key as never);
   }
 
   protected add(option: Option): void {

@@ -28,6 +28,7 @@ import {
   placed,
   queued,
 } from '../kitchen/plan';
+import { PLACEHOLDER_NAME } from '../kitchen/placeholder-name';
 import { lastHadWords } from '../kitchen/relative-time';
 
 /** How long Undo stays after marking a meal cooked. */
@@ -101,7 +102,7 @@ export class MealQueue {
       const goTo = index.goTo(meal);
       const last = this.last().get(mealKey(meal)) ?? null;
       const when = lastHadWords(last, this.now());
-      const parts = goTo ? ['Go-to', when] : [last ? `Last had ${when}` : 'New'];
+      const parts = goTo ? [PLACEHOLDER_NAME, when] : [last ? `Last had ${when}` : 'New'];
       if (meal.lunch) parts.push(goTo ? 'lunch too' : 'Lunch too');
       return {
         meal,
