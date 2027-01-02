@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@shared/auth/auth.service';
+import { PLACEHOLDER_NAME } from '../kitchen/placeholder-name';
 import { KitchenStore } from '../kitchen/kitchen-store';
 import { PlanMeal } from '../kitchen/kitchen.model';
 import { MealIndex, history } from '../kitchen/plan';
@@ -30,6 +31,7 @@ export class HistoryPage {
 
   protected readonly canPlan = computed(() => this.auth.role() === 'admin');
   protected readonly ready = this.store.ready;
+  protected readonly placeholderName = PLACEHOLDER_NAME;
   /** Meals put back on the plan from here. */
   protected readonly again = signal<string[]>([]);
 

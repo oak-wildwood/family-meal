@@ -55,12 +55,41 @@ describe('AddMealSheet', () => {
     return { store, fixture, el, search };
   }
 
-  it('shows the shelf and go-tos, and every recipe once searching', async () => {
-    const { el, search } = await open();
-    const labels = () => [...el.querySelectorAll('h3.k-label')].map((h) => h.textContent!.trim());
-    expect(labels()).toEqual(['From Ideas', 'Go-tos']);
-    search('chicken');
-    expect(labels()).toContain('All recipes');
+  // The captain's ask (FAM-4, part rework-add-meal), point 1: on open, under the search, every
+  // household recipe A to Z with its last-had line, after From Ideas.
+  it('lists From Ideas, then Quick meals, then every other recipe A to Z, before any typing', async () => {
+    const { el } = await open();
+    const labels = [...el.querySelectorAll('h3.k-label')].map((h) => h.textContent!.trim());
+    expect(labels).toEqual(['From Ideas', 'Quick meals', 'More recipes']);
+    const lists = [...el.querySelectorAll('ul.options')];
+    const names = (i: number) =>
+      [...lists[i].querySelectorAll('.option-name')].map((n) => n.textContent!.trim());
+    expect(names(1)).toEqual(['Breakfast for dinner', 'Pizza night', 'Wonton soup']);
+    expect(names(2)).toEqual([
+      'Black bean chili',
+      'Chicken fried rice',
+      'Sheet-pan salmon',
+      'Spaghetti with meat sauce',
+    ]);
+    // Spaghetti was cooked 15 days ago, so it reads "2 weeks ago"; salmon 36 days ago.
+    const spaghetti = [...lists[2].querySelectorAll('.option')].find((o) =>
+      o.textContent!.includes('Spaghetti with meat sauce'),
+    )!;
+    expect(spaghetti.textContent).toContain('2 weeks ago');
+  });
+
+  it('lists every recipe under one heading when the Ideas shelf is empty', async () => {
+    await setUp({ ...storyKitchen, ideas: [] });
+    const fixture = TestBed.createComponent(AddMealSheet);
+    fixture.componentRef.setInput('now', STORY_NOW);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const labels = [...el.querySelectorAll('h3.k-label')].map((h) => h.textContent!.trim());
+    expect(labels).toEqual(['Quick meals', 'Recipes']);
+    expect(el.querySelectorAll('ul.options')[1].querySelectorAll('.option')).toHaveLength(
+      storyKitchen.recipes.length,
+    );
   });
 
   it('adds a meal and says what it adds to the grocery list', async () => {
@@ -83,14 +112,50 @@ describe('AddMealSheet', () => {
     expect(queued(store.kitchen().meals)[0].recipeId).toBe('lentil-soup');
   });
 
-  it('makes a go-to from a search with no match and plans it', async () => {
+  // Point 3: the Add button sits below the matches, never above a matching recipe.
+  it('puts Add "<name>" as a quick meal below the matching recipe, and plans it on click', async () => {
     const { store, fixture, el, search } = await open();
+    search('chicken');
+    const create = el.querySelector<HTMLButtonElement>('.create')!;
+    expect(create.textContent!.trim()).toBe('Add “chicken” as a quick meal');
+    const recipe = [...el.querySelectorAll('.option')].find((o) =>
+      o.textContent!.includes('Chicken fried rice'),
+    )!;
+    expect(recipe.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     search('Tacos from the truck');
-    expect(el.textContent).toContain('No recipe or go-to called Tacos from the truck');
+    expect(el.textContent).toContain('No recipe or quick meal called Tacos from the truck');
     el.querySelector<HTMLButtonElement>('.create')!.click();
     fixture.detectChanges();
     const goTo = store.kitchen().goTos.find((g) => g.name === 'Tacos from the truck')!;
     expect(queued(store.kitchen().meals).at(-1)!.goToId).toBe(goTo.id);
+  });
+
+  it('offers no Add button for an exact recipe name, and a hint with nothing typed', async () => {
+    const { el, search } = await open();
+    expect(el.querySelector('.create')).toBeNull();
+    expect(el.querySelector('.hint')!.textContent).toContain('Type a name to add a quick meal');
+    search('pizza night');
+    expect(el.querySelector('.create')).toBeNull();
+  });
+
+  // Point 4: what is already queued says On the plan, and its button reads Add again.
+  it('marks a queued recipe and a queued quick meal On the plan, with Add again', async () => {
+    const { store, fixture, el } = await open();
+    const row = (name: string) =>
+      [...el.querySelectorAll('.option')].find((o) => o.textContent!.includes(name))!;
+    for (const name of ['Sheet-pan salmon', 'Pizza night']) {
+      expect(row(name).textContent).toContain('On the plan');
+      expect(row(name).querySelector('button')!.textContent).toContain('Add again');
+    }
+    expect(row('Black bean chili').textContent).not.toContain('On the plan');
+    expect(row('Black bean chili').querySelector('button')!.textContent!.trim()).toMatch(
+      /^Add\b(?! again)/,
+    );
+    // Adding it puts it on the plan at once, so it reads On the plan too.
+    row('Black bean chili').querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(queued(store.kitchen().meals).at(-1)!.recipeId).toBe('chili');
+    expect(row('Black bean chili').textContent).toContain('On the plan');
   });
 });
 

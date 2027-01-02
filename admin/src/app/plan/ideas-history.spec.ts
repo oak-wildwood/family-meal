@@ -119,7 +119,7 @@ describe('IdeasPage, making a go-to a recipe', () => {
     const refused = (hint: string) =>
       new HttpErrorResponse({ status: 400, error: { hint, message: 'x' } });
     expect(promoteProblem(refused('go_to_not_found'), 'Pizza night')).toContain(
-      'isn’t a go-to anymore',
+      'isn’t a quick meal anymore',
     );
     expect(promoteProblem(refused('not_admin'), 'Pizza night')).toContain('Only an admin');
     expect(promoteProblem(new Error('boom'), 'Pizza night')).toContain('Try again in a minute');

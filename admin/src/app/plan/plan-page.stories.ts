@@ -69,15 +69,72 @@ export const CardMenu: Story = {
   },
 };
 
-/** The Add a meal sheet, searching for a name nothing has yet. */
-export const AddMeal: Story = {
+const openSheet = async (canvasElement: HTMLElement) => {
+  await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Add a meal' }));
+  return within(document.body);
+};
+
+const search = async (canvasElement: HTMLElement, text: string) => {
+  const body = await openSheet(canvasElement);
+  await userEvent.type(await body.findByPlaceholderText('Search recipes and quick meals'), text);
+  return body;
+};
+
+/** Add a meal with an empty Ideas shelf: quick meals, then every recipe A to Z. */
+export const AddMealEmptyShelf: Story = {
+  decorators: [withKitchen({ ...storyKitchen, ideas: [] })],
+  play: async ({ canvasElement }) => {
+    const body = await openSheet(canvasElement);
+    await expect(await body.findByRole('heading', { name: 'Recipes' })).toBeVisible();
+    await expect(body.queryByRole('heading', { name: 'From Ideas' })).toBeNull();
+  },
+};
+
+/** Add a meal with ideas on the shelf: From Ideas first, then quick meals, then more recipes. */
+export const AddMealWithIdeas: Story = {
   decorators: [withKitchen(storyKitchen)],
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Add a meal' }));
-    const body = within(document.body);
-    await userEvent.type(await body.findByPlaceholderText('Search recipes and go-tos'), 'Nachos');
-    await expect(await body.findByRole('button', { name: 'Create go-to “Nachos”' })).toBeVisible();
+    const body = await openSheet(canvasElement);
+    await expect(await body.findByRole('heading', { name: 'From Ideas' })).toBeVisible();
+    await expect(await body.findByRole('heading', { name: 'More recipes' })).toBeVisible();
+  },
+};
+
+/** A search with a match: the recipe, and the Add button below it. */
+export const AddMealSearchMatch: Story = {
+  decorators: [withKitchen(storyKitchen)],
+  play: async ({ canvasElement }) => {
+    const body = await search(canvasElement, 'chicken');
+    const sheet = within(await body.findByRole('dialog'));
+    await expect(
+      await sheet.findByRole('button', { name: /Add again.*Chicken fried rice/ }),
+    ).toBeVisible();
+    await expect(
+      await body.findByRole('button', { name: 'Add “chicken” as a quick meal' }),
+    ).toBeVisible();
+  },
+};
+
+/** A new name typed: nothing matches, so the button adds it as a quick meal. */
+export const AddMealTypedName: Story = {
+  decorators: [withKitchen(storyKitchen)],
+  play: async ({ canvasElement }) => {
+    const body = await search(canvasElement, 'Hot dogs');
+    await expect(
+      await body.findByRole('button', { name: 'Add “Hot dogs” as a quick meal' }),
+    ).toBeVisible();
+  },
+};
+
+/** A recipe already queued says On the plan, and offers Add again. */
+export const AddMealOnThePlan: Story = {
+  decorators: [withKitchen(storyKitchen)],
+  play: async ({ canvasElement }) => {
+    const body = await search(canvasElement, 'salmon');
+    await expect(
+      await within(await body.findByRole('dialog')).findByText('On the plan'),
+    ).toBeVisible();
+    await expect(await body.findByRole('button', { name: /Add again/ })).toBeVisible();
   },
 };
 

@@ -52,7 +52,7 @@
       [attr.aria-pressed]="filter() === 'goTos'"
       (click)="setFilter('goTos')"
     >
-      Go-tos
+      {{ placeholderPlural }}
     </button>
     @for (tag of tags(); track tag) {
       <button
@@ -88,7 +88,7 @@
       }
     }
     @if (goTos().length || filter() === 'goTos') {
-      <h2 class="k-label">Go-tos</h2>
+      <h2 class="k-label">{{ placeholderPlural }}</h2>
       @if (promoteProblem(); as problem) {
         <p class="k-notice" role="alert">{{ problem }}</p>
       }
@@ -103,7 +103,7 @@
         class="new-go-to"
         (submit)="$event.preventDefault(); createGoTo(name.value, note.value, items.value)"
       >
-        <h2 class="h">New go-to</h2>
+        <h2 class="h">New {{ placeholderWord }}</h2>
         <label class="k-field"
           ><span class="sr-only">Name</span
           ><input #name placeholder="Name, like Pizza night" required
@@ -118,13 +118,13 @@
         </label>
         <div class="actions">
           <button type="button" class="btn btn-ghost" (click)="creating.set(false)">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save go-to</button>
+          <button type="submit" class="btn btn-primary">Save {{ placeholderWord }}</button>
         </div>
       </form>
     } @else {
       <button type="button" class="btn btn-ghost new" (click)="creating.set(true)">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-        New go-to
+        New {{ placeholderWord }}
       </button>
     }
   }

@@ -7,6 +7,7 @@ import { DraftStore } from '../drafts/draft-store';
 import { KitchenStore, MealRef } from '../kitchen/kitchen-store';
 import { lastHad } from '../kitchen/plan';
 import { capitalize, lastHadLine, lastHadWords } from '../kitchen/relative-time';
+import { PLACEHOLDER_PLURAL, PLACEHOLDER_WORD } from '../kitchen/placeholder-name';
 import { SyncNote } from '../kitchen/sync-note';
 
 /** The drag data type for a meal dragged from Ideas onto the queue. */
@@ -50,6 +51,8 @@ export class IdeasPage {
   readonly embedded = input(false);
 
   protected readonly tagLabel = tagLabel;
+  protected readonly placeholderPlural = PLACEHOLDER_PLURAL;
+  protected readonly placeholderWord = PLACEHOLDER_WORD;
   protected readonly query = signal('');
   protected readonly filter = signal<Filter>('all');
   /** Keys added to the plan from here, for an "Added" mark. */
@@ -190,8 +193,8 @@ function hintOf(error: unknown): string | undefined {
 export function promoteProblem(error: unknown, name: string): string {
   const hint = hintOf(error);
   if (hint === 'go_to_not_found')
-    return `${name} isn’t a go-to anymore. It may already be a recipe.`;
-  if (hint === 'not_admin') return 'Only an admin can make a go-to into a recipe.';
+    return `${name} isn’t a ${PLACEHOLDER_WORD} anymore. It may already be a recipe.`;
+  if (hint === 'not_admin') return `Only an admin can make a ${PLACEHOLDER_WORD} into a recipe.`;
   if (error instanceof HttpErrorResponse && error.status === 0)
     return `You’re offline. Make ${name} a recipe when you’re connected.`;
   return `Couldn’t start a recipe from ${name}. Try again in a minute.`;

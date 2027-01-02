@@ -37,7 +37,7 @@ describe('MealQueue', () => {
     expect(texts(el, '.queue .line')).toEqual([
       'Last had 5 weeks ago',
       'Last had 2 weeks ago',
-      'Go-to · last week',
+      'Quick meal · last week',
       'New · Lunch too',
     ]);
   });
